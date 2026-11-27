@@ -21,36 +21,31 @@ import { hashSecretScrypt } from '../utils/security';
 let embeddedMongoInstance: { getUri: () => string; stop: () => Promise<boolean> } | null = null;
 
 export async function connectDatabase(uri?: string): Promise<typeof mongoose> {
-  let targetUri = (uri || env.mongodbUri || '').trim();
+  const targetUri = (uri || env.mongodbUri || '').trim();
   mongoose.set('strictQuery', true);
 
   if (targetUri) {
-    try {
-      const conn = await mongoose.connect(targetUri, {
-        autoIndex: true,
-        maxPoolSize: 20,
-        serverSelectionTimeoutMS: 6000,
-      });
+    const isProd = env.nodeEnv === 'production';
+    const conn = await mongoose.connect(targetUri, {
+      // Avoid heavy simultaneous index creation spikes on low-RAM cloud containers
+      autoIndex: !isProd,
+      maxPoolSize: isProd ? 5 : 10,
+      minPoolSize: 1,
+      serverSelectionTimeoutMS: 8000,
+      socketTimeoutMS: 30000,
+    });
+    if (!isProd) {
       await ensureIndexesAndBootstrapAdmin();
-      logger.info('MONGODB_CONNECTED', { readyState: conn.connection.readyState, mode: 'external' });
-      return conn;
-    } catch (err) {
-      logger.warn('EXTERNAL_MONGODB_UNREACHABLE_FALLING_BACK', {
-        errorName: err instanceof Error ? err.name : 'MongoError',
-      });
     }
+    logger.info('MONGODB_CONNECTED', { readyState: conn.connection.readyState, mode: 'external' });
+    return conn;
   }
 
-  // Fallback to embedded MongoMemoryServer if MONGODB_URI is not configured yet in Koyeb
+  // Fallback for local/unit tests only
   const { MongoMemoryServer } = await import('mongodb-memory-server');
   embeddedMongoInstance = await MongoMemoryServer.create();
-  targetUri = embeddedMongoInstance.getUri();
-
-  const conn = await mongoose.connect(targetUri, {
-    autoIndex: true,
-    maxPoolSize: 10,
-  });
-
+  const memUri = embeddedMongoInstance.getUri();
+  const conn = await mongoose.connect(memUri, { autoIndex: true, maxPoolSize: 5 });
   await ensureIndexesAndBootstrapAdmin();
   logger.info('MONGODB_CONNECTED', { readyState: conn.connection.readyState, mode: 'embedded_fallback' });
   return conn;

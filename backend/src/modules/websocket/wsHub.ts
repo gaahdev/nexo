@@ -49,7 +49,7 @@ class RealtimeWebSocketHub {
     this.wss = new WebSocketServer({
       server,
       path: env.wsPath,
-      maxPayload: 60 * 1024 * 1024, // 60 MB max frame size to support encrypted view-once media & APK packages
+      maxPayload: 8 * 1024 * 1024, // 8 MB max frame size to prevent OOM on cloud instances
     });
 
     this.wss.on('connection', (ws: WebSocket, req: IncomingMessage) => {

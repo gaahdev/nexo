@@ -51,8 +51,8 @@ export function createApp() {
     })
   );
 
-  // Support encrypted view-once photos, audio, and .apk packages up to 80MB
-  app.use(express.json({ limit: '80mb' }));
+  // Keep JSON payload bounded to 18MB so Koyeb 256MB-512MB RAM instances never hit OOM
+  app.use(express.json({ limit: '18mb' }));
 
   // Global baseline rate limiter
   app.use(

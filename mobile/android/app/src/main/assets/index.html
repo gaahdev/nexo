@@ -328,11 +328,18 @@
       flex-direction: column;
     }
 
+    #chatBubblesContainer {
+      display: flex;
+      flex-direction: column;
+      width: 100%;
+    }
+
     .wa-bubble {
-      max-width: 84%;
-      padding: 8px 11px 6px;
+      max-width: 80%;
+      width: fit-content;
+      padding: 8px 12px 6px;
       border-radius: 10px;
-      margin-bottom: 6px;
+      margin-bottom: 7px;
       position: relative;
       font-size: 15px;
       line-height: 1.38;
@@ -341,6 +348,8 @@
 
     .wa-bubble.out {
       align-self: flex-end;
+      margin-left: auto;
+      margin-right: 0;
       background: var(--wa-green-dark);
       color: var(--wa-text);
       border-top-right-radius: 2px;
@@ -348,9 +357,33 @@
 
     .wa-bubble.in {
       align-self: flex-start;
+      margin-right: auto;
+      margin-left: 0;
       background: var(--wa-panel);
       color: var(--wa-text);
       border-top-left-radius: 2px;
+    }
+
+    .wa-emoji-tray {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      padding: 10px 14px;
+      background: var(--wa-header);
+      border-top: 1px solid var(--wa-border);
+      max-height: 150px;
+      overflow-y: auto;
+      font-size: 23px;
+    }
+
+    .wa-emoji-item {
+      cursor: pointer;
+      padding: 2px 4px;
+      border-radius: 6px;
+    }
+
+    .wa-emoji-item:active {
+      background: var(--wa-panel);
     }
 
     .wa-bubble-meta {
@@ -812,6 +845,8 @@
       audioChunks: [],
       recordingTimer: null,
       activeAudioObj: null,
+      showEmojiPicker: false,
+      deletedConvIds: parseJsonSafe(Keystore.get('nexo_deleted_convs')) || {},
       typingByConv: {},
       typingTimeoutByConv: {},
       lastSentTypingAt: 0,
@@ -1166,7 +1201,8 @@
           '<div id="peerHeaderSubtitle" style="font-size:11.5px;color:var(--wa-green);font-weight:500;">' + getPeerSubtitleHtml(state.activeConv.id) + '</div></div>';
         topBarRight.innerHTML =
           '<button class="wa-icon-btn" onclick="state.screen=\'ephemeral_config\';render();" title="Mensagens Temporárias">⏱</button>' +
-          '<button class="wa-icon-btn" onclick="state.screen=\'safety_number\';render();" title="Código de Segurança">🛡</button>';
+          '<button class="wa-icon-btn" onclick="state.screen=\'safety_number\';render();" title="Código de Segurança">🛡</button>' +
+          '<button class="wa-icon-btn" style="color:var(--wa-danger);" onclick="deleteCurrentConversation()" title="Excluir Contato e Conversa">🗑</button>';
       } else if (!inRootTab && state.screen !== 'phone_entry') {
         topBarLeft.innerHTML = '<button class="wa-icon-btn" style="color:var(--wa-text);margin-right:6px;" onclick="goBackScreen()">←</button><span>NEXO</span>';
         topBarRight.innerHTML = '<span style="font-size:12px;color:var(--wa-green);font-weight:700;">🔒 E2EE</span>';
@@ -1314,7 +1350,10 @@
                       (previewObj.out ? '<span class="wa-ticks">✓✓</span> ' : '') +
                       '<span style="' + (previewObj.isTyping ? 'color:#00E676;font-weight:700;' : (unread > 0 ? 'color:var(--wa-text);font-weight:600;' : '')) + '">' + previewObj.text + '</span>' +
                     '</div>' +
-                    (unread > 0 ? '<div class="wa-unread-badge">' + unread + '</div>' : '') +
+                    '<div style="display:flex;align-items:center;gap:10px;">' +
+                      (unread > 0 ? '<div class="wa-unread-badge">' + unread + '</div>' : '') +
+                      '<button class="wa-icon-btn" style="font-size:15px;color:var(--wa-sub);padding:2px 6px;" onclick="deleteConversationByIndex(' + i + ', event)" title="Excluir Contato">🗑</button>' +
+                    '</div>' +
                   '</div>' +
                 '</div>' +
               '</div>';
@@ -1340,7 +1379,7 @@
           for (var j = 0; j < state.searchResults.length; j++) {
             var u = state.searchResults[j];
             resultsHtml +=
-              '<div class="wa-chat-row" onclick="startConvWith(\'' + u.nexoId + '\')">' +
+              '<div class="wa-chat-row" onclick="startConvWithIndex(' + j + ')">' +
               avatarHtml(u.avatarCipherRef, u.displayName, false) +
               '<div class="wa-chat-info">' +
               '<div class="wa-chat-name">' + u.displayName + '</div>' +
@@ -1384,15 +1423,27 @@
           '<span class="wa-filter-pill" onclick="triggerApkFilePicker()">📦 Enviar .APK</span>' +
           '</div>';
 
+        var emojiTrayHtml = '';
+        if (state.showEmojiPicker) {
+          var emojis = ['😀','😂','🤣','🥰','😍','😎','🤩','🥳','🤔','😏','😢','😭','😡','🤯','🔥','❤️','💚','💯','👍','👎','🙏','👏','🙌','🤝','🎉','✨','👀','🚀','🔒','🛡️','✅','⚡','💬','📷','🎙️','📦'];
+          var emojiItems = '';
+          for (var eIdx = 0; eIdx < emojis.length; eIdx++) {
+            emojiItems += '<span class="wa-emoji-item" onclick="insertEmojiIntoInput(\'' + emojis[eIdx] + '\')">' + emojis[eIdx] + '</span>';
+          }
+          emojiTrayHtml = '<div class="wa-emoji-tray">' + emojiItems + '</div>';
+        }
+
         root.innerHTML =
           '<div class="wa-chatroom">' +
             '<div class="wa-messages-list" id="chatScrollBox">' +
               '<div class="wa-e2ee-banner">🔒 As mensagens, fotos 1x, áudios 1x e arquivos .APK são protegidos com criptografia ponta a ponta do NEXO.</div>' +
               '<div id="chatBubblesContainer">' + bubblesHtml + '</div>' +
             '</div>' +
+            emojiTrayHtml +
             recordingBarHtml +
             '<div class="wa-composer">' +
               '<div class="wa-composer-box">' +
+                '<button class="wa-icon-btn" style="font-size:21px;padding:0 4px;" onclick="toggleEmojiPicker()">😀</button>' +
                 '<input id="msgInput" class="wa-composer-input" placeholder="Mensagem" oninput="notifyPeerTyping(\'typing\')" onkeydown="if(event.key===\'Enter\')sendTextMsg()" />' +
               '</div>' +
               '<button class="wa-send-circle" onclick="sendTextMsg()">➤</button>' +
@@ -1662,26 +1713,122 @@
       }
     }
 
-    async function startConvWith(nexoId) {
+    function toggleEmojiPicker() {
+      state.showEmojiPicker = !state.showEmojiPicker;
+      render();
+    }
+
+    function insertEmojiIntoInput(emojiChar) {
+      var inp = document.getElementById('msgInput');
+      if (inp) {
+        inp.value = (inp.value || '') + emojiChar;
+        inp.focus();
+        notifyPeerTyping('typing');
+      }
+    }
+
+    function isMessageFromMe(msgObj, payloadObj) {
+      var myUid = state.session && String(state.session.userId || '');
+      var myNexo = state.session && String(state.session.nexoId || '');
+      if (myUid && msgObj.senderId && String(msgObj.senderId) === myUid) return true;
+      if (myUid && msgObj.encryptedEnvelope && msgObj.encryptedEnvelope.senderUserId && String(msgObj.encryptedEnvelope.senderUserId) === myUid) return true;
+      if (myNexo && payloadObj && payloadObj.senderNexoId && String(payloadObj.senderNexoId) === myNexo) return true;
+      return false;
+    }
+
+    function startConvWithIndex(idx) {
+      var u = state.searchResults[idx];
+      if (!u) return;
+      startConvWith(u.nexoId, u.displayName, u.avatarCipherRef, u.id);
+    }
+
+    async function startConvWith(nexoId, displayNameFallback, avatarFallback, peerIdFallback) {
+      // Check if we already have this conversation in local state -> open in 0ms!
+      for (var i = 0; i < state.conversations.length; i++) {
+        var existing = state.conversations[i];
+        if (existing.peer && existing.peer.nexoId === nexoId) {
+          delete state.deletedConvIds[existing.id];
+          Keystore.set('nexo_deleted_convs', JSON.stringify(state.deletedConvIds));
+          openConversationIndex(i);
+          return;
+        }
+      }
+
+      // Optimistically open the chatroom immediately (0ms delay!) while creating conversation on server
+      var tempConv = {
+        id: 'pending_' + nexoId,
+        peer: {
+          id: peerIdFallback || nexoId,
+          nexoId: nexoId,
+          displayName: displayNameFallback || nexoId,
+          avatarCipherRef: avatarFallback || ''
+        },
+        ephemeralTtlSeconds: state.ephemeralTtl,
+        unreadCount: 0
+      };
+      state.activeConv = tempConv;
+      state.screen = 'chatroom';
+      render();
+
       try {
         var conv = await api('/api/conversations', 'POST', {
           peerUserIdOrNexoId: nexoId,
           ephemeralTtlSeconds: state.ephemeralTtl
         });
+        delete state.deletedConvIds[conv.id];
+        Keystore.set('nexo_deleted_convs', JSON.stringify(state.deletedConvIds));
+
         var filtered = [];
-        for (var i = 0; i < state.conversations.length; i++) {
-          if (state.conversations[i].id !== conv.id) filtered.push(state.conversations[i]);
+        for (var j = 0; j < state.conversations.length; j++) {
+          if (state.conversations[j].id !== conv.id && state.conversations[j].id !== tempConv.id) {
+            filtered.push(state.conversations[j]);
+          }
         }
         filtered.unshift(conv);
         state.conversations = filtered;
         state.activeConv = conv;
         persistLocalChatCache();
-        state.screen = 'chatroom';
         render();
         await loadConversationMessages(conv.id);
       } catch (e) {
         showToast(e.message, true);
       }
+    }
+
+    async function deleteConversationByIndex(idx, ev) {
+      if (ev && ev.stopPropagation) ev.stopPropagation();
+      var conv = state.conversations[idx];
+      if (!conv) return;
+      var cid = conv.id;
+      state.deletedConvIds[cid] = true;
+      Keystore.set('nexo_deleted_convs', JSON.stringify(state.deletedConvIds));
+
+      delete state.messagesByConv[cid];
+      state.conversations.splice(idx, 1);
+      if (state.activeConv && state.activeConv.id === cid) {
+        state.activeConv = null;
+        state.screen = 'chats';
+      }
+      persistLocalChatCache();
+      render();
+      showToast('Contato e conversa excluídos.');
+      try {
+        await api('/api/conversations/' + encodeURIComponent(cid), 'DELETE');
+      } catch (e) {}
+    }
+
+    async function deleteCurrentConversation() {
+      if (!state.activeConv) return;
+      var cid = state.activeConv.id;
+      for (var i = 0; i < state.conversations.length; i++) {
+        if (state.conversations[i].id === cid) {
+          await deleteConversationByIndex(i);
+          return;
+        }
+      }
+      state.activeConv = null;
+      state.screen = 'chats';
+      render();
     }
 
     async function markConversationAsRead(cid) {
@@ -1771,7 +1918,7 @@
           var hm = formatTimeHm(m.createdAt);
           serverMapped.push({
             id: m.id,
-            out: m.senderId === (state.session && state.session.userId),
+            out: isMessageFromMe(m, payload),
             kind: payload.kind || m.contentType || 'text',
             text: payload.text || '',
             viewOnce: Boolean(m.viewOnce || payload.viewOnce),
@@ -1848,6 +1995,8 @@
       var hm = formatTimeHm(new Date());
       var tempId = 'local_' + Date.now() + '_' + Math.floor(Math.random() * 1000);
 
+      payloadObj.senderNexoId = state.session && state.session.nexoId;
+      state.showEmojiPicker = false;
       var msgEntry = {
         id: tempId,
         out: true,
@@ -2075,8 +2224,8 @@
     function onApkFileChosen(event) {
       var file = event.target.files && event.target.files[0];
       if (!file) return;
-      if (file.size > 45 * 1024 * 1024) {
-        return showToast('O arquivo excede o limite de 45 MB.', true);
+      if (file.size > 12 * 1024 * 1024) {
+        return showToast('O arquivo .APK deve ter no máximo 12 MB para envio direto.', true);
       }
       showToast('Criptografando e enviando ' + file.name + '...');
       var reader = new FileReader();
@@ -2101,15 +2250,22 @@
       var list = state.messagesByConv[cid] || [];
       var m = list[idx];
       if (!m || !m.mediaDataUrl) {
-        return showToast('Arquivo indisponível.', true);
+        return showToast('Arquivo .APK indisponível.', true);
+      }
+      var fname = m.fileName || 'NEXO-Package.apk';
+      // On Android phone, invoke the native Android PackageInstaller via FileProvider!
+      if (window.NexoAndroidKeystore && window.NexoAndroidKeystore.installApkBase64) {
+        showToast('Abrindo instalador do Android para ' + fname + '...');
+        var ok = window.NexoAndroidKeystore.installApkBase64(fname, m.mediaDataUrl);
+        if (ok) return;
       }
       var a = document.createElement('a');
       a.href = m.mediaDataUrl;
-      a.download = m.fileName || 'NEXO-Package.apk';
+      a.download = fname;
       document.body.appendChild(a);
       a.click();
       document.body.removeChild(a);
-      showToast('Download iniciado: ' + (m.fileName || 'Aplicativo.apk'));
+      showToast('Download concluído: ' + fname);
     }
 
     function openViewOnce(cid, idx) {
@@ -2251,7 +2407,7 @@
                 );
                 var newMsg = {
                   id: frame.data.messageId,
-                  out: frame.data.senderId === state.session.userId,
+                  out: isMessageFromMe(frame.data, payload),
                   kind: payload.kind || frame.data.contentType || 'text',
                   text: payload.text || '',
                   viewOnce: Boolean(frame.data.viewOnce || payload.viewOnce),
@@ -2321,6 +2477,7 @@
 
         for (var i = 0; i < serverConvs.length; i++) {
           var sc = serverConvs[i];
+          if (state.deletedConvIds[sc.id]) continue;
           if (sc.peerTyping && sc.peerTyping.isTyping) {
             state.typingByConv[sc.id] = sc.peerTyping;
           }

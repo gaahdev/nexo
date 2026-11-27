@@ -84,7 +84,7 @@ conversationsRouter.get('/', requireAuth, async (req, res, next) => {
       ],
     })
       .sort({ lastActivityAt: -1 })
-      .limit(100)
+      .limit(40)
       .lean();
 
     const items = await Promise.all(
@@ -92,7 +92,8 @@ conversationsRouter.get('/', requireAuth, async (req, res, next) => {
         const peerId = conv.participantIds.find((id) => String(id) !== userId);
         const [peer, peerIdentity, lastMessage, unreadCount] = await Promise.all([
           peerId ? UserModel.findById(peerId).select('nexoId displayName avatarCipherRef availabilityText privacySettings').lean() : null,
-          peerId ? IdentityModel.findOne({ userId: peerId }).sort({ updatedAt: -1 }).lean() : null,
+          peerId ? IdentityModel.findOne({ userId: peerId }).sort({ updatedAt: -1 }).select('identityFingerprint').lean() : null,
+          // Exclude huge ciphertext blobs from the conversation list query to keep memory usage under 50KB!
           MessageModel.findOne({
             conversationId: conv._id,
             deletedForEveryone: false,
@@ -100,6 +101,7 @@ conversationsRouter.get('/', requireAuth, async (req, res, next) => {
             $or: [{ expiresAt: { $exists: false } }, { expiresAt: null }, { expiresAt: { $gt: now } }],
           })
             .sort({ createdAt: -1 })
+            .select('_id senderId contentType viewOnce deliveryStatus createdAt encryptedEnvelope.ciphertext')
             .lean(),
           MessageModel.countDocuments({
             conversationId: conv._id,
@@ -110,6 +112,24 @@ conversationsRouter.get('/', requireAuth, async (req, res, next) => {
             $or: [{ expiresAt: { $exists: false } }, { expiresAt: null }, { expiresAt: { $gt: now } }],
           }),
         ]);
+
+        // If the last message has a huge media/APK ciphertext (>4KB), don't duplicate the binary blob in the conversation list overview
+        let lightweightLastMessage = null;
+        if (lastMessage) {
+          const rawCipher = lastMessage.encryptedEnvelope?.ciphertext || '';
+          lightweightLastMessage = {
+            id: String(lastMessage._id),
+            senderId: String(lastMessage.senderId),
+            contentType: lastMessage.contentType,
+            viewOnce: lastMessage.viewOnce,
+            deliveryStatus: lastMessage.deliveryStatus,
+            encryptedEnvelope:
+              rawCipher.length <= 4096
+                ? lastMessage.encryptedEnvelope
+                : { ...lastMessage.encryptedEnvelope, ciphertext: '' },
+            createdAt: lastMessage.createdAt,
+          };
+        }
 
         const mySettings = conv.participantSettings?.find((p) => String(p.userId) === userId);
         const peerIdStr = peer ? String(peer._id) : '';
@@ -140,17 +160,7 @@ conversationsRouter.get('/', requireAuth, async (req, res, next) => {
             requireBiometrics: mySettings?.requireBiometrics ?? false,
           },
           unreadCount,
-          lastMessage: lastMessage
-            ? {
-                id: String(lastMessage._id),
-                senderId: String(lastMessage.senderId),
-                contentType: lastMessage.contentType,
-                viewOnce: lastMessage.viewOnce,
-                deliveryStatus: lastMessage.deliveryStatus,
-                encryptedEnvelope: lastMessage.encryptedEnvelope,
-                createdAt: lastMessage.createdAt,
-              }
-            : null,
+          lastMessage: lightweightLastMessage,
           lastActivityAt: conv.lastActivityAt,
         };
       })

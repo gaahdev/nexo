@@ -2,12 +2,16 @@ package com.nexo.messenger.security
 
 import android.app.Activity
 import android.content.Context
+import android.content.Intent
+import android.net.Uri
 import android.os.Build
+import android.provider.Settings
 import android.security.keystore.KeyGenParameterSpec
 import android.security.keystore.KeyProperties
 import android.util.Base64
 import android.view.WindowManager
 import android.webkit.JavascriptInterface
+import androidx.core.content.FileProvider
 import java.io.File
 import java.security.KeyStore
 import java.security.SecureRandom
@@ -17,15 +21,7 @@ import javax.crypto.SecretKey
 import javax.crypto.spec.GCMParameterSpec
 
 /**
- * NEXO Native Android Security Module (Hardware Keystore AES-256-GCM + FLAG_SECURE Bridge)
- *
- * Implements (Sections 13, 14, 22):
- * 1. WindowManager.LayoutParams.FLAG_SECURE on the host Activity window to block screenshots,
- *    screen recording, Google Assistant screen capture, and non-secure display casting.
- * 2. Android 13+ (API 33+) setRecentsScreenshotEnabled(false) to prevent task switcher thumbnail leaks.
- * 3. Hardware-backed Android Keystore (AES-256-GCM) encryption/decryption for local private keys,
- *    session ratchets, and PIN hashes so secrets never touch disk in plaintext.
- * 4. Secure cryptographic zeroization of temporary media cache files.
+ * NEXO Native Android Security & Package Installer Module
  */
 class NexoSecurityModule(private val activity: Activity) {
 
@@ -63,7 +59,7 @@ class NexoSecurityModule(private val activity: Activity) {
 
     @JavascriptInterface
     fun setScreenProtectionEnabled(enabled: Boolean): Boolean {
-        // Screen protection (FLAG_SECURE) is permanently enforced and cannot be disabled by users
+        // Screen protection (FLAG_SECURE) is permanently enforced
         activity.runOnUiThread {
             activity.window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
@@ -148,5 +144,55 @@ class NexoSecurityModule(private val activity: Activity) {
         } catch (_: Exception) {
         }
         return wipedFiles
+    }
+
+    /**
+     * Decodes a received .APK DataURL / Base64 payload, writes it to the app's FileProvider cache,
+     * and launches the native Android Package Installer so the user can install the APK directly on their phone.
+     */
+    @JavascriptInterface
+    fun installApkBase64(fileName: String, dataUrlOrBase64: String): Boolean {
+        return try {
+            val cleanBase64 = if (dataUrlOrBase64.contains(",")) {
+                dataUrlOrBase64.substringAfter(",")
+            } else {
+                dataUrlOrBase64
+            }
+            val apkBytes = Base64.decode(cleanBase64, Base64.DEFAULT)
+            val safeName = fileName.replace(Regex("[^a-zA-Z0-9._-]"), "_").let {
+                if (it.endsWith(".apk", ignoreCase = true)) it else "$it.apk"
+            }
+
+            val apkFile = File(activity.cacheDir, safeName)
+            apkFile.writeBytes(apkBytes)
+
+            val apkUri: Uri = FileProvider.getUriForFile(
+                activity,
+                "${activity.packageName}.fileprovider",
+                apkFile
+            )
+
+            activity.runOnUiThread {
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O &&
+                    !activity.packageManager.canRequestPackageInstalls()
+                ) {
+                    val settingsIntent = Intent(
+                        Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,
+                        Uri.parse("package:${activity.packageName}")
+                    )
+                    activity.startActivity(settingsIntent)
+                }
+
+                val installIntent = Intent(Intent.ACTION_VIEW).apply {
+                    setDataAndType(apkUri, "application/vnd.android.package-archive")
+                    addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                    addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                }
+                activity.startActivity(installIntent)
+            }
+            true
+        } catch (e: Exception) {
+            false
+        }
     }
 }
