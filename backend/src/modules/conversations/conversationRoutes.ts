@@ -711,15 +711,15 @@ messagesRouter.post('/', requireAuth, async (req, res, next) => {
       expiresAt = new Date(Date.now() + Math.max(effectiveTtlSeconds, 7 * 24 * 3600) * 1000);
     }
 
-    // If ciphertext contains an inline heavy base64 mediaDataUrl (>8KB), extract it into ephemeralBlobCache
-    // so MongoDB documents stay tiny (<1KB) and never spike CPU/RAM during message history queries!
+    // If ciphertext contains an inline heavy base64 mediaDataUrl (>90KB, e.g. large photos or .APK files), extract it into ephemeralBlobCache
+    // while keeping voice notes (<90KB) inline inside ciphertext so audio playback works 100% reliably across server restarts!
     let envelopeToStore = parsed.encryptedEnvelope;
     try {
       const rawCipher = parsed.encryptedEnvelope.ciphertext;
-      if (rawCipher.length > 8192) {
+      if (rawCipher.length > 92160) {
         const decodedStr = Buffer.from(rawCipher, 'base64').toString('utf8');
         const jsonObj = JSON.parse(decodedStr.startsWith('{') ? decodedStr : decodeURIComponent(decodedStr));
-        if (jsonObj && jsonObj.mediaDataUrl && String(jsonObj.mediaDataUrl).length > 4096) {
+        if (jsonObj && jsonObj.mediaDataUrl && String(jsonObj.mediaDataUrl).length > 81920) {
           const blobId = `blob_${crypto.randomBytes(12).toString('hex')}`;
           storeEphemeralBlob(blobId, String(jsonObj.mediaDataUrl));
           jsonObj.blobId = blobId;

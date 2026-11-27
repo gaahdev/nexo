@@ -3,6 +3,8 @@ package com.nexo.messenger.security
 import android.app.Activity
 import android.content.Context
 import android.content.Intent
+import android.media.AudioAttributes
+import android.media.MediaPlayer
 import android.media.MediaRecorder
 import android.net.Uri
 import android.os.Build
@@ -36,6 +38,8 @@ class NexoSecurityModule(private val activity: Activity) {
 
     private var voiceRecorder: MediaRecorder? = null
     private var currentVoiceFile: File? = null
+    private var voicePlayer: MediaPlayer? = null
+    private var currentPlayFile: File? = null
 
     private fun getOrCreateHardwareKey(): SecretKey {
         val keyStore = KeyStore.getInstance(KEYSTORE_PROVIDER).apply { load(null) }
@@ -235,6 +239,85 @@ class NexoSecurityModule(private val activity: Activity) {
         } catch (_: Exception) {
         }
         currentVoiceFile = null
+        return true
+    }
+
+    @JavascriptInterface
+    fun playNativeAudioDataUrl(dataUrlOrBase64: String): Boolean {
+        return try {
+            stopNativeAudioPlayback()
+            val cleanBase64 = if (dataUrlOrBase64.contains(",")) {
+                dataUrlOrBase64.substringAfter(",")
+            } else {
+                dataUrlOrBase64
+            }
+            val audioBytes = Base64.decode(cleanBase64, Base64.DEFAULT)
+            if (audioBytes.isEmpty()) return false
+
+            val ext = when {
+                dataUrlOrBase64.contains("audio/webm") -> ".webm"
+                dataUrlOrBase64.contains("audio/wav") -> ".wav"
+                dataUrlOrBase64.contains("audio/ogg") -> ".ogg"
+                else -> ".m4a"
+            }
+
+            val playFile = File(activity.cacheDir, "nexo_ephemeral_play_${System.currentTimeMillis()}$ext")
+            playFile.writeBytes(audioBytes)
+            currentPlayFile = playFile
+
+            val player = MediaPlayer().apply {
+                setAudioAttributes(
+                    AudioAttributes.Builder()
+                        .setUsage(AudioAttributes.USAGE_MEDIA)
+                        .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH)
+                        .build()
+                )
+                setDataSource(playFile.absolutePath)
+                setOnCompletionListener {
+                    stopNativeAudioPlayback()
+                }
+                prepare()
+                start()
+            }
+            voicePlayer = player
+            true
+        } catch (e: Exception) {
+            stopNativeAudioPlayback()
+            false
+        }
+    }
+
+    @JavascriptInterface
+    fun stopNativeAudioPlayback(): Boolean {
+        try {
+            voicePlayer?.let {
+                try {
+                    if (it.isPlaying) it.stop()
+                } catch (_: Exception) {
+                }
+                try {
+                    it.release()
+                } catch (_: Exception) {
+                }
+            }
+        } catch (_: Exception) {
+        }
+        voicePlayer = null
+        try {
+            currentPlayFile?.let { file ->
+                if (file.exists()) {
+                    val len = file.length().toInt()
+                    if (len in 1..(5 * 1024 * 1024)) {
+                        val noise = ByteArray(len)
+                        SecureRandom().nextBytes(noise)
+                        file.writeBytes(noise)
+                    }
+                    file.delete()
+                }
+            }
+        } catch (_: Exception) {
+        }
+        currentPlayFile = null
         return true
     }
 
