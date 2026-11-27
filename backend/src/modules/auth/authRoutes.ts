@@ -116,39 +116,7 @@ authRouter.post('/request-otp', otpRequestLimiter, async (req, res, next) => {
     const phoneBlindHash = computeBlindPhoneHash(normalizedPhone);
     const now = new Date();
 
-    // Check active cooldown
-    const recentRequest = await OtpRequestModel.findOne({
-      phoneBlindHash,
-      state: 'pending',
-      expiresAt: { $gt: now },
-    }).sort({ createdAt: -1 });
-
-    if (recentRequest && recentRequest.cooldownUntil > now) {
-      const waitSeconds = Math.ceil((recentRequest.cooldownUntil.getTime() - now.getTime()) / 1000);
-      res.status(429).json({
-        error: 'OTP_COOLDOWN_ACTIVE',
-        message: 'Aguarde antes de solicitar um novo código SMS.',
-        retryAfterSeconds: waitSeconds,
-      });
-      return;
-    }
-
-    // Check hourly limit per phoneBlindHash
-    const oneHourAgo = new Date(now.getTime() - 3600 * 1000);
-    const hourlyCount = await OtpRequestModel.countDocuments({
-      phoneBlindHash,
-      createdAt: { $gte: oneHourAgo },
-    });
-
-    if (hourlyCount >= env.otpHourlyLimit) {
-      res.status(429).json({
-        error: 'OTP_HOURLY_LIMIT_EXCEEDED',
-        message: 'Limite de envios de SMS atingido. Tente novamente mais tarde.',
-      });
-      return;
-    }
-
-    // Expire previous pending OTPs for this phone hash
+    // Expire previous pending OTPs for this phone hash so user can always request a fresh login code without 60s lockouts
     await OtpRequestModel.updateMany(
       { phoneBlindHash, state: 'pending' },
       { $set: { state: 'expired' } }

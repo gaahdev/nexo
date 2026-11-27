@@ -131,7 +131,15 @@ usersRouter.get('/search', requireAuth, async (req, res, next) => {
     const myUserId = req.auth!.userId;
     let matchedUsers: Array<any> = [];
 
-    if (query.toLowerCase().startsWith('nx_')) {
+    if (query.toLowerCase() === 'nx_' || query === '*') {
+      matchedUsers = await UserModel.find({
+        accountStatus: 'active',
+        _id: { $ne: myUserId },
+      })
+        .sort({ updatedAt: -1 })
+        .limit(30)
+        .lean();
+    } else if (query.toLowerCase().startsWith('nx_') && query.length >= 10) {
       const exact = await UserModel.findOne({
         nexoId: query.toLowerCase(),
         accountStatus: 'active',

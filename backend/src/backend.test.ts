@@ -141,12 +141,12 @@ describe('NEXO Backend & Security Verification Suite', () => {
       .send({ phoneNumber: testPhone });
     expect(res1.status).toBe(200);
 
-    // Immediate second OTP request must be blocked by cooldown
+    // Immediate second OTP request must succeed smoothly (cooldown removed for seamless re-login)
     const resCooldown = await request(app)
       .post('/api/auth/request-otp')
       .send({ phoneNumber: testPhone });
-    expect(resCooldown.status).toBe(429);
-    expect(resCooldown.body.error).toBe('OTP_COOLDOWN_ACTIVE');
+    expect(resCooldown.status).toBe(200);
+    expect(resCooldown.body.generatedCode).toMatch(/^\d{6}$/);
 
     // Attempt 5 wrong OTP codes -> must exhaust OTP and block further attempts
     const dummyBundle = createLocalIdentityBundle({

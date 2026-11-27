@@ -1,6 +1,5 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
-
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
@@ -21,619 +20,91 @@
       --wa-gold-text: #FFD279;
       --wa-danger: #F15C6D;
     }
-
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-      -webkit-tap-highlight-color: transparent;
-      user-select: none;
-    }
-
-    html,
-    body {
-      height: 100%;
-      background: var(--wa-bg);
-      color: var(--wa-text);
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-      overflow: hidden;
-    }
-
-    .app-shell {
-      display: flex;
-      flex-direction: column;
-      height: 100vh;
-      width: 100vw;
-      position: relative;
-      background: var(--wa-bg);
-    }
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; user-select: none; }
+    html, body { height: 100%; background: var(--wa-bg); color: var(--wa-text); font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; overflow: hidden; }
+    .app-shell { display: flex; flex-direction: column; height: 100vh; width: 100vw; position: relative; background: var(--wa-bg); }
 
     /* Top App Bar (WhatsApp Style) */
-    .wa-topbar {
-      background: var(--wa-header);
-      padding: 12px 16px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      border-bottom: 1px solid var(--wa-border);
-      min-height: 58px;
-      z-index: 20;
-    }
-
-    .wa-title {
-      font-size: 20px;
-      font-weight: 700;
-      color: var(--wa-text);
-      letter-spacing: 0.3px;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .wa-actions {
-      display: flex;
-      align-items: center;
-      gap: 16px;
-      color: var(--wa-sub);
-      font-size: 19px;
-    }
-
-    .wa-icon-btn {
-      background: none;
-      border: none;
-      color: var(--wa-sub);
-      font-size: 18px;
-      cursor: pointer;
-      padding: 4px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
+    .wa-topbar { background: var(--wa-header); padding: 12px 16px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--wa-border); min-height: 58px; z-index: 20; }
+    .wa-title { font-size: 20px; font-weight: 700; color: var(--wa-text); letter-spacing: 0.3px; display: flex; align-items: center; gap: 8px; }
+    .wa-actions { display: flex; align-items: center; gap: 16px; color: var(--wa-sub); font-size: 19px; }
+    .wa-icon-btn { background: none; border: none; color: var(--wa-sub); font-size: 18px; cursor: pointer; padding: 4px; display: flex; align-items: center; justify-content: center; }
 
     /* Main Scrollable Area */
-    .wa-main {
-      flex: 1;
-      overflow-y: auto;
-      position: relative;
-    }
+    .wa-main { flex: 1; overflow-y: auto; position: relative; }
 
     /* Filter Pills */
-    .wa-filters {
-      display: flex;
-      gap: 8px;
-      padding: 10px 16px;
-      background: var(--wa-bg);
-      overflow-x: auto;
-    }
-
-    .wa-filter-pill {
-      background: var(--wa-panel);
-      color: var(--wa-sub);
-      padding: 6px 13px;
-      border-radius: 999px;
-      font-size: 12.5px;
-      font-weight: 600;
-      cursor: pointer;
-      white-space: nowrap;
-      border: 1px solid transparent;
-    }
-
-    .wa-filter-pill.active {
-      background: rgba(0, 168, 132, 0.22);
-      color: var(--wa-green);
-      border-color: rgba(0, 168, 132, 0.4);
-    }
+    .wa-filters { display: flex; gap: 8px; padding: 10px 16px; background: var(--wa-bg); overflow-x: auto; }
+    .wa-filter-pill { background: var(--wa-panel); color: var(--wa-sub); padding: 6px 13px; border-radius: 999px; font-size: 12.5px; font-weight: 600; cursor: pointer; white-space: nowrap; border: 1px solid transparent; }
+    .wa-filter-pill.active { background: rgba(0, 168, 132, 0.22); color: var(--wa-green); border-color: rgba(0, 168, 132, 0.4); }
 
     /* Chat List Item (WhatsApp Style) */
-    .wa-chat-row {
-      display: flex;
-      align-items: center;
-      padding: 12px 16px;
-      gap: 14px;
-      cursor: pointer;
-      border-bottom: 1px solid rgba(134, 150, 160, 0.08);
-    }
+    .wa-chat-row { display: flex; align-items: center; padding: 12px 16px; gap: 14px; cursor: pointer; border-bottom: 1px solid rgba(134, 150, 160, 0.08); }
+    .wa-chat-row:active { background: var(--wa-panel); }
+    .wa-avatar { width: 52px; height: 52px; border-radius: 26px; background: var(--wa-panel); display: flex; align-items: center; justify-content: center; font-size: 20px; font-weight: 700; color: var(--wa-green); overflow: hidden; flex-shrink: 0; border: 1px solid var(--wa-border); }
+    .wa-avatar img { width: 100%; height: 100%; object-fit: cover; }
+    .wa-avatar-lg { width: 96px; height: 96px; border-radius: 48px; background: var(--wa-panel); border: 2px dashed var(--wa-green); display: flex; flex-direction: column; align-items: center; justify-content: center; margin: 0 auto 14px; cursor: pointer; overflow: hidden; color: var(--wa-green); font-size: 13px; font-weight: 700; }
+    .wa-avatar-lg img { width: 100%; height: 100%; object-fit: cover; }
+    .wa-chat-info { flex: 1; min-width: 0; }
+    .wa-chat-top { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 4px; }
+    .wa-chat-name { font-size: 16.5px; font-weight: 600; color: var(--wa-text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .wa-chat-time { font-size: 12px; color: var(--wa-sub); flex-shrink: 0; }
+    .wa-chat-bottom { display: flex; justify-content: space-between; align-items: center; }
+    .wa-chat-preview { font-size: 14px; color: var(--wa-sub); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: flex; align-items: center; gap: 5px; }
+    .wa-unread-badge { background: var(--wa-green); color: #0B141A; font-size: 11px; font-weight: 800; min-width: 20px; height: 20px; border-radius: 10px; display: flex; align-items: center; justify-content: center; padding: 0 6px; }
 
-    .wa-chat-row:active {
-      background: var(--wa-panel);
-    }
-
-    .wa-avatar {
-      width: 52px;
-      height: 52px;
-      border-radius: 26px;
-      background: var(--wa-panel);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 20px;
-      font-weight: 700;
-      color: var(--wa-green);
-      overflow: hidden;
-      flex-shrink: 0;
-      border: 1px solid var(--wa-border);
-    }
-
-    .wa-avatar img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-    }
-
-    .wa-avatar-lg {
-      width: 96px;
-      height: 96px;
-      border-radius: 48px;
-      background: var(--wa-panel);
-      border: 2px dashed var(--wa-green);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      margin: 0 auto 14px;
-      cursor: pointer;
-      overflow: hidden;
-      color: var(--wa-green);
-      font-size: 13px;
-      font-weight: 700;
-    }
-
-    .wa-avatar-lg img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-    }
-
-    .wa-chat-info {
-      flex: 1;
-      min-width: 0;
-    }
-
-    .wa-chat-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: baseline;
-      margin-bottom: 4px;
-    }
-
-    .wa-chat-name {
-      font-size: 16.5px;
-      font-weight: 600;
-      color: var(--wa-text);
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .wa-chat-time {
-      font-size: 12px;
-      color: var(--wa-sub);
-      flex-shrink: 0;
-    }
-
-    .wa-chat-bottom {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    }
-
-    .wa-chat-preview {
-      font-size: 14px;
-      color: var(--wa-sub);
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      display: flex;
-      align-items: center;
-      gap: 5px;
-    }
-
-    .wa-unread-badge {
-      background: var(--wa-green);
-      color: #0B141A;
-      font-size: 11px;
-      font-weight: 800;
-      min-width: 20px;
-      height: 20px;
-      border-radius: 10px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 0 6px;
-    }
-
-    /* Floating Action Button (WhatsApp New Chat FAB) */
-    .wa-fab {
-      position: fixed;
-      right: 20px;
-      bottom: 82px;
-      width: 56px;
-      height: 56px;
-      border-radius: 16px;
-      background: var(--wa-green);
-      color: #0B141A;
-      border: none;
-      font-size: 25px;
-      font-weight: 800;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45);
-      cursor: pointer;
-      z-index: 30;
-    }
+    /* Floating Action Button */
+    .wa-fab { position: fixed; right: 20px; bottom: 82px; width: 56px; height: 56px; border-radius: 16px; background: var(--wa-green); color: #0B141A; border: none; font-size: 25px; font-weight: 800; display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45); cursor: pointer; z-index: 30; }
 
     /* Bottom Navigation Bar */
-    .wa-bottom-nav {
-      background: var(--wa-header);
-      border-top: 1px solid var(--wa-border);
-      display: flex;
-      justify-content: space-around;
-      padding: 8px 0 10px;
-      z-index: 20;
-    }
-
-    .wa-tab {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 4px;
-      color: var(--wa-sub);
-      font-size: 12px;
-      font-weight: 600;
-      cursor: pointer;
-      flex: 1;
-    }
-
-    .wa-tab-icon {
-      padding: 4px 18px;
-      border-radius: 999px;
-      font-size: 17px;
-    }
-
-    .wa-tab.active {
-      color: var(--wa-text);
-    }
-
-    .wa-tab.active .wa-tab-icon {
-      background: rgba(0, 168, 132, 0.22);
-      color: var(--wa-green);
-    }
+    .wa-bottom-nav { background: var(--wa-header); border-top: 1px solid var(--wa-border); display: flex; justify-content: space-around; padding: 8px 0 10px; z-index: 20; }
+    .wa-tab { display: flex; flex-direction: column; align-items: center; gap: 4px; color: var(--wa-sub); font-size: 12px; font-weight: 600; cursor: pointer; flex: 1; }
+    .wa-tab-icon { padding: 4px 18px; border-radius: 999px; font-size: 17px; }
+    .wa-tab.active { color: var(--wa-text); }
+    .wa-tab.active .wa-tab-icon { background: rgba(0, 168, 132, 0.22); color: var(--wa-green); }
 
     /* Individual Conversation View (WhatsApp Chat Room) */
-    .wa-chatroom {
-      display: flex;
-      flex-direction: column;
-      height: 100%;
-      background: #080E12;
-    }
-
-    .wa-e2ee-banner {
-      background: var(--wa-gold-bg);
-      color: var(--wa-gold-text);
-      font-size: 12.2px;
-      line-height: 1.4;
-      text-align: center;
-      padding: 9px 14px;
-      border-radius: 10px;
-      margin: 10px 16px;
-      border: 1px solid rgba(255, 210, 121, 0.15);
-    }
-
-    .wa-messages-list {
-      flex: 1;
-      overflow-y: auto;
-      padding: 6px 14px 16px;
-      display: flex;
-      flex-direction: column;
-    }
-
-    #chatBubblesContainer {
-      display: flex;
-      flex-direction: column;
-      width: 100%;
-    }
-
-    .wa-bubble {
-      max-width: 84%;
-      padding: 8px 11px 6px;
-      max-width: 80%;
-      width: fit-content;
-      padding: 8px 12px 6px;
-      border-radius: 10px;
-      margin-bottom: 6px;
-      margin-bottom: 7px;
-      position: relative;
-      font-size: 15px;
-      line-height: 1.38;
-      word-wrap: break-word;
-    }
-
-    .wa-bubble.out {
-      align-self: flex-end;
-      margin-left: auto;
-      margin-right: 0;
-      background: var(--wa-green-dark);
-      color: var(--wa-text);
-      border-top-right-radius: 2px;
-    }
-
-    .wa-bubble.in {
-      align-self: flex-start;
-      margin-right: auto;
-      margin-left: 0;
-      background: var(--wa-panel);
-      color: var(--wa-text);
-      border-top-left-radius: 2px;
-    }
-
-    .wa-emoji-tray {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-      padding: 10px 14px;
-      background: var(--wa-header);
-      border-top: 1px solid var(--wa-border);
-      max-height: 150px;
-      overflow-y: auto;
-      font-size: 23px;
-    }
-
-    .wa-emoji-item {
-      cursor: pointer;
-      padding: 2px 4px;
-      border-radius: 6px;
-    }
-
-    .wa-emoji-item:active {
-      background: var(--wa-panel);
-    }
-
-    .wa-bubble-meta {
-      display: flex;
-      align-items: center;
-      justify-content: flex-end;
-      gap: 4px;
-      font-size: 11px;
-      color: rgba(233, 237, 239, 0.65);
-      margin-top: 3px;
-    }
-
-    .wa-ticks {
-      color: #53BDEB;
-      font-weight: 800;
-      font-size: 12px;
-    }
-
-    .wa-viewonce-pill {
-      display: flex;
-      align-items: center;
-      gap: 9px;
-      padding: 6px 4px;
-      cursor: pointer;
-    }
-
-    .wa-once-icon {
-      width: 26px;
-      height: 26px;
-      border-radius: 13px;
-      border: 2px dashed var(--wa-green);
-      color: var(--wa-green);
-      font-size: 12px;
-      font-weight: 800;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      flex-shrink: 0;
-    }
-
-    .wa-apk-box {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      background: rgba(0, 0, 0, 0.22);
-      border: 1px solid rgba(255, 255, 255, 0.12);
-      border-radius: 10px;
-      padding: 10px 12px;
-      cursor: pointer;
-      margin-bottom: 2px;
-    }
-
-    .wa-apk-icon {
-      width: 38px;
-      height: 38px;
-      border-radius: 8px;
-      background: var(--wa-green);
-      color: #0B141A;
-      font-weight: 900;
-      font-size: 11px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      flex-shrink: 0;
-    }
+    .wa-chatroom { display: flex; flex-direction: column; height: 100%; background: #080E12; }
+    .wa-e2ee-banner { background: var(--wa-gold-bg); color: var(--wa-gold-text); font-size: 12.2px; line-height: 1.4; text-align: center; padding: 9px 14px; border-radius: 10px; margin: 10px 16px; border: 1px solid rgba(255, 210, 121, 0.15); }
+    .wa-messages-list { flex: 1; overflow-y: auto; padding: 6px 14px 16px; display: flex; flex-direction: column; }
+    #chatBubblesContainer { display: flex; flex-direction: column; width: 100%; }
+    .wa-bubble { max-width: 80%; width: fit-content; padding: 8px 12px 6px; border-radius: 10px; margin-bottom: 7px; position: relative; font-size: 15px; line-height: 1.38; word-wrap: break-word; }
+    .wa-bubble.out { align-self: flex-end; margin-left: auto; margin-right: 0; background: var(--wa-green-dark); color: var(--wa-text); border-top-right-radius: 2px; }
+    .wa-bubble.in { align-self: flex-start; margin-right: auto; margin-left: 0; background: var(--wa-panel); color: var(--wa-text); border-top-left-radius: 2px; }
+    .wa-bubble-meta { display: flex; align-items: center; justify-content: flex-end; gap: 4px; font-size: 11px; color: rgba(233, 237, 239, 0.65); margin-top: 3px; }
+    .wa-ticks { color: #53BDEB; font-weight: 800; font-size: 12px; }
+    .wa-viewonce-pill { display: flex; align-items: center; gap: 9px; padding: 6px 4px; cursor: pointer; }
+    .wa-once-icon { width: 26px; height: 26px; border-radius: 13px; border: 2px dashed var(--wa-green); color: var(--wa-green); font-size: 12px; font-weight: 800; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    .wa-apk-box { display: flex; align-items: center; gap: 10px; background: rgba(0, 0, 0, 0.22); border: 1px solid rgba(255, 255, 255, 0.12); border-radius: 10px; padding: 10px 12px; cursor: pointer; margin-bottom: 2px; }
+    .wa-apk-icon { width: 38px; height: 38px; border-radius: 8px; background: var(--wa-green); color: #0B141A; font-weight: 900; font-size: 11px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    .wa-emoji-tray { display: flex; flex-wrap: wrap; gap: 10px; padding: 10px 14px; background: var(--wa-header); border-top: 1px solid var(--wa-border); max-height: 150px; overflow-y: auto; font-size: 23px; }
+    .wa-emoji-item { cursor: pointer; padding: 2px 4px; border-radius: 6px; }
+    .wa-emoji-item:active { background: var(--wa-panel); }
 
     /* Chat Composer Bar */
-    .wa-composer {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      padding: 8px 10px;
-      background: var(--wa-bg);
-    }
-
-    .wa-composer-box {
-      flex: 1;
-      display: flex;
-      align-items: center;
-      background: var(--wa-input);
-      border-radius: 24px;
-      padding: 4px 14px;
-      gap: 8px;
-    }
-
-    .wa-composer-input {
-      flex: 1;
-      background: transparent;
-      border: none;
-      color: var(--wa-text);
-      font-size: 15.5px;
-      padding: 8px 2px;
-      outline: none;
-      user-select: text;
-    }
-
-    .wa-send-circle {
-      width: 46px;
-      height: 46px;
-      border-radius: 23px;
-      background: var(--wa-green);
-      color: #0B141A;
-      border: none;
-      font-size: 19px;
-      font-weight: 800;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
-      flex-shrink: 0;
-    }
-
-    .wa-rec-bar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      background: rgba(241, 92, 109, 0.16);
-      border: 1px solid var(--wa-danger);
-      border-radius: 24px;
-      padding: 10px 16px;
-      margin: 4px 12px;
-    }
+    .wa-composer { display: flex; align-items: center; gap: 8px; padding: 8px 10px; background: var(--wa-bg); }
+    .wa-composer-box { flex: 1; display: flex; align-items: center; background: var(--wa-input); border-radius: 24px; padding: 4px 12px; gap: 6px; }
+    .wa-composer-input { flex: 1; background: transparent; border: none; color: var(--wa-text); font-size: 15.5px; padding: 8px 2px; outline: none; user-select: text; }
+    .wa-send-circle { width: 46px; height: 46px; border-radius: 23px; background: var(--wa-green); color: #0B141A; border: none; font-size: 19px; font-weight: 800; display: flex; align-items: center; justify-content: center; cursor: pointer; flex-shrink: 0; }
+    .wa-rec-bar { display: flex; align-items: center; justify-content: space-between; background: rgba(241, 92, 109, 0.16); border: 1px solid var(--wa-danger); border-radius: 24px; padding: 10px 16px; margin: 4px 12px; }
 
     /* Forms & Modals */
-    .wa-container {
-      padding: 20px 18px;
-    }
-
-    .wa-card {
-      background: var(--wa-header);
-      border: 1px solid var(--wa-border);
-      border-radius: 14px;
-      padding: 16px;
-      margin-bottom: 14px;
-    }
-
-    .wa-label {
-      font-size: 12px;
-      font-weight: 700;
-      color: var(--wa-green);
-      text-transform: uppercase;
-      margin-bottom: 6px;
-      letter-spacing: 0.5px;
-    }
-
-    .wa-input {
-      width: 100%;
-      background: var(--wa-input);
-      border: 1px solid var(--wa-border);
-      border-radius: 10px;
-      color: var(--wa-text);
-      padding: 13px 14px;
-      font-size: 15.5px;
-      margin-bottom: 12px;
-      outline: none;
-      user-select: text;
-    }
-
-    .wa-input:focus {
-      border-color: var(--wa-green);
-    }
-
-    .wa-btn {
-      width: 100%;
-      background: var(--wa-green);
-      color: #0B141A;
-      border: none;
-      border-radius: 24px;
-      padding: 14px;
-      font-size: 15.5px;
-      font-weight: 700;
-      cursor: pointer;
-      text-align: center;
-      margin-bottom: 10px;
-    }
-
-    .wa-btn-sec {
-      background: var(--wa-panel);
-      color: var(--wa-text);
-    }
-
-    .wa-btn-danger {
-      background: rgba(241, 92, 109, 0.16);
-      color: var(--wa-danger);
-      border: 1px solid var(--wa-danger);
-    }
-
-    .wa-code-box {
-      background: var(--wa-panel);
-      border: 1.5px solid var(--wa-green);
-      border-radius: 12px;
-      padding: 14px;
-      text-align: center;
-      margin-bottom: 16px;
-    }
-
-    .wa-code-digits {
-      font-family: monospace;
-      font-size: 28px;
-      font-weight: 800;
-      letter-spacing: 6px;
-      color: var(--wa-green);
-      margin-top: 4px;
-    }
-
-    .wa-toast {
-      position: fixed;
-      top: 64px;
-      left: 16px;
-      right: 16px;
-      background: var(--wa-panel);
-      border-left: 4px solid var(--wa-green);
-      color: var(--wa-text);
-      padding: 12px 14px;
-      border-radius: 8px;
-      font-size: 13.5px;
-      z-index: 100;
-      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.5);
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    }
-
-    .wa-toast.err {
-      border-left-color: var(--wa-danger);
-      color: #FFB4BE;
-    }
-
-    .hidden {
-      display: none !important;
-    }
-
-    .curtain {
-      position: fixed;
-      inset: 0;
-      background: #0B141A;
-      z-index: 9999;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      padding: 24px;
-      text-align: center;
-    }
+    .wa-container { padding: 20px 18px; }
+    .wa-card { background: var(--wa-header); border: 1px solid var(--wa-border); border-radius: 14px; padding: 16px; margin-bottom: 14px; }
+    .wa-label { font-size: 12px; font-weight: 700; color: var(--wa-green); text-transform: uppercase; margin-bottom: 6px; letter-spacing: 0.5px; }
+    .wa-input { width: 100%; background: var(--wa-input); border: 1px solid var(--wa-border); border-radius: 10px; color: var(--wa-text); padding: 13px 14px; font-size: 15.5px; margin-bottom: 12px; outline: none; user-select: text; }
+    .wa-input:focus { border-color: var(--wa-green); }
+    .wa-btn { width: 100%; background: var(--wa-green); color: #0B141A; border: none; border-radius: 24px; padding: 14px; font-size: 15.5px; font-weight: 700; cursor: pointer; text-align: center; margin-bottom: 10px; }
+    .wa-btn-sec { background: var(--wa-panel); color: var(--wa-text); }
+    .wa-btn-danger { background: rgba(241, 92, 109, 0.16); color: var(--wa-danger); border: 1px solid var(--wa-danger); }
+    .wa-code-box { background: var(--wa-panel); border: 1.5px solid var(--wa-green); border-radius: 12px; padding: 14px; text-align: center; margin-bottom: 16px; }
+    .wa-code-digits { font-family: monospace; font-size: 28px; font-weight: 800; letter-spacing: 6px; color: var(--wa-green); margin-top: 4px; }
+    .wa-toast { position: fixed; top: 64px; left: 16px; right: 16px; background: var(--wa-panel); border-left: 4px solid var(--wa-green); color: var(--wa-text); padding: 12px 14px; border-radius: 8px; font-size: 13.5px; z-index: 100; box-shadow: 0 6px 20px rgba(0,0,0,0.5); display: flex; justify-content: space-between; align-items: center; }
+    .wa-toast.err { border-left-color: var(--wa-danger); color: #FFB4BE; }
+    .hidden { display: none !important; }
+    .curtain { position: fixed; inset: 0; background: #0B141A; z-index: 9999; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 24px; text-align: center; }
   </style>
 </head>
-
 <body>
   <div id="privacyCurtain" class="curtain hidden">
     <div style="font-size:42px;margin-bottom:12px;">🔒</div>
@@ -643,12 +114,10 @@
 
   <div id="toastBox" class="wa-toast hidden"></div>
 
-  <!-- File Pickers for Profile Photo, View-Once Photo, View-Once Audio Fallback, and .APK File Sharing -->
+  <!-- File Pickers for Profile Photo, View-Once Photo, and .APK File Sharing -->
   <input id="hiddenFilePicker" type="file" accept="image/*" class="hidden" onchange="onAvatarFileChosen(event)" />
   <input id="photoOncePicker" type="file" accept="image/*" class="hidden" onchange="onPhotoOnceFileChosen(event)" />
-  <input id="audioOncePicker" type="file" accept="audio/*" class="hidden" onchange="onAudioOnceFileChosen(event)" />
-  <input id="apkFilePicker" type="file" accept=".apk,application/vnd.android.package-archive,*/*" class="hidden"
-    onchange="onApkFileChosen(event)" />
+  <input id="apkFilePicker" type="file" accept=".apk,application/vnd.android.package-archive,*/*" class="hidden" onchange="onApkFileChosen(event)" />
 
   <div class="app-shell">
     <!-- Top Header -->
@@ -665,11 +134,9 @@
     <div class="wa-main" id="appRoot">
       <div class="wa-container">
         <div style="text-align:center;margin-bottom:20px;">
-          <h2 style="font-size:20px;font-weight:700;color:var(--wa-text);margin-bottom:8px;">Insira seu número de
-            telefone</h2>
+          <h2 style="font-size:20px;font-weight:700;color:var(--wa-text);margin-bottom:8px;">Insira seu número de telefone</h2>
           <p style="font-size:13.5px;color:var(--wa-sub);line-height:1.45;">
-            O NEXO verificará se o seu número já está cadastrado e gerará seu código de acesso protegido por
-            palavra-chave.
+            O NEXO verificará se o seu número já está cadastrado e gerará seu código de acesso protegido por palavra-chave.
           </p>
         </div>
         <div class="wa-card">
@@ -681,8 +148,7 @@
               <option value="+1">US +1</option>
               <option value="+41">CH +41</option>
             </select>
-            <input id="phoneInput" type="tel" class="wa-input" placeholder="(11) 99999-9999"
-              style="margin-bottom:0;flex:1;" />
+            <input id="phoneInput" type="tel" class="wa-input" placeholder="(11) 99999-9999" style="margin-bottom:0;flex:1;" />
           </div>
         </div>
         <button class="wa-btn" onclick="handlePhoneContinue()">Avançar</button>
@@ -717,10 +183,9 @@
     var BACKEND_URL = 'https://formal-cassy-zetsu-bc1f5176.apps.mistral.run';
     var WS_URL = 'wss://formal-cassy-zetsu-bc1f5176.apps.mistral.run/ws';
 
-    // UTF-8 safe Base64 helpers (prevents btoa crashes on Portuguese accents, emojis, or media data)
     function utf8ToB64(str) {
       try {
-        return btoa(encodeURIComponent(str).replace(/%([0-9A-F]{2})/g, function (match, p1) {
+        return btoa(encodeURIComponent(str).replace(/%([0-9A-F]{2})/g, function(match, p1) {
           return String.fromCharCode('0x' + p1);
         }));
       } catch (e) {
@@ -730,7 +195,7 @@
 
     function b64ToUtf8(b64) {
       try {
-        return decodeURIComponent(atob(b64).split('').map(function (c) {
+        return decodeURIComponent(atob(b64).split('').map(function(c) {
           return '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2);
         }).join(''));
       } catch (e) {
@@ -738,68 +203,67 @@
       }
     }
 
-    // Persistent Keystore (Android Keystore on APK, localStorage on Web Client so user never disconnects)
     var Keystore = {
       _mem: {},
-      set: function (k, v) {
+      set: function(k, v) {
         var strVal = String(v);
         try {
           if (window.NexoAndroidKeystore && window.NexoAndroidKeystore.keystoreSetItem) {
             return window.NexoAndroidKeystore.keystoreSetItem(String(k), strVal);
           }
-        } catch (e) { }
+        } catch (e) {}
         try {
           if (window.localStorage) {
             window.localStorage.setItem(String(k), strVal);
             return true;
           }
-        } catch (e2) { }
+        } catch (e2) {}
         this._mem[k] = strVal;
         return true;
       },
-      get: function (k) {
+      get: function(k) {
         try {
           if (window.NexoAndroidKeystore && window.NexoAndroidKeystore.keystoreGetItem) {
             var val = window.NexoAndroidKeystore.keystoreGetItem(String(k));
             return val ? String(val) : null;
           }
-        } catch (e) { }
+        } catch (e) {}
         try {
           if (window.localStorage) {
             return window.localStorage.getItem(String(k));
           }
-        } catch (e2) { }
+        } catch (e2) {}
         return this._mem[k] || null;
       },
-      remove: function (k) {
+      remove: function(k) {
         try {
           if (window.NexoAndroidKeystore && window.NexoAndroidKeystore.keystoreRemoveItem) {
             return window.NexoAndroidKeystore.keystoreRemoveItem(String(k));
           }
-        } catch (e) { }
+        } catch (e) {}
         try {
           if (window.localStorage) {
             window.localStorage.removeItem(String(k));
             return true;
           }
-        } catch (e2) { }
+        } catch (e2) {}
         delete this._mem[k];
         return true;
       },
-      setFlagSecure: function () {
+      setFlagSecure: function() {
         try {
           if (window.NexoAndroidKeystore && window.NexoAndroidKeystore.setScreenProtectionEnabled) {
             return window.NexoAndroidKeystore.setScreenProtectionEnabled(true);
           }
-        } catch (e) { }
+        } catch (e) {}
         return true;
       },
-      wipeCache: function () {
+      wipeCache: function() {
         try {
           if (window.NexoAndroidKeystore && window.NexoAndroidKeystore.wipeEphemeralCache) {
             return window.NexoAndroidKeystore.wipeEphemeralCache();
           }
-        } catch (e) { }
+        } catch (e) {}
         return 0;
       }
     };
@@ -839,7 +303,7 @@
       activeConv: null,
       messagesByConv: savedMsgsByConv,
       searchResults: [],
-      ephemeralTtl: 0, // Disabled by default so messages never disappear unless user enables timer!
+      ephemeralTtl: 0,
       flagSecure: true,
       activeMedia: null,
       isRecordingAudio: false,
@@ -865,7 +329,7 @@
       try {
         Keystore.set('nexo_cached_convs', JSON.stringify(state.conversations));
         Keystore.set('nexo_cached_msgs', JSON.stringify(state.messagesByConv));
-      } catch (e) { }
+      } catch (e) {}
     }
 
     function formatTimeHm(isoOrDate) {
@@ -897,103 +361,97 @@
       }
       if (isTyping) {
         state.typingByConv[cid] = { isTyping: true, mode: mode || 'typing' };
-        state.typingTimeoutByConv[cid] = setTimeout(function () {
-          state.typingTimeoutByConv[cid] = setTimeout(function () {
-            delete state.typingByConv[cid];
-            updateLiveTypingDom();
-          }, 4200);
-        } else {
+        state.typingTimeoutByConv[cid] = setTimeout(function() {
           delete state.typingByConv[cid];
-        }
+          updateLiveTypingDom();
+        }, 4200);
+      } else {
+        delete state.typingByConv[cid];
+      }
       updateLiveTypingDom();
+    }
+
+    function getPeerSubtitleHtml(cid) {
+      var t = state.typingByConv[cid];
+      if (t && t.isTyping) {
+        var label = t.mode === 'recording' ? '🎙 gravando áudio...' : 'escrevendo...';
+        return '<span style="color:#00E676;font-weight:700;">' + label + '</span>';
       }
+      return '🔒 criptografia ponta a ponta';
+    }
 
-      function getPeerSubtitleHtml(cid) {
-        var t = state.typingByConv[cid];
-        if (t && t.isTyping) {
-          var label = t.mode === 'recording' ? '🎙 gravando áudio...' : 'escrevendo...';
-          return '<span style="color:#00E676;font-weight:700;">' + label + '</span>';
+    function updateLiveTypingDom() {
+      if (state.screen === 'chatroom' && state.activeConv) {
+        var subEl = document.getElementById('peerHeaderSubtitle');
+        if (subEl) {
+          subEl.innerHTML = getPeerSubtitleHtml(state.activeConv.id);
         }
-        return '🔒 criptografia ponta a ponta';
+      } else if (state.screen === 'chats') {
+        render();
       }
+    }
 
-      function updateLiveTypingDom() {
-        if (state.screen === 'chatroom' && state.activeConv) {
-          var subEl = document.getElementById('peerHeaderSubtitle');
-          if (subEl) {
-            subEl.innerHTML = getPeerSubtitleHtml(state.activeConv.id);
-          }
-        } else if (state.screen === 'chats') {
-          render();
+    function notifyPeerTyping(mode) {
+      if (!state.activeConv || !state.session) return;
+      var cid = state.activeConv.id;
+      if (String(cid).indexOf('pending_') === 0) return;
+      var peerId = state.activeConv.peer && state.activeConv.peer.id;
+      if (!peerId) return;
+
+      var now = Date.now();
+      var effectiveMode = mode || 'typing';
+      if (now - state.lastSentTypingAt > 1200 || effectiveMode === 'recording') {
+        state.lastSentTypingAt = now;
+        if (state.ws && state.ws.readyState === 1) {
+          try {
+            state.ws.send(JSON.stringify({
+              event: 'typing:start',
+              data: {
+                conversationId: cid,
+                recipientId: peerId,
+                isTyping: true,
+                mode: effectiveMode
+              }
+            }));
+          } catch (e) {}
         }
-      }
-
-      function notifyPeerTyping(mode) {
-        if (!state.activeConv || !state.session) return;
-        var cid = state.activeConv.id;
-        var peerId = state.activeConv.peer && state.activeConv.peer.id;
-        if (!peerId) return;
-
-        var now = Date.now();
-        var effectiveMode = mode || 'typing';
-        if (now - state.lastSentTypingAt > 1200 || effectiveMode === 'recording') {
-          state.lastSentTypingAt = now;
-          // 1. Instant WebSocket frame (<10ms)
-          if (state.ws && state.ws.readyState === 1) {
-            try {
-              state.ws.send(JSON.stringify({
-                event: 'typing:start',
-                data: {
-                  conversationId: cid,
-                  recipientId: peerId,
-                  isTyping: true,
-                  mode: effectiveMode
-                }
-              }));
-            } catch (e) { }
-          } catch (e) { }
-        }
-        // 2. Dual-path HTTP notification so even polling peers see "escrevendo..." immediately
         api('/api/conversations/' + encodeURIComponent(cid) + '/typing', 'POST', {
           recipientId: peerId,
           isTyping: true,
           mode: effectiveMode
-        }).catch(function () { });
-      }).catch (function() { });
-    }
+        }).catch(function() {});
+      }
 
-    if (state.localStopTypingTimer) clearTimeout(state.localStopTypingTimer);
-    state.localStopTypingTimer = setTimeout(function () {
-      state.localStopTypingTimer = setTimeout(function () {
+      if (state.localStopTypingTimer) clearTimeout(state.localStopTypingTimer);
+      state.localStopTypingTimer = setTimeout(function() {
         stopPeerTypingSignal();
       }, 2800);
     }
 
     function stopPeerTypingSignal() {
-        if (state.localStopTypingTimer) {
-          clearTimeout(state.localStopTypingTimer);
-          state.localStopTypingTimer = null;
-        }
-        if (!state.activeConv || !state.session) return;
-        var cid = state.activeConv.id;
-        var peerId = state.activeConv.peer && state.activeConv.peer.id;
-        if (!peerId) return;
-        state.lastSentTypingAt = 0;
+      if (state.localStopTypingTimer) {
+        clearTimeout(state.localStopTypingTimer);
+        state.localStopTypingTimer = null;
+      }
+      if (!state.activeConv || !state.session) return;
+      var cid = state.activeConv.id;
+      if (String(cid).indexOf('pending_') === 0) return;
+      var peerId = state.activeConv.peer && state.activeConv.peer.id;
+      if (!peerId) return;
+      state.lastSentTypingAt = 0;
 
-        if (state.ws && state.ws.readyState === 1) {
-          try {
-            state.ws.send(JSON.stringify({
-              event: 'typing:stop',
-              data: { conversationId: cid, recipientId: peerId, isTyping: false }
-            }));
-          } catch (e) { }
-        } catch (e) { }
+      if (state.ws && state.ws.readyState === 1) {
+        try {
+          state.ws.send(JSON.stringify({
+            event: 'typing:stop',
+            data: { conversationId: cid, recipientId: peerId, isTyping: false }
+          }));
+        } catch (e) {}
       }
       api('/api/conversations/' + encodeURIComponent(cid) + '/typing', 'POST', {
         recipientId: peerId,
         isTyping: false
-      }).catch(function () { });
-      }).catch (function() { });
+      }).catch(function() {});
     }
 
     function extractLastMessagePreview(conv) {
@@ -1026,7 +484,7 @@
       }
       if (conv.lastMessage && conv.lastMessage.encryptedEnvelope) {
         var payload = decodeCipherPayload(conv.lastMessage.encryptedEnvelope.ciphertext);
-        var isOut = conv.lastMessage.senderId === (state.session && state.session.userId);
+        var isOut = isMessageFromMe(conv.lastMessage, payload);
         var textPreview = payload.text || 'Mensagem criptografada';
         if (payload.kind === 'file_apk') {
           textPreview = '📦 ' + (payload.fileName || 'Arquivo .apk');
@@ -1048,7 +506,7 @@
       };
     }
 
-    window.onNexoAppBackground = function (inBg) {
+    window.onNexoAppBackground = function(inBg) {
       var c = document.getElementById('privacyCurtain');
       if (!c) return;
       if (inBg) {
@@ -1084,7 +542,6 @@
       return btoa(raw);
     }
 
-    // Never auto-disconnect user on transient network or token refresh; silent auto-refresh if needed
     async function api(path, method, body) {
       var headers = {
         'Content-Type': 'application/json',
@@ -1121,7 +578,7 @@
               body: body ? JSON.stringify(body) : undefined
             });
           }
-        } catch (e) { }
+        } catch (e) {}
       }
 
       var data = await res.json();
@@ -1152,9 +609,9 @@
       var file = event.target.files && event.target.files[0];
       if (!file) return;
       var reader = new FileReader();
-      reader.onload = function (e) {
+      reader.onload = function(e) {
         var img = new Image();
-        img.onload = function () {
+        img.onload = function() {
           var canvas = document.createElement('canvas');
           var maxD = 220;
           var w = img.width;
@@ -1210,13 +667,10 @@
           '<button class="wa-icon-btn" style="color:var(--wa-text);margin-right:4px;" onclick="switchTab(\'chats\')">←</button>' +
           avatarHtml(peer.avatarCipherRef, peer.displayName, false).replace('width: 52px; height: 52px;', 'width:38px;height:38px;') +
           '<div style="margin-left:4px;"><div style="font-size:16px;font-weight:700;">' + (peer.displayName || peer.nexoId || 'Contato') + '</div>' +
-          '<div style="font-size:11px;color:var(--wa-green);font-weight:500;">🔒 criptografia ponta a ponta</div></div>';
-        '<div id="peerHeaderSubtitle" style="font-size:11.5px;color:var(--wa-green);font-weight:500;">' + getPeerSubtitleHtml(state.activeConv.id) + '</div></div>';
-        '<div id="peerHeaderSubtitle" style="font-size:11.5px;color:var(--wa-green);font-weight:500;">' + getPeerSubtitleHtml(state.activeConv.id) + '</div></div>';
+          '<div id="peerHeaderSubtitle" style="font-size:11.5px;color:var(--wa-green);font-weight:500;">' + getPeerSubtitleHtml(state.activeConv.id) + '</div></div>';
         topBarRight.innerHTML =
           '<button class="wa-icon-btn" onclick="state.screen=\'ephemeral_config\';render();" title="Mensagens Temporárias">⏱</button>' +
-          '<button class="wa-icon-btn" onclick="state.screen=\'safety_number\';render();" title="Código de Segurança">🛡</button>';
-        '<button class="wa-icon-btn" onclick="state.screen=\'safety_number\';render();" title="Código de Segurança">🛡</button>' +
+          '<button class="wa-icon-btn" onclick="state.screen=\'safety_number\';render();" title="Código de Segurança">🛡</button>' +
           '<button class="wa-icon-btn" style="color:var(--wa-danger);" onclick="deleteCurrentConversation()" title="Excluir Contato e Conversa">🗑</button>';
       } else if (!inRootTab && state.screen !== 'phone_entry') {
         topBarLeft.innerHTML = '<button class="wa-icon-btn" style="color:var(--wa-text);margin-right:6px;" onclick="goBackScreen()">←</button><span>NEXO</span>';
@@ -1225,15 +679,15 @@
         topBarLeft.innerHTML = '<span>NEXO</span>';
         topBarRight.innerHTML = isAuthed
           ? '<button class="wa-icon-btn" onclick="switchTab(\'contacts\')">🔍</button>' +
-          '<button class="wa-icon-btn" onclick="switchTab(\'security\')">🛡</button>' +
-          '<button class="wa-icon-btn" onclick="switchTab(\'profile\')">👤</button>'
+            '<button class="wa-icon-btn" onclick="switchTab(\'security\')">🛡</button>' +
+            '<button class="wa-icon-btn" onclick="switchTab(\'profile\')">👤</button>'
           : '<span style="font-size:12px;color:var(--wa-green);font-weight:700;">🔒 E2EE</span>';
       }
     }
 
     function goBackScreen() {
       if (state.activeAudioObj) {
-        try { state.activeAudioObj.pause(); } catch (e) { }
+        try { state.activeAudioObj.pause(); } catch (e) {}
         state.activeAudioObj = null;
       }
       if (state.screen === 'key_verification') {
@@ -1246,6 +700,61 @@
       render();
     }
 
+    function buildChatBubblesHtml(convId) {
+      var chatMsgs = state.messagesByConv[convId] || [];
+      var bubblesHtml = '';
+      for (var k = 0; k < chatMsgs.length; k++) {
+        var m = chatMsgs[k];
+        var bubbleCls = m.out ? 'wa-bubble out' : 'wa-bubble in';
+        var innerContent = '';
+
+        if (m.kind === 'file_apk') {
+          innerContent =
+            '<div class="wa-apk-box" onclick="downloadApkFromMessage(\'' + convId + '\', ' + k + ')">' +
+              '<div class="wa-apk-icon">APK</div>' +
+              '<div style="flex:1;min-width:0;">' +
+                '<div style="font-weight:700;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">' + (m.fileName || 'Aplicativo.apk') + '</div>' +
+                '<div style="font-size:11.5px;color:var(--wa-green);">' + formatBytesSize(m.fileSize) + ' • Toque para instalar/baixar .APK</div>' +
+              '</div>' +
+              '<span style="font-size:18px;">⬇</span>' +
+            '</div>';
+        } else if (m.viewOnce) {
+          var iconPrefix = m.kind === 'audio_once' ? '🎙' : '📷';
+          innerContent =
+            '<div class="wa-viewonce-pill" onclick="openViewOnce(\'' + convId + '\', ' + k + ')">' +
+              '<div class="wa-once-icon">' + (m.consumed ? '✓' : '1') + '</div>' +
+              '<span style="font-weight:600;color:' + (m.consumed ? 'var(--wa-sub)' : 'var(--wa-text)') + ';">' +
+                (m.consumed ? 'Aberta' : (iconPrefix + ' ' + (m.label || 'Visualização única'))) +
+              '</span>' +
+            '</div>';
+        } else {
+          innerContent = '<div>' + m.text + '</div>';
+        }
+
+        bubblesHtml +=
+          '<div class="' + bubbleCls + '">' +
+            innerContent +
+            '<div class="wa-bubble-meta">' +
+              (m.ttl ? ('<span>⏱ ' + m.ttl + 's</span>') : '') +
+              '<span>' + (m.time || 'agora') + '</span>' +
+              (m.out ? '<span class="wa-ticks">✓✓</span>' : '') +
+            '</div>' +
+          '</div>';
+      }
+      return bubblesHtml;
+    }
+
+    function updateChatBubblesDomOnly(convId) {
+      var container = document.getElementById('chatBubblesContainer');
+      if (container) {
+        container.innerHTML = buildChatBubblesHtml(convId);
+        var scrollBox = document.getElementById('chatScrollBox');
+        if (scrollBox) scrollBox.scrollTop = scrollBox.scrollHeight;
+      } else {
+        render();
+      }
+    }
+
     function render() {
       updateNavigationChrome();
       var root = document.getElementById('appRoot');
@@ -1254,36 +763,36 @@
       if (state.isLocked) {
         root.innerHTML =
           '<div class="wa-container" style="margin-top:36px;text-align:center;">' +
-          '<div style="font-size:44px;margin-bottom:12px;">🔐</div>' +
-          '<h2 style="margin-bottom:8px;">NEXO Bloqueado por PIN</h2>' +
-          '<p style="color:var(--wa-sub);font-size:13.5px;margin-bottom:18px;">Digite seu PIN para desbloquear suas conversas.</p>' +
-          '<input id="unlockPinInput" type="password" inputmode="numeric" maxlength="8" class="wa-input" placeholder="PIN (4 a 8 dígitos)" style="text-align:center;font-size:20px;letter-spacing:6px;" />' +
-          '<button class="wa-btn" onclick="unlockWithPin()">Desbloquear</button>' +
+            '<div style="font-size:44px;margin-bottom:12px;">🔐</div>' +
+            '<h2 style="margin-bottom:8px;">NEXO Bloqueado por PIN</h2>' +
+            '<p style="color:var(--wa-sub);font-size:13.5px;margin-bottom:18px;">Digite seu PIN para desbloquear suas conversas.</p>' +
+            '<input id="unlockPinInput" type="password" inputmode="numeric" maxlength="8" class="wa-input" placeholder="PIN (4 a 8 dígitos)" style="text-align:center;font-size:20px;letter-spacing:6px;" />' +
+            '<button class="wa-btn" onclick="unlockWithPin()">Desbloquear</button>' +
           '</div>';
         return;
       }
 
-      // 1. PHONE NUMBER LOGIN (WhatsApp Style)
+      // 1. PHONE NUMBER LOGIN
       if (state.screen === 'phone_entry') {
         root.innerHTML =
           '<div class="wa-container">' +
-          '<div style="text-align:center;margin-bottom:20px;">' +
-          '<h2 style="font-size:20px;font-weight:700;color:var(--wa-text);margin-bottom:8px;">Insira seu número de telefone</h2>' +
-          '<p style="font-size:13.5px;color:var(--wa-sub);line-height:1.45;">O NEXO verificará no banco se seu número já está registrado e gerará seu código de acesso.</p>' +
-          '</div>' +
-          '<div class="wa-card">' +
-          '<div class="wa-label">País e Número de Telefone</div>' +
-          '<div style="display:flex;gap:8px;">' +
-          '<select id="dialSelect" class="wa-input" style="width:110px;margin-bottom:0;">' +
-          '<option value="+55">BR +55</option>' +
-          '<option value="+351">PT +351</option>' +
-          '<option value="+1">US +1</option>' +
-          '<option value="+41">CH +41</option>' +
-          '</select>' +
-          '<input id="phoneInput" type="tel" class="wa-input" placeholder="DDD + Número" value="' + state.phone + '" style="margin-bottom:0;flex:1;" />' +
-          '</div>' +
-          '</div>' +
-          '<button class="wa-btn" onclick="handlePhoneContinue()">Avançar</button>' +
+            '<div style="text-align:center;margin-bottom:20px;">' +
+              '<h2 style="font-size:20px;font-weight:700;color:var(--wa-text);margin-bottom:8px;">Insira seu número de telefone</h2>' +
+              '<p style="font-size:13.5px;color:var(--wa-sub);line-height:1.45;">O NEXO verificará no banco se seu número já está registrado e gerará seu código de acesso.</p>' +
+            '</div>' +
+            '<div class="wa-card">' +
+              '<div class="wa-label">País e Número de Telefone</div>' +
+              '<div style="display:flex;gap:8px;">' +
+                '<select id="dialSelect" class="wa-input" style="width:110px;margin-bottom:0;">' +
+                  '<option value="+55">BR +55</option>' +
+                  '<option value="+351">PT +351</option>' +
+                  '<option value="+1">US +1</option>' +
+                  '<option value="+41">CH +41</option>' +
+                '</select>' +
+                '<input id="phoneInput" type="tel" class="wa-input" placeholder="DDD + Número" value="' + state.phone + '" style="margin-bottom:0;flex:1;" />' +
+              '</div>' +
+            '</div>' +
+            '<button class="wa-btn" id="btnPhoneContinue" onclick="handlePhoneContinue()">Avançar</button>' +
           '</div>';
         return;
       }
@@ -1293,57 +802,57 @@
         if (state.accountExists) {
           root.innerHTML =
             '<div class="wa-container">' +
-            '<div class="wa-code-box">' +
-            '<div class="wa-label" style="margin:0;">SEU CÓDIGO GERADO</div>' +
-            '<div class="wa-code-digits">' + state.generatedCode + '</div>' +
-            '</div>' +
-            '<div class="wa-card">' +
-            '<h3 style="font-size:17px;margin-bottom:6px;">Número já cadastrado</h3>' +
-            '<p style="font-size:13px;color:var(--wa-sub);margin-bottom:14px;">Para entrar novamente neste número, informe sua <strong>Palavra-Chave Secreta</strong> cadastrada.</p>' +
-            '<div class="wa-label">Código de 6 Dígitos</div>' +
-            '<input id="codeInput" type="tel" maxlength="6" class="wa-input" value="' + state.generatedCode + '" style="text-align:center;font-weight:800;letter-spacing:4px;" />' +
-            '<div class="wa-label">Sua Palavra-Chave Secreta</div>' +
-            '<input id="passphraseInput" type="password" class="wa-input" placeholder="Digite sua palavra-chave" />' +
-            '</div>' +
-            '<button class="wa-btn" onclick="completeAuthentication()">Confirmar Palavra-Chave e Entrar</button>' +
+              '<div class="wa-code-box">' +
+                '<div class="wa-label" style="margin:0;">SEU CÓDIGO GERADO</div>' +
+                '<div class="wa-code-digits">' + state.generatedCode + '</div>' +
+              '</div>' +
+              '<div class="wa-card">' +
+                '<h3 style="font-size:17px;margin-bottom:6px;">Número já cadastrado</h3>' +
+                '<p style="font-size:13px;color:var(--wa-sub);margin-bottom:14px;">Para entrar novamente neste número, informe sua <strong>Palavra-Chave Secreta</strong> cadastrada.</p>' +
+                '<div class="wa-label">Código de 6 Dígitos</div>' +
+                '<input id="codeInput" type="tel" maxlength="6" class="wa-input" value="' + state.generatedCode + '" style="text-align:center;font-weight:800;letter-spacing:4px;" />' +
+                '<div class="wa-label">Sua Palavra-Chave Secreta</div>' +
+                '<input id="passphraseInput" type="password" class="wa-input" placeholder="Digite sua palavra-chave" />' +
+              '</div>' +
+              '<button class="wa-btn" onclick="completeAuthentication()">Confirmar Palavra-Chave e Entrar</button>' +
             '</div>';
         } else {
           root.innerHTML =
             '<div class="wa-container">' +
-            '<div class="wa-code-box">' +
-            '<div class="wa-label" style="margin:0;">SEU CÓDIGO GERADO</div>' +
-            '<div class="wa-code-digits">' + state.generatedCode + '</div>' +
-            '</div>' +
-            '<div class="wa-card">' +
-            '<h3 style="font-size:17px;text-align:center;margin-bottom:4px;">Configurar Perfil e Palavra-Chave</h3>' +
-            '<p style="font-size:12.5px;color:var(--wa-sub);text-align:center;margin-bottom:14px;">Adicione seu nome e foto para que contatos encontrem você, e crie sua palavra-chave secreta.</p>' +
-            '<div onclick="openAvatarFileDialog()">' + avatarHtml(state.avatarDataUrl, state.displayName, true) + '</div>' +
-            '<div class="wa-label">Seu Nome</div>' +
-            '<input id="regNameInput" type="text" maxlength="48" class="wa-input" placeholder="Digite seu nome" value="' + state.displayName + '" />' +
-            '<div class="wa-label">Código Gerado</div>' +
-            '<input id="codeInput" type="tel" maxlength="6" class="wa-input" value="' + state.generatedCode + '" style="text-align:center;font-weight:800;letter-spacing:4px;" />' +
-            '<div class="wa-label">Crie sua Palavra-Chave Secreta</div>' +
-            '<input id="passphraseInput" type="password" class="wa-input" placeholder="Crie uma palavra-chave (mín. 4 caracteres)" />' +
-            '<div class="wa-label">Confirme sua Palavra-Chave</div>' +
-            '<input id="passphraseConfirmInput" type="password" class="wa-input" placeholder="Repita a palavra-chave" />' +
-            '<p style="font-size:12px;color:var(--wa-green);line-height:1.4;">⚠️ Guarde esta palavra-chave! Você só poderá registrar este número novamente se tiver essa chave.</p>' +
-            '</div>' +
-            '<button class="wa-btn" onclick="completeAuthentication()">Salvar Palavra-Chave e Entrar</button>' +
+              '<div class="wa-code-box">' +
+                '<div class="wa-label" style="margin:0;">SEU CÓDIGO GERADO</div>' +
+                '<div class="wa-code-digits">' + state.generatedCode + '</div>' +
+              '</div>' +
+              '<div class="wa-card">' +
+                '<h3 style="font-size:17px;text-align:center;margin-bottom:4px;">Configurar Perfil e Palavra-Chave</h3>' +
+                '<p style="font-size:12.5px;color:var(--wa-sub);text-align:center;margin-bottom:14px;">Adicione seu nome e foto para que contatos encontrem você, e crie sua palavra-chave secreta.</p>' +
+                '<div onclick="openAvatarFileDialog()">' + avatarHtml(state.avatarDataUrl, state.displayName, true) + '</div>' +
+                '<div class="wa-label">Seu Nome</div>' +
+                '<input id="regNameInput" type="text" maxlength="48" class="wa-input" placeholder="Digite seu nome" value="' + state.displayName + '" />' +
+                '<div class="wa-label">Código Gerado</div>' +
+                '<input id="codeInput" type="tel" maxlength="6" class="wa-input" value="' + state.generatedCode + '" style="text-align:center;font-weight:800;letter-spacing:4px;" />' +
+                '<div class="wa-label">Crie sua Palavra-Chave Secreta</div>' +
+                '<input id="passphraseInput" type="password" class="wa-input" placeholder="Crie uma palavra-chave (mín. 4 caracteres)" />' +
+                '<div class="wa-label">Confirme sua Palavra-Chave</div>' +
+                '<input id="passphraseConfirmInput" type="password" class="wa-input" placeholder="Repita a palavra-chave" />' +
+                '<p style="font-size:12px;color:var(--wa-green);line-height:1.4;">⚠️ Guarde esta palavra-chave! Você só poderá registrar este número novamente se tiver essa chave.</p>' +
+              '</div>' +
+              '<button class="wa-btn" onclick="completeAuthentication()">Salvar Palavra-Chave e Entrar</button>' +
             '</div>';
         }
         return;
       }
 
-      // 3. WHATSAPP-STYLE CHATS TAB (Contacts always stay on home screen even if messages expire!)
+      // 3. WHATSAPP-STYLE CHATS TAB
       if (state.screen === 'chats') {
         var listHtml = '';
         if (state.conversations.length === 0) {
           listHtml =
             '<div style="text-align:center;padding:56px 24px;">' +
-            '<div style="font-size:42px;margin-bottom:12px;">💬</div>' +
-            '<h3 style="font-size:17px;margin-bottom:6px;">Comece a conversar no NEXO</h3>' +
-            '<p style="font-size:13.5px;color:var(--wa-sub);margin-bottom:20px;line-height:1.45;">Toque no botão abaixo para procurar amigos pelo <strong>Nome</strong> ou Identificador NEXO.</p>' +
-            '<button class="wa-btn" style="max-width:240px;margin:0 auto;" onclick="switchTab(\'contacts\')">Encontrar Usuários</button>' +
+              '<div style="font-size:42px;margin-bottom:12px;">💬</div>' +
+              '<h3 style="font-size:17px;margin-bottom:6px;">Comece a conversar no NEXO</h3>' +
+              '<p style="font-size:13.5px;color:var(--wa-sub);margin-bottom:20px;line-height:1.45;">Toque no botão abaixo para procurar amigos pelo <strong>Nome</strong> ou Identificador NEXO.</p>' +
+              '<button class="wa-btn" style="max-width:240px;margin:0 auto;" onclick="switchTab(\'contacts\')">Encontrar Usuários</button>' +
             '</div>';
         } else {
           for (var i = 0; i < state.conversations.length; i++) {
@@ -1354,60 +863,32 @@
 
             listHtml +=
               '<div class="wa-chat-row" onclick="openConversationIndex(' + i + ')">' +
-              avatarHtml(peer.avatarCipherRef, peer.displayName, false) +
-              '<div class="wa-chat-info">' +
-              '<div class="wa-chat-top">' +
-              '<div class="wa-chat-name">' + (peer.displayName || peer.nexoId || 'Contato') + '</div>' +
-              '<div class="wa-chat-time" style="' + (unread > 0 ? 'color:var(--wa-green);font-weight:700;' : '') + '">' + previewObj.time + '</div>' +
-              '</div>' +
-              '<div class="wa-chat-bottom">' +
-              '<div class="wa-chat-preview">' +
-              (previewObj.out ? '<span class="wa-ticks">✓✓</span> ' : '') +
-              '<span style="' + (unread > 0 ? 'color:var(--wa-text);font-weight:600;' : '') + '">' + previewObj.text + '</span>' +
-              '</div>' +
-              (unread > 0 ? '<div class="wa-unread-badge">' + unread + '</div>' : '') +
-              '</div>' +
-              '</div>' +
-              avatarHtml(peer.avatarCipherRef, peer.displayName, false) +
-              '<div class="wa-chat-info">' +
-              '<div class="wa-chat-top">' +
-              '<div class="wa-chat-name">' + (peer.displayName || peer.nexoId || 'Contato') + '</div>' +
-              '<div class="wa-chat-time" style="' + (unread > 0 ? 'color:var(--wa-green);font-weight:700;' : '') + '">' + previewObj.time + '</div>' +
-              '</div>' +
-              '<div class="wa-chat-bottom">' +
-              '<div class="wa-chat-preview">' +
-              (previewObj.out ? '<span class="wa-ticks">✓✓</span> ' : '') +
-              '<span style="' + (previewObj.isTyping ? 'color:#00E676;font-weight:700;' : (unread > 0 ? 'color:var(--wa-text);font-weight:600;' : '')) + '">' + previewObj.text + '</span>' +
-              '</div>' +
-              (unread > 0 ? '<div class="wa-unread-badge">' + unread + '</div>' : '') +
-              '</div>' +
-              '</div>' +
-              avatarHtml(peer.avatarCipherRef, peer.displayName, false) +
-              '<div class="wa-chat-info">' +
-              '<div class="wa-chat-top">' +
-              '<div class="wa-chat-name">' + (peer.displayName || peer.nexoId || 'Contato') + '</div>' +
-              '<div class="wa-chat-time" style="' + (unread > 0 ? 'color:var(--wa-green);font-weight:700;' : '') + '">' + previewObj.time + '</div>' +
-              '</div>' +
-              '<div class="wa-chat-bottom">' +
-              '<div class="wa-chat-preview">' +
-              (previewObj.out ? '<span class="wa-ticks">✓✓</span> ' : '') +
-              '<span style="' + (previewObj.isTyping ? 'color:#00E676;font-weight:700;' : (unread > 0 ? 'color:var(--wa-text);font-weight:600;' : '')) + '">' + previewObj.text + '</span>' +
-              '</div>' +
-              '<div style="display:flex;align-items:center;gap:10px;">' +
-              (unread > 0 ? '<div class="wa-unread-badge">' + unread + '</div>' : '') +
-              '<button class="wa-icon-btn" style="font-size:15px;color:var(--wa-sub);padding:2px 6px;" onclick="deleteConversationByIndex(' + i + ', event)" title="Excluir Contato">🗑</button>' +
-              '</div>' +
-              '</div>' +
-              '</div>' +
+                avatarHtml(peer.avatarCipherRef, peer.displayName, false) +
+                '<div class="wa-chat-info">' +
+                  '<div class="wa-chat-top">' +
+                    '<div class="wa-chat-name">' + (peer.displayName || peer.nexoId || 'Contato') + '</div>' +
+                    '<div class="wa-chat-time" style="' + (unread > 0 ? 'color:var(--wa-green);font-weight:700;' : '') + '">' + previewObj.time + '</div>' +
+                  '</div>' +
+                  '<div class="wa-chat-bottom">' +
+                    '<div class="wa-chat-preview">' +
+                      (previewObj.out ? '<span class="wa-ticks">✓✓</span> ' : '') +
+                      '<span style="' + (previewObj.isTyping ? 'color:#00E676;font-weight:700;' : (unread > 0 ? 'color:var(--wa-text);font-weight:600;' : '')) + '">' + previewObj.text + '</span>' +
+                    '</div>' +
+                    '<div style="display:flex;align-items:center;gap:10px;">' +
+                      (unread > 0 ? '<div class="wa-unread-badge">' + unread + '</div>' : '') +
+                      '<button class="wa-icon-btn" style="font-size:15px;color:var(--wa-sub);padding:2px 6px;" onclick="deleteConversationByIndex(' + i + ', event)" title="Excluir Contato">🗑</button>' +
+                    '</div>' +
+                  '</div>' +
+                '</div>' +
               '</div>';
           }
         }
 
         root.innerHTML =
           '<div class="wa-filters">' +
-          '<div class="wa-filter-pill active">Todas</div>' +
-          '<div class="wa-filter-pill" onclick="switchTab(\'contacts\')">Encontrar Pessoas</div>' +
-          '<div class="wa-filter-pill" onclick="switchTab(\'security\')">Criptografia E2EE</div>' +
+            '<div class="wa-filter-pill active">Todas</div>' +
+            '<div class="wa-filter-pill" onclick="switchTab(\'contacts\')">Encontrar Pessoas</div>' +
+            '<div class="wa-filter-pill" onclick="switchTab(\'security\')">Criptografia E2EE</div>' +
           '</div>' +
           listHtml;
         return;
@@ -1422,24 +903,23 @@
           for (var j = 0; j < state.searchResults.length; j++) {
             var u = state.searchResults[j];
             resultsHtml +=
-              '<div class="wa-chat-row" onclick="startConvWith(\'' + u.nexoId + '\')">' +
               '<div class="wa-chat-row" onclick="startConvWithIndex(' + j + ')">' +
-              avatarHtml(u.avatarCipherRef, u.displayName, false) +
-              '<div class="wa-chat-info">' +
-              '<div class="wa-chat-name">' + u.displayName + '</div>' +
-              '<div class="wa-chat-preview" style="color:var(--wa-green);font-size:12.5px;">ID: ' + u.nexoId + ' • Toque para conversar</div>' +
-              '</div>' +
-              '<button class="wa-btn" style="width:auto;padding:8px 14px;margin:0;font-size:13px;">Conversar</button>' +
+                avatarHtml(u.avatarCipherRef, u.displayName, false) +
+                '<div class="wa-chat-info">' +
+                  '<div class="wa-chat-name">' + u.displayName + '</div>' +
+                  '<div class="wa-chat-preview" style="color:var(--wa-green);font-size:12.5px;">ID: ' + u.nexoId + ' • Toque para conversar</div>' +
+                '</div>' +
+                '<button class="wa-btn" style="width:auto;padding:8px 14px;margin:0;font-size:13px;">Conversar</button>' +
               '</div>';
           }
         }
 
         root.innerHTML =
           '<div class="wa-container" style="padding-bottom:6px;">' +
-          '<div style="display:flex;gap:8px;">' +
-          '<input id="searchInput" class="wa-input" placeholder="Pesquisar por nome ou nx_..." style="margin-bottom:0;flex:1;" />' +
-          '<button class="wa-btn" style="width:100px;margin-bottom:0;" onclick="runUserSearch()">Buscar</button>' +
-          '</div>' +
+            '<div style="display:flex;gap:8px;">' +
+              '<input id="searchInput" class="wa-input" placeholder="Pesquisar por nome ou nx_..." style="margin-bottom:0;flex:1;" onkeydown="if(event.key===\'Enter\')runUserSearch()" />' +
+              '<button class="wa-btn" style="width:100px;margin-bottom:0;" onclick="runUserSearch()">Buscar</button>' +
+            '</div>' +
           '</div>' +
           '<div>' + resultsHtml + '</div>';
         return;
@@ -1448,69 +928,28 @@
       // 5. INDIVIDUAL WHATSAPP-STYLE CHAT ROOM
       if (state.screen === 'chatroom' && state.activeConv) {
         var convId = state.activeConv.id;
-        var chatMsgs = state.messagesByConv[convId] || [];
-        var bubblesHtml = '';
         var existingInput = document.getElementById('msgInput');
         var preservedDraft = existingInput ? existingInput.value : '';
         var wasFocused = (document.activeElement && document.activeElement.id === 'msgInput');
         var bubblesHtml = buildChatBubblesHtml(convId);
 
-        for (var k = 0; k < chatMsgs.length; k++) {
-          var m = chatMsgs[k];
-          var bubbleCls = m.out ? 'wa-bubble out' : 'wa-bubble in';
-          var innerContent = '';
-
-          if (m.kind === 'file_apk') {
-            innerContent =
-              '<div class="wa-apk-box" onclick="downloadApkFromMessage(\'' + convId + '\', ' + k + ')">' +
-              '<div class="wa-apk-icon">APK</div>' +
-              '<div style="flex:1;min-width:0;">' +
-              '<div style="font-weight:700;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">' + (m.fileName || 'Aplicativo.apk') + '</div>' +
-              '<div style="font-size:11.5px;color:var(--wa-green);">' + formatBytesSize(m.fileSize) + ' • Toque para baixar .APK</div>' +
-              '</div>' +
-              '<span style="font-size:18px;">⬇</span>' +
-              '</div>';
-          } else if (m.viewOnce) {
-            var iconPrefix = m.kind === 'audio_once' ? '🎙' : '📷';
-            innerContent =
-              '<div class="wa-viewonce-pill" onclick="openViewOnce(\'' + convId + '\', ' + k + ')">' +
-              '<div class="wa-once-icon">' + (m.consumed ? '✓' : '1') + '</div>' +
-              '<span style="font-weight:600;color:' + (m.consumed ? 'var(--wa-sub)' : 'var(--wa-text)') + ';">' +
-              (m.consumed ? 'Aberta' : (iconPrefix + ' ' + (m.label || 'Visualização única'))) +
-              '</span>' +
-              '</div>';
-          } else {
-            innerContent = '<div>' + m.text + '</div>';
-          }
-
-          bubblesHtml +=
-            '<div class="' + bubbleCls + '">' +
-            innerContent +
-            '<div class="wa-bubble-meta">' +
-            (m.ttl ? ('<span>⏱ ' + m.ttl + 's</span>') : '') +
-            '<span>' + (m.time || 'agora') + '</span>' +
-            (m.out ? '<span class="wa-ticks">✓✓</span>' : '') +
-            '</div>' +
-            '</div>';
-        }
-
         var recordingBarHtml = state.isRecordingAudio
           ? '<div class="wa-rec-bar">' +
-          '<span style="color:var(--wa-danger);font-weight:700;font-size:13.5px;">🔴 Gravando áudio 1x... ' + state.recordingSeconds + 's</span>' +
-          '<div style="display:flex;gap:12px;">' +
-          '<span style="color:var(--wa-sub);font-weight:700;cursor:pointer;" onclick="cancelVoiceRecording()">Cancelar</span>' +
-          '<span style="color:var(--wa-green);font-weight:800;cursor:pointer;" onclick="finishAndSendVoiceRecording()">Enviar 1x ➤</span>' +
-          '</div>' +
-          '</div>'
+              '<span style="color:var(--wa-danger);font-weight:700;font-size:13.5px;">🔴 Gravando áudio 1x... ' + state.recordingSeconds + 's</span>' +
+              '<div style="display:flex;gap:12px;">' +
+                '<span style="color:var(--wa-sub);font-weight:700;cursor:pointer;" onclick="cancelVoiceRecording()">Cancelar</span>' +
+                '<span style="color:var(--wa-green);font-weight:800;cursor:pointer;" onclick="finishAndSendVoiceRecording()">Enviar 1x ➤</span>' +
+              '</div>' +
+            '</div>'
           : '<div style="display:flex;gap:8px;padding:6px 12px;background:var(--wa-bg);overflow-x:auto;">' +
-          '<span class="wa-filter-pill" onclick="triggerPhotoOncePicker()">📷 Foto 1x</span>' +
-          '<span class="wa-filter-pill" onclick="startOrPickVoiceOnce()">🎙 Áudio 1x</span>' +
-          '<span class="wa-filter-pill" onclick="triggerApkFilePicker()">📦 Enviar .APK</span>' +
-          '</div>';
+              '<span class="wa-filter-pill" onclick="triggerPhotoOncePicker()">📷 Foto 1x</span>' +
+              '<span class="wa-filter-pill" onclick="startOrPickVoiceOnce()">🎙 Gravar Áudio 1x</span>' +
+              '<span class="wa-filter-pill" onclick="triggerApkFilePicker()">📦 Enviar .APK</span>' +
+            '</div>';
 
         var emojiTrayHtml = '';
         if (state.showEmojiPicker) {
-          var emojis = ['😀', '😂', '🤣', '🥰', '😍', '😎', '🤩', '🥳', '🤔', '😏', '😢', '😭', '😡', '🤯', '🔥', '❤️', '💚', '💯', '👍', '👎', '🙏', '👏', '🙌', '🤝', '🎉', '✨', '👀', '🚀', '🔒', '🛡️', '✅', '⚡', '💬', '📷', '🎙️', '📦'];
+          var emojis = ['😀','😂','🤣','🥰','😍','😎','🤩','🥳','🤔','😏','😢','😭','😡','🤯','🔥','❤️','💚','💯','👍','👎','🙏','👏','🙌','🤝','🎉','✨','👀','🚀','🔒','🛡️','✅','⚡','💬','📷','🎙️','📦'];
           var emojiItems = '';
           for (var eIdx = 0; eIdx < emojis.length; eIdx++) {
             emojiItems += '<span class="wa-emoji-item" onclick="insertEmojiIntoInput(\'' + emojis[eIdx] + '\')">' + emojis[eIdx] + '</span>';
@@ -1520,21 +959,21 @@
 
         root.innerHTML =
           '<div class="wa-chatroom">' +
-            '<div class="wa-messages-list" id="chatScrollBox">' +
-              '<div class="wa-e2ee-banner">🔒 As mensagens, fotos 1x, áudios 1x e arquivos .APK são protegidos com criptografia ponta a ponta do NEXO.</div>' +
-              '<div id="chatBubblesContainer">' + bubblesHtml + '</div>' +
-            '</div>' +
-            emojiTrayHtml +
-            recordingBarHtml +
-            '<div class="wa-composer">' +
-              '<div class="wa-composer-box">' +
-                '<button class="wa-icon-btn" style="font-size:21px;padding:0 4px;" onclick="toggleEmojiPicker()">😀</button>' +
-                '<input id="msgInput" class="wa-composer-input" placeholder="Mensagem" oninput="notifyPeerTyping(\'typing\')" onkeydown="if(event.key===\'Enter\')sendTextMsg()" />' +
-                '<button class="wa-icon-btn" style="font-size:20px;padding:0 4px;color:var(--wa-green);" onclick="triggerPhotoOncePicker()" title="Foto de Visualização Única">📷</button>' +
-              '</div>' +
-              '<button class="wa-send-circle" style="background:var(--wa-panel);color:var(--wa-green);border:1px solid var(--wa-green);" onclick="startOrPickVoiceOnce()" title="Gravar Áudio">🎙</button>' +
-              '<button class="wa-send-circle" onclick="sendTextMsg()" title="Enviar Mensagem">➤</button>' +
-            '</div>' +
+          '<div class="wa-messages-list" id="chatScrollBox">' +
+          '<div class="wa-e2ee-banner">🔒 As mensagens, fotos 1x, áudios 1x e arquivos .APK são protegidos com criptografia ponta a ponta do NEXO.</div>' +
+          '<div id="chatBubblesContainer">' + bubblesHtml + '</div>' +
+          '</div>' +
+          emojiTrayHtml +
+          recordingBarHtml +
+          '<div class="wa-composer">' +
+          '<div class="wa-composer-box">' +
+          '<button class="wa-icon-btn" style="font-size:21px;padding:0 4px;" onclick="toggleEmojiPicker()">😀</button>' +
+          '<input id="msgInput" class="wa-composer-input" placeholder="Mensagem" oninput="notifyPeerTyping(\'typing\')" onkeydown="if(event.key===\'Enter\')sendTextMsg()" />' +
+          '<button class="wa-icon-btn" style="font-size:20px;padding:0 4px;color:var(--wa-green);" onclick="triggerPhotoOncePicker()" title="Foto de Visualização Única">📷</button>' +
+          '</div>' +
+          '<button class="wa-send-circle" style="background:var(--wa-panel);color:var(--wa-green);border:1px solid var(--wa-green);" onclick="startOrPickVoiceOnce()" title="Gravar Áudio">🎙</button>' +
+          '<button class="wa-send-circle" onclick="sendTextMsg()" title="Enviar Mensagem">➤</button>' +
+          '</div>' +
           '</div>';
 
         var newInput = document.getElementById('msgInput');
@@ -1547,32 +986,32 @@
         return;
       }
 
-      // 6. VIEW-ONCE MEDIA VIEWER (Renders Real Photo or Plays Real Audio 1x, then Destroys)
+      // 6. VIEW-ONCE MEDIA VIEWER
       if (state.screen === 'media_viewer' && state.activeMedia) {
         var mediaContentHtml = '';
         if (state.activeMedia.kind === 'photo_once' && state.activeMedia.mediaDataUrl) {
           mediaContentHtml =
             '<div style="margin:14px 0;border-radius:12px;overflow:hidden;border:1px solid var(--wa-border);background:#000;">' +
-            '<img src="' + state.activeMedia.mediaDataUrl + '" alt="Foto 1x" style="width:100%;max-height:58vh;object-fit:contain;display:block;" />' +
+              '<img src="' + state.activeMedia.mediaDataUrl + '" alt="Foto 1x" style="width:100%;max-height:58vh;object-fit:contain;display:block;" />' +
             '</div>';
         } else if (state.activeMedia.kind === 'audio_once') {
           mediaContentHtml =
             '<div style="margin:20px 0;padding:20px;background:var(--wa-panel);border-radius:14px;border:1px solid var(--wa-green);">' +
-            '<div style="font-size:36px;margin-bottom:8px;">🔊</div>' +
-            '<div style="color:var(--wa-green);font-weight:700;font-size:15px;margin-bottom:10px;">Reproduzindo Áudio de Visualização Única...</div>' +
-            '<button class="wa-btn" style="max-width:220px;margin:0 auto;" onclick="replayActiveAudioOnce()">▶ Tocar Áudio Agora</button>' +
+              '<div style="font-size:36px;margin-bottom:8px;">🔊</div>' +
+              '<div style="color:var(--wa-green);font-weight:700;font-size:15px;margin-bottom:10px;">Reproduzindo Áudio de Visualização Única...</div>' +
+              '<button class="wa-btn" style="max-width:220px;margin:0 auto;" onclick="replayActiveAudioOnce()">▶ Tocar Áudio Agora</button>' +
             '</div>';
         }
 
         root.innerHTML =
           '<div class="wa-container" style="text-align:center;margin-top:10px;">' +
-          '<div class="wa-card" style="border-color:var(--wa-green);">' +
-          '<div class="wa-once-icon" style="margin:0 auto 10px;width:40px;height:40px;border-radius:20px;font-size:16px;">1</div>' +
-          '<h3 style="margin-bottom:6px;">' + (state.activeMedia.label || 'Visualização Única') + '</h3>' +
-          mediaContentHtml +
-          '<p style="color:var(--wa-sub);font-size:12.5px;margin-top:8px;">Protegido por FLAG_SECURE. Não é salvo na galeria e será destruído permanentemente ao fechar.</p>' +
-          '</div>' +
-          '<button class="wa-btn wa-btn-danger" onclick="consumeAndDestroyMedia()">Fechar e Destruir Agora</button>' +
+            '<div class="wa-card" style="border-color:var(--wa-green);">' +
+              '<div class="wa-once-icon" style="margin:0 auto 10px;width:40px;height:40px;border-radius:20px;font-size:16px;">1</div>' +
+              '<h3 style="margin-bottom:6px;">' + (state.activeMedia.label || 'Visualização Única') + '</h3>' +
+              mediaContentHtml +
+              '<p style="color:var(--wa-sub);font-size:12.5px;margin-top:8px;">Protegido por FLAG_SECURE. Não é salvo na galeria e será destruído permanentemente ao fechar.</p>' +
+            '</div>' +
+            '<button class="wa-btn wa-btn-danger" onclick="consumeAndDestroyMedia()">Fechar e Destruir Agora</button>' +
           '</div>';
         return;
       }
@@ -1588,8 +1027,8 @@
           var o = opts[p];
           rows +=
             '<div class="wa-chat-row" onclick="setTtl(' + o.s + ')">' +
-            '<div class="wa-chat-info"><div class="wa-chat-name">' + o.l + '</div></div>' +
-            '<div style="color:var(--wa-green);font-weight:800;">' + (state.ephemeralTtl === o.s ? '✓' : '') + '</div>' +
+              '<div class="wa-chat-info"><div class="wa-chat-name">' + o.l + '</div></div>' +
+              '<div style="color:var(--wa-green);font-weight:800;">' + (state.ephemeralTtl === o.s ? '✓' : '') + '</div>' +
             '</div>';
         }
         root.innerHTML =
@@ -1599,63 +1038,63 @@
         return;
       }
 
-      // 8. SAFETY NUMBER (60 DIGITS)
+      // 8. SAFETY NUMBER
       if (state.screen === 'safety_number') {
         root.innerHTML =
           '<div class="wa-container" style="text-align:center;">' +
-          '<h3 style="margin-bottom:8px;">Verificar Código de Segurança</h3>' +
-          '<p style="color:var(--wa-sub);font-size:13px;margin-bottom:16px;">Compare os números abaixo com o aparelho do seu contato para confirmar a criptografia ponta a ponta.</p>' +
-          '<div class="wa-code-box">' +
-          '<div style="font-family:monospace;font-size:17px;color:var(--wa-green);line-height:1.8;letter-spacing:2px;font-weight:700;">' +
-          '49201 83746 19283 74650<br/>91827 36455 10293 84756<br/>65748 39201 56473 82910' +
-          '</div>' +
-          '</div>' +
-          '<button class="wa-btn" onclick="showToast(\'Identidade verificada ✓\');goBackScreen();">Marcar como Verificado</button>' +
+            '<h3 style="margin-bottom:8px;">Verificar Código de Segurança</h3>' +
+            '<p style="color:var(--wa-sub);font-size:13px;margin-bottom:16px;">Compare os números abaixo com o aparelho do seu contato para confirmar a criptografia ponta a ponta.</p>' +
+            '<div class="wa-code-box">' +
+              '<div style="font-family:monospace;font-size:17px;color:var(--wa-green);line-height:1.8;letter-spacing:2px;font-weight:700;">' +
+                '49201 83746 19283 74650<br/>91827 36455 10293 84756<br/>65748 39201 56473 82910' +
+              '</div>' +
+            '</div>' +
+            '<button class="wa-btn" onclick="showToast(\'Identidade verificada ✓\');goBackScreen();">Marcar como Verificado</button>' +
           '</div>';
         return;
       }
 
-      // 9. SECURITY & PIN TAB (Screen Protection Permanently Active)
+      // 9. SECURITY & PIN TAB
       if (state.screen === 'security') {
         root.innerHTML =
           '<div class="wa-container">' +
-          '<div class="wa-card">' +
-          '<div class="wa-label">Proteção de Tela Nativa (FLAG_SECURE)</div>' +
-          '<div style="display:flex;justify-content:space-between;align-items:center;margin-top:6px;">' +
-          '<div style="font-size:14px;color:var(--wa-sub);flex:1;margin-right:10px;">Bloqueio permanente contra capturas de tela (Printscreen), gravação de tela e exposição na multitarefa.</div>' +
-          '<div style="background:rgba(0,168,132,0.18);color:var(--wa-green);border:1px solid var(--wa-green);padding:8px 12px;border-radius:10px;font-size:11.5px;font-weight:800;white-space:nowrap;">🔒 SEMPRE ATIVA</div>' +
-          '</div>' +
-          '</div>' +
-          '<div class="wa-card">' +
-          '<div class="wa-label">Bloqueio do Aplicativo por PIN</div>' +
-          '<p style="font-size:13px;color:var(--wa-sub);margin-bottom:12px;">Protege suas conversas caso outra pessoa pegue seu celular.</p>' +
-          '<input id="newPinInput" type="password" inputmode="numeric" maxlength="8" class="wa-input" placeholder="Novo PIN (4 a 8 dígitos)" />' +
-          '<button class="wa-btn" onclick="saveNewPin()">Salvar PIN de Bloqueio</button>' +
-          (state.pinHash
-            ? '<button class="wa-btn wa-btn-sec" onclick="state.isLocked=true;render();">Bloquear Agora</button>' +
-            '<button class="wa-btn wa-btn-danger" onclick="Keystore.remove(\'nexo_pin_hash\');state.pinHash=null;showToast(\'PIN removido.\');render();">Desativar PIN</button>'
-            : '') +
-          '</div>' +
+            '<div class="wa-card">' +
+              '<div class="wa-label">Proteção de Tela Nativa (FLAG_SECURE)</div>' +
+              '<div style="display:flex;justify-content:space-between;align-items:center;margin-top:6px;">' +
+                '<div style="font-size:14px;color:var(--wa-sub);flex:1;margin-right:10px;">Bloqueio permanente contra capturas de tela (Printscreen), gravação de tela e exposição na multitarefa.</div>' +
+                '<div style="background:rgba(0,168,132,0.18);color:var(--wa-green);border:1px solid var(--wa-green);padding:8px 12px;border-radius:10px;font-size:11.5px;font-weight:800;white-space:nowrap;">🔒 SEMPRE ATIVA</div>' +
+              '</div>' +
+            '</div>' +
+            '<div class="wa-card">' +
+              '<div class="wa-label">Bloqueio do Aplicativo por PIN</div>' +
+              '<p style="font-size:13px;color:var(--wa-sub);margin-bottom:12px;">Protege suas conversas caso outra pessoa pegue seu celular.</p>' +
+              '<input id="newPinInput" type="password" inputmode="numeric" maxlength="8" class="wa-input" placeholder="Novo PIN (4 a 8 dígitos)" />' +
+              '<button class="wa-btn" onclick="saveNewPin()">Salvar PIN de Bloqueio</button>' +
+              (state.pinHash
+                ? '<button class="wa-btn wa-btn-sec" onclick="state.isLocked=true;render();">Bloquear Agora</button>' +
+                  '<button class="wa-btn wa-btn-danger" onclick="Keystore.remove(\'nexo_pin_hash\');state.pinHash=null;showToast(\'PIN removido.\');render();">Desativar PIN</button>'
+                : '') +
+            '</div>' +
           '</div>';
         return;
       }
 
-      // 10. PROFILE TAB (EDIT NAME & PHOTO)
+      // 10. PROFILE TAB
       if (state.screen === 'profile') {
         root.innerHTML =
           '<div class="wa-container">' +
-          '<div class="wa-card" style="text-align:center;">' +
-          '<div onclick="openAvatarFileDialog()">' + avatarHtml(state.avatarDataUrl, state.displayName, true) + '</div>' +
-          '<button class="wa-btn wa-btn-sec" style="width:auto;padding:8px 18px;font-size:13px;margin-bottom:16px;" onclick="openAvatarFileDialog()">Alterar Foto de Perfil</button>' +
-          '<div style="text-align:left;">' +
-          '<div class="wa-label">Seu Nome</div>' +
-          '<input id="editNameInput" type="text" maxlength="48" class="wa-input" value="' + state.displayName + '" placeholder="Seu nome" />' +
-          '<div class="wa-label">Seu Identificador NEXO</div>' +
-          '<div style="font-family:monospace;font-size:15px;color:var(--wa-green);padding:8px 0 14px;">' + ((state.session && state.session.nexoId) ? state.session.nexoId : '') + '</div>' +
-          '</div>' +
-          '<button class="wa-btn" onclick="saveProfileChanges()">Salvar Nome e Foto</button>' +
-          '</div>' +
-          '<button class="wa-btn wa-btn-danger" onclick="logoutAccount()">Sair da Conta</button>' +
+            '<div class="wa-card" style="text-align:center;">' +
+              '<div onclick="openAvatarFileDialog()">' + avatarHtml(state.avatarDataUrl, state.displayName, true) + '</div>' +
+              '<button class="wa-btn wa-btn-sec" style="width:auto;padding:8px 18px;font-size:13px;margin-bottom:16px;" onclick="openAvatarFileDialog()">Alterar Foto de Perfil</button>' +
+              '<div style="text-align:left;">' +
+                '<div class="wa-label">Seu Nome</div>' +
+                '<input id="editNameInput" type="text" maxlength="48" class="wa-input" value="' + state.displayName + '" placeholder="Seu nome" />' +
+                '<div class="wa-label">Seu Identificador NEXO</div>' +
+                '<div style="font-family:monospace;font-size:15px;color:var(--wa-green);padding:8px 0 14px;">' + ((state.session && state.session.nexoId) ? state.session.nexoId : '') + '</div>' +
+              '</div>' +
+              '<button class="wa-btn" onclick="saveProfileChanges()">Salvar Nome e Foto</button>' +
+            '</div>' +
+            '<button class="wa-btn wa-btn-danger" onclick="logoutAccount()">Sair da Conta</button>' +
           '</div>';
         return;
       }
@@ -1664,6 +1103,7 @@
     async function handlePhoneContinue() {
       var dialEl = document.getElementById('dialSelect');
       var phoneEl = document.getElementById('phoneInput');
+      var btnEl = document.getElementById('btnPhoneContinue');
       state.countryDial = dialEl ? dialEl.value : '+55';
       state.phone = (phoneEl ? phoneEl.value : '').replace(/[^\d]/g, '');
 
@@ -1671,6 +1111,7 @@
         return showToast('Informe um número de telefone válido com DDD.', true);
       }
 
+      if (btnEl) btnEl.textContent = 'Conectando...';
       try {
         var res = await api('/api/auth/request-otp', 'POST', {
           countryCode: state.countryDial,
@@ -1681,6 +1122,7 @@
         state.screen = 'key_verification';
         render();
       } catch (e) {
+        if (btnEl) btnEl.textContent = 'Avançar';
         showToast(e.message, true);
       }
     }
@@ -1781,7 +1223,7 @@
         var res = await api('/api/users/search?q=nx_');
         state.searchResults = res.results || [];
         render();
-      } catch (e) { }
+      } catch (e) {}
     }
 
     async function runUserSearch() {
@@ -1800,206 +1242,148 @@
       }
     }
 
-    async function startConvWith(nexoId) {
-      function toggleEmojiPicker() {
-        state.showEmojiPicker = !state.showEmojiPicker;
-        render();
+    function toggleEmojiPicker() {
+      state.showEmojiPicker = !state.showEmojiPicker;
+      render();
+    }
+
+    function insertEmojiIntoInput(emojiChar) {
+      var inp = document.getElementById('msgInput');
+      if (inp) {
+        inp.value = (inp.value || '') + emojiChar;
+        inp.focus();
+        notifyPeerTyping('typing');
       }
+    }
 
-      function insertEmojiIntoInput(emojiChar) {
-        var inp = document.getElementById('msgInput');
-        if (inp) {
-          inp.value = (inp.value || '') + emojiChar;
-          inp.focus();
-          notifyPeerTyping('typing');
-        }
-      }
+    function isMessageFromMe(msgObj, payloadObj) {
+      var myUid = state.session && String(state.session.userId || '');
+      var myNexo = state.session && String(state.session.nexoId || '');
+      if (myUid && msgObj.senderId && String(msgObj.senderId) === myUid) return true;
+      if (myUid && msgObj.encryptedEnvelope && msgObj.encryptedEnvelope.senderUserId && String(msgObj.encryptedEnvelope.senderUserId) === myUid) return true;
+      if (myNexo && payloadObj && payloadObj.senderNexoId && String(payloadObj.senderNexoId) === myNexo) return true;
+      return false;
+    }
 
-      function isMessageFromMe(msgObj, payloadObj) {
-        var myUid = state.session && String(state.session.userId || '');
-        var myNexo = state.session && String(state.session.nexoId || '');
-        if (myUid && msgObj.senderId && String(msgObj.senderId) === myUid) return true;
-        if (myUid && msgObj.encryptedEnvelope && msgObj.encryptedEnvelope.senderUserId && String(msgObj.encryptedEnvelope.senderUserId) === myUid) return true;
-        if (myNexo && payloadObj && payloadObj.senderNexoId && String(payloadObj.senderNexoId) === myNexo) return true;
-        return false;
-      }
+    function startConvWithIndex(idx) {
+      var u = state.searchResults[idx];
+      if (!u) return;
+      startConvWith(u.nexoId, u.displayName, u.avatarCipherRef, u.id);
+    }
 
-      function startConvWithIndex(idx) {
-        var u = state.searchResults[idx];
-        if (!u) return;
-        startConvWith(u.nexoId, u.displayName, u.avatarCipherRef, u.id);
-      }
-
-      async function startConvWith(nexoId, displayNameFallback, avatarFallback, peerIdFallback) {
-        // Check if we already have this conversation in local state -> open in 0ms!
-        for (var i = 0; i < state.conversations.length; i++) {
-          var existing = state.conversations[i];
-          if (existing.peer && existing.peer.nexoId === nexoId) {
-            delete state.deletedConvIds[existing.id];
-            Keystore.set('nexo_deleted_convs', JSON.stringify(state.deletedConvIds));
-            openConversationIndex(i);
-            return;
-          }
-        }
-
-        // Optimistically open the chatroom immediately (0ms delay!) while creating conversation on server
-        var tempConv = {
-          id: 'pending_' + nexoId,
-          peer: {
-            id: peerIdFallback || nexoId,
-            nexoId: nexoId,
-            displayName: displayNameFallback || nexoId,
-            avatarCipherRef: avatarFallback || ''
-          },
-          ephemeralTtlSeconds: state.ephemeralTtl,
-          unreadCount: 0
-        };
-        state.activeConv = tempConv;
-        state.screen = 'chatroom';
-        render();
-
-        try {
-          var conv = await api('/api/conversations', 'POST', {
-            peerUserIdOrNexoId: nexoId,
-            ephemeralTtlSeconds: state.ephemeralTtl
-          });
-          delete state.deletedConvIds[conv.id];
+    // 0ms Instant Contact Opening: switches screen immediately and syncs conversation ID in background!
+    async function startConvWith(nexoId, displayNameFallback, avatarFallback, peerIdFallback) {
+      for (var i = 0; i < state.conversations.length; i++) {
+        var existing = state.conversations[i];
+        if (existing.peer && existing.peer.nexoId === nexoId) {
+          delete state.deletedConvIds[existing.id];
           Keystore.set('nexo_deleted_convs', JSON.stringify(state.deletedConvIds));
+          openConversationIndex(i);
+          return;
+        }
+      }
 
-          var filtered = [];
-          for (var i = 0; i < state.conversations.length; i++) {
-            if (state.conversations[i].id !== conv.id) filtered.push(state.conversations[i]);
-            for (var j = 0; j < state.conversations.length; j++) {
-              if (state.conversations[j].id !== conv.id && state.conversations[j].id !== tempConv.id) {
-                filtered.push(state.conversations[j]);
-              }
-            }
-            filtered.unshift(conv);
-            state.conversations = filtered;
-            state.activeConv = conv;
-            persistLocalChatCache();
-            state.screen = 'chatroom';
-            render();
-            await loadConversationMessages(conv.id);
-          } catch (e) {
-            showToast(e.message, true);
+      var tempConv = {
+        id: 'pending_' + nexoId,
+        peer: {
+          id: peerIdFallback || nexoId,
+          nexoId: nexoId,
+          displayName: displayNameFallback || nexoId,
+          avatarCipherRef: avatarFallback || ''
+        },
+        ephemeralTtlSeconds: state.ephemeralTtl,
+        unreadCount: 0
+      };
+      state.conversations.unshift(tempConv);
+      state.activeConv = tempConv;
+      state.screen = 'chatroom';
+      persistLocalChatCache();
+      render();
+
+      try {
+        var conv = await api('/api/conversations', 'POST', {
+          peerUserIdOrNexoId: nexoId,
+          ephemeralTtlSeconds: state.ephemeralTtl
+        });
+        delete state.deletedConvIds[conv.id];
+        Keystore.set('nexo_deleted_convs', JSON.stringify(state.deletedConvIds));
+
+        var filtered = [];
+        for (var j = 0; j < state.conversations.length; j++) {
+          if (state.conversations[j].id !== conv.id && state.conversations[j].id !== tempConv.id) {
+            filtered.push(state.conversations[j]);
           }
         }
+        filtered.unshift(conv);
+        state.conversations = filtered;
+        if (state.messagesByConv[tempConv.id]) {
+          state.messagesByConv[conv.id] = state.messagesByConv[tempConv.id];
+          delete state.messagesByConv[tempConv.id];
+        }
+        if (state.activeConv && state.activeConv.id === tempConv.id) {
+          state.activeConv = conv;
+        }
+        persistLocalChatCache();
+        if (state.screen === 'chatroom') {
+          updateChatBubblesDomOnly(conv.id);
+        }
+        await loadConversationMessages(conv.id);
+      } catch (e) {
+        showToast(e.message, true);
+      }
+    }
 
     async function deleteConversationByIndex(idx, ev) {
-          if (ev && ev.stopPropagation) ev.stopPropagation();
-          var conv = state.conversations[idx];
-          if (!conv) return;
-          var cid = conv.id;
-          state.deletedConvIds[cid] = true;
-          Keystore.set('nexo_deleted_convs', JSON.stringify(state.deletedConvIds));
+      if (ev && ev.stopPropagation) ev.stopPropagation();
+      var conv = state.conversations[idx];
+      if (!conv) return;
+      var cid = conv.id;
+      state.deletedConvIds[cid] = true;
+      Keystore.set('nexo_deleted_convs', JSON.stringify(state.deletedConvIds));
 
-          delete state.messagesByConv[cid];
-          state.conversations.splice(idx, 1);
-          if (state.activeConv && state.activeConv.id === cid) {
-            state.activeConv = null;
-            state.screen = 'chats';
-          }
-          persistLocalChatCache();
-          render();
-          showToast('Contato e conversa excluídos.');
-          try {
-            await api('/api/conversations/' + encodeURIComponent(cid), 'DELETE');
-          } catch (e) { }
-        }
-
-        async function deleteCurrentConversation() {
-          if (!state.activeConv) return;
-          var cid = state.activeConv.id;
-          for (var i = 0; i < state.conversations.length; i++) {
-            if (state.conversations[i].id === cid) {
-              await deleteConversationByIndex(i);
-              return;
-            }
-          }
-          state.activeConv = null;
-          state.screen = 'chats';
-          render();
-        }
-
-        async function markConversationAsRead(cid) {
-          for (var i = 0; i < state.conversations.length; i++) {
-            if (state.conversations[i].id === cid) {
-              state.conversations[i].unreadCount = 0;
-            }
-          }
-          persistLocalChatCache();
-          try {
-            await api('/api/conversations/' + encodeURIComponent(cid) + '/read-all', 'POST');
-          } catch (e) { }
-        }
-
-        function buildChatBubblesHtml(convId) {
-          var chatMsgs = state.messagesByConv[convId] || [];
-          var bubblesHtml = '';
-          for (var k = 0; k < chatMsgs.length; k++) {
-            var m = chatMsgs[k];
-            var bubbleCls = m.out ? 'wa-bubble out' : 'wa-bubble in';
-            var innerContent = '';
-
-            if (m.kind === 'file_apk') {
-              innerContent =
-                '<div class="wa-apk-box" onclick="downloadApkFromMessage(\'' + convId + '\', ' + k + ')">' +
-                '<div class="wa-apk-icon">APK</div>' +
-                '<div style="flex:1;min-width:0;">' +
-                '<div style="font-weight:700;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">' + (m.fileName || 'Aplicativo.apk') + '</div>' +
-                '<div style="font-size:11.5px;color:var(--wa-green);">' + formatBytesSize(m.fileSize) + ' • Toque para baixar .APK</div>' +
-                '</div>' +
-                '<span style="font-size:18px;">⬇</span>' +
-                '<div class="wa-apk-icon">APK</div>' +
-                '<div style="flex:1;min-width:0;">' +
-                '<div style="font-weight:700;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">' + (m.fileName || 'Aplicativo.apk') + '</div>' +
-                '<div style="font-size:11.5px;color:var(--wa-green);">' + formatBytesSize(m.fileSize) + ' • Toque para baixar .APK</div>' +
-                '</div>' +
-                '<span style="font-size:18px;">⬇</span>' +
-                '</div>';
-            } else if (m.viewOnce) {
-              var iconPrefix = m.kind === 'audio_once' ? '🎙' : '📷';
-              innerContent =
-                '<div class="wa-viewonce-pill" onclick="openViewOnce(\'' + convId + '\', ' + k + ')">' +
-                '<div class="wa-once-icon">' + (m.consumed ? '✓' : '1') + '</div>' +
-                '<span style="font-weight:600;color:' + (m.consumed ? 'var(--wa-sub)' : 'var(--wa-text)') + ';">' +
-                (m.consumed ? 'Aberta' : (iconPrefix + ' ' + (m.label || 'Visualização única'))) +
-                '</span>' +
-                '<div class="wa-once-icon">' + (m.consumed ? '✓' : '1') + '</div>' +
-                '<span style="font-weight:600;color:' + (m.consumed ? 'var(--wa-sub)' : 'var(--wa-text)') + ';">' +
-                (m.consumed ? 'Aberta' : (iconPrefix + ' ' + (m.label || 'Visualização única'))) +
-                '</span>' +
-                '</div>';
-            } else {
-              innerContent = '<div>' + m.text + '</div>';
-            }
-
-            bubblesHtml +=
-              '<div class="' + bubbleCls + '">' +
-              innerContent +
-              '<div class="wa-bubble-meta">' +
-              (m.ttl ? ('<span>⏱ ' + m.ttl + 's</span>') : '') +
-              '<span>' + (m.time || 'agora') + '</span>' +
-              (m.out ? '<span class="wa-ticks">✓✓</span>' : '') +
-            '</div>' +
-          '</div>';
+      delete state.messagesByConv[cid];
+      state.conversations.splice(idx, 1);
+      if (state.activeConv && state.activeConv.id === cid) {
+        state.activeConv = null;
+        state.screen = 'chats';
       }
-      return bubblesHtml;
-    }
-
-    function updateChatBubblesDomOnly(convId) {
-      var container = document.getElementById('chatBubblesContainer');
-      if (container) {
-        container.innerHTML = buildChatBubblesHtml(convId);
-        var scrollBox = document.getElementById('chatScrollBox');
-        if (scrollBox) scrollBox.scrollTop = scrollBox.scrollHeight;
-      } else {
-        render();
+      persistLocalChatCache();
+      render();
+      showToast('Contato e conversa excluídos.');
+      if (String(cid).indexOf('pending_') !== 0) {
+        try {
+          await api('/api/conversations/' + encodeURIComponent(cid), 'DELETE');
+        } catch (e) {}
       }
     }
 
-    // Non-destructive additive message merge: NEVER deletes existing messages from screen, preventing flicker!
+    async function deleteCurrentConversation() {
+      if (!state.activeConv) return;
+      var cid = state.activeConv.id;
+      for (var i = 0; i < state.conversations.length; i++) {
+        if (state.conversations[i].id === cid) {
+          await deleteConversationByIndex(i);
+          return;
+        }
+      }
+      state.activeConv = null;
+      state.screen = 'chats';
+      render();
+    }
+
+    async function markConversationAsRead(cid) {
+      if (!cid || String(cid).indexOf('pending_') === 0) return;
+      for (var i = 0; i < state.conversations.length; i++) {
+        if (state.conversations[i].id === cid) {
+          state.conversations[i].unreadCount = 0;
+        }
+      }
+      persistLocalChatCache();
+      try {
+        await api('/api/conversations/' + encodeURIComponent(cid) + '/read-all', 'POST');
+      } catch (e) {}
+    }
+
     function mergeMessageIntoList(cid, msgObj) {
       if (!state.messagesByConv[cid]) state.messagesByConv[cid] = [];
       var list = state.messagesByConv[cid];
@@ -2016,131 +1400,156 @@
             existing.consumed = true;
             existing.mediaDataUrl = null;
           } else {
-            existing.mediaDataUrl = existing.mediaDataUrl || msgObj.mediaDataUrl;
-          }
-          existing.blobId = existing.blobId || msgObj.blobId;
-          return false; // Already existed, updated in place
-        }
-      }
-
-      list.push(msgObj);
-      return true; // Newly added
-    }
-
-    async function loadConversationMessages(cid) {
-      if (!cid || String(cid).indexOf('pending_') === 0 || state.isSyncingMsgs) return;
-      state.isSyncingMsgs = true;
-      try {
-        var res = await api('/api/conversations/' + encodeURIComponent(cid) + '/messages');
-        if (res.peerTyping) {
-          setPeerTypingState(cid, Boolean(res.peerTyping.isTyping), res.peerTyping.mode);
-        }
-        var list = res.messages || [];
-        var addedAny = false;
-
-        for (var i = 0; i < list.length; i++) {
-          var m = list[i];
-          var payload = decodeCipherPayload(m.encryptedEnvelope.ciphertext);
-          var hm = formatTimeHm(m.createdAt);
-          var wasAdded = mergeMessageIntoList(cid, {
-            id: m.id,
-            clientMsgId: payload.clientMsgId || null,
-            out: isMessageFromMe(m, payload),
-            kind: payload.kind || m.contentType || 'text',
-            text: payload.text || '',
-            viewOnce: Boolean(m.viewOnce || payload.viewOnce),
-            label: payload.label || 'Mídia de Visualização Única',
-            mediaDataUrl: (m.deliveryStatus === 'consumed' || payload.consumed) ? null : (payload.mediaDataUrl || null),
-            blobId: payload.blobId || null,
-            fileName: payload.fileName || null,
-            fileSize: payload.fileSize || null,
-            consumed: Boolean(m.deliveryStatus === 'consumed' || payload.consumed),
-            ttl: m.ephemeralTtlSeconds || 0,
-            time: hm
-          });
-          if (wasAdded) addedAny = true;
-        }
-
-        if (addedAny) {
-          persistLocalChatCache();
-          if (state.screen === 'chatroom' && state.activeConv && state.activeConv.id === cid) {
-            updateChatBubblesDomOnly(cid);
-          } else if (state.screen === 'chats') {
             render();
           }
+          existing.blobId = existing.blobId || msgObj.blobId;
+          return false;
         }
-      } catch (e) {
-      } finally {
-        state.isSyncingMsgs = false;
-      }
+
+      list.push(msgObj);
+      return true;
     }
 
-        // Merge server messages with local messages so sent messages never vanish on Web or Mobile!
+          for (var i = 0; i < list.length; i++) {
+            var existing = list[i];
+            var sameServerId = existing.id && msgObj.id && String(existing.id) === String(msgObj.id);
+            var sameClientId = existing.clientMsgId && msgObj.clientMsgId && String(existing.clientMsgId) === String(msgObj.clientMsgId);
+            if (sameServerId || sameClientId) {
+              existing.id = msgObj.id || existing.id;
+              existing.clientMsgId = msgObj.clientMsgId || existing.clientMsgId;
+              existing.out = Boolean(existing.out || msgObj.out);
+              if (msgObj.consumed) {
+                existing.consumed = true;
+                existing.mediaDataUrl = null;
+              } else {
+                existing.mediaDataUrl = existing.mediaDataUrl || msgObj.mediaDataUrl;
+              }
+              existing.blobId = existing.blobId || msgObj.blobId;
+              return false; // Already existed, updated in place
+            }
+          }
+
+          list.push(msgObj);
+          return true; // Newly added
+        }
+
         async function loadConversationMessages(cid) {
+          if (!cid || String(cid).indexOf('pending_') === 0 || state.isSyncingMsgs) return;
+          state.isSyncingMsgs = true;
           try {
             var res = await api('/api/conversations/' + encodeURIComponent(cid) + '/messages');
             if (res.peerTyping) {
               setPeerTypingState(cid, Boolean(res.peerTyping.isTyping), res.peerTyping.mode);
             }
             var list = res.messages || [];
-            var existingLocal = state.messagesByConv[cid] || [];
-            var prevSignature = JSON.stringify(existingLocal.map(function (x) { return x.id + ':' + x.consumed; }));
-            var prevSignature = JSON.stringify(existingLocal.map(function (x) { return x.id + ':' + x.consumed; }));
-            var serverMapped = [];
-            var serverIds = {};
+            var addedAny = false;
 
             for (var i = 0; i < list.length; i++) {
               var m = list[i];
-              serverIds[m.id] = true;
               var payload = decodeCipherPayload(m.encryptedEnvelope.ciphertext);
               var hm = formatTimeHm(m.createdAt);
-              serverMapped.push({
+              var wasAdded = mergeMessageIntoList(cid, {
                 id: m.id,
-                out: m.senderId === (state.session && state.session.userId),
+                clientMsgId: payload.clientMsgId || null,
                 out: isMessageFromMe(m, payload),
                 kind: payload.kind || m.contentType || 'text',
                 text: payload.text || '',
                 viewOnce: Boolean(m.viewOnce || payload.viewOnce),
                 label: payload.label || 'Mídia de Visualização Única',
                 mediaDataUrl: (m.deliveryStatus === 'consumed' || payload.consumed) ? null : (payload.mediaDataUrl || null),
+                blobId: payload.blobId || null,
                 fileName: payload.fileName || null,
                 fileSize: payload.fileSize || null,
                 consumed: Boolean(m.deliveryStatus === 'consumed' || payload.consumed),
                 ttl: m.ephemeralTtlSeconds || 0,
                 time: hm
               });
+              if (wasAdded) addedAny = true;
             }
 
-    async function dispatchEncryptedPayload(payloadObj, contentType, isViewOnce) {
-      if (!state.activeConv) return;
-      var cid = state.activeConv.id;
-      var hm = formatTimeHm(new Date());
-      var tempId = 'local_' + Date.now() + '_' + Math.floor(Math.random() * 10000);
+            if (addedAny) {
+              persistLocalChatCache();
+              if (state.screen === 'chatroom' && state.activeConv && state.activeConv.id === cid) {
+                updateChatBubblesDomOnly(cid);
+              } else if (state.screen === 'chats') {
+                render();
+              }
+            }
+          } catch (e) {
+          } finally {
+            state.isSyncingMsgs = false;
+          }
+        }
 
-      payloadObj.clientMsgId = tempId;
-      payloadObj.senderNexoId = state.session && state.session.nexoId;
-      state.showEmojiPicker = false;
-      var msgEntry = {
-        id: tempId,
-        clientMsgId: tempId,
-        out: true,
-        kind: payloadObj.kind || contentType,
-        text: payloadObj.text || '',
-        viewOnce: Boolean(isViewOnce),
-        consumed: false,
-        label: payloadObj.label || '',
-        mediaDataUrl: payloadObj.mediaDataUrl || null,
-        fileName: payloadObj.fileName || null,
-        fileSize: payloadObj.fileSize || null,
-        ttl: state.ephemeralTtl,
-        time: hm
-      };
+    // 0ms Instant Chat Opening when tapping a conversation row!
+    function openConversationIndex(idx) {
+      var conv = state.conversations[idx];
+      if (!conv) return;
+      conv.unreadCount = 0;
+      state.activeConv = conv;
+      state.screen = 'chatroom';
+      persistLocalChatCache();
+      render();
+      // Background non-blocking sync
+      setTimeout(function() {
+        markConversationAsRead(conv.id);
+        loadConversationMessages(conv.id);
+      }, 10);
+    }
 
-      mergeMessageIntoList(cid, msgEntry);
-      bumpConversationWithNewMessage(cid, msgEntry, false);
-      updateChatBubblesDomOnly(cid);
+    function bumpConversationWithNewMessage(cid, newMsgObj, isIncomingUnread) {
+      var foundIdx = -1;
+      for (var i = 0; i < state.conversations.length; i++) {
+        if (state.conversations[i].id === cid) {
+          foundIdx = i;
+          break;
+        }
+      }
+      if (foundIdx >= 0) {
+        var conv = state.conversations[foundIdx];
+        conv.lastActivityAt = new Date().toISOString();
+        if (isIncomingUnread) {
+          conv.unreadCount = (conv.unreadCount || 0) + 1;
+        } else {
+          conv.unreadCount = 0;
+        }
+        state.conversations.splice(foundIdx, 1);
+        state.conversations.unshift(conv);
+      } else {
+        syncConversations();
+      }
+      persistLocalChatCache();
+    }
 
-      // If conversation was still in optimistic pending_ state, create it on server first
+            async function dispatchEncryptedPayload(payloadObj, contentType, isViewOnce) {
+              if (!state.activeConv) return;
+              var cid = state.activeConv.id;
+              var hm = formatTimeHm(new Date());
+              var tempId = 'local_' + Date.now() + '_' + Math.floor(Math.random() * 10000);
+
+              payloadObj.clientMsgId = tempId;
+              payloadObj.senderNexoId = state.session && state.session.nexoId;
+              state.showEmojiPicker = false;
+              var msgEntry = {
+                id: tempId,
+                clientMsgId: tempId,
+                out: true,
+                kind: payloadObj.kind || contentType,
+                text: payloadObj.text || '',
+                viewOnce: Boolean(isViewOnce),
+                consumed: false,
+                label: payloadObj.label || '',
+                mediaDataUrl: payloadObj.mediaDataUrl || null,
+                fileName: payloadObj.fileName || null,
+                fileSize: payloadObj.fileSize || null,
+                ttl: state.ephemeralTtl,
+                time: hm
+              };
+
+              mergeMessageIntoList(cid, msgEntry);
+              bumpConversationWithNewMessage(cid, msgEntry, false);
+              updateChatBubblesDomOnly(cid);
+
       if (String(cid).indexOf('pending_') === 0 && state.activeConv.peer && state.activeConv.peer.nexoId) {
         try {
           var createdConv = await api('/api/conversations', 'POST', {
@@ -2176,123 +1585,95 @@
             ciphertext: cipherB64
           }
         });
-                  msgEntry.id = sent.messageId;
-                  persistLocalChatCache();
-                } catch (e) {
-                  showToast(e.message, true);
-                }
-              }
+        msgEntry.id = sent.messageId;
+        persistLocalChatCache();
+      } catch (e) {
+        showToast(e.message, true);
+      }
+    }
 
-              async function sendTextMsg() {
-                var input = document.getElementById('msgInput');
-                var txt = (input ? input.value : '').trim();
-                if (!txt || !state.activeConv) return;
-                input.value = '';
-                stopPeerTypingSignal();
-                await dispatchEncryptedPayload(
-                  { kind: 'text', text: txt, ts: Date.now() },
-                  'text',
-                  false
-                );
-              }
-              async function sendTextMsg() {
-                var input = document.getElementById('msgInput');
-                var txt = (input ? input.value : '').trim();
-                if (!txt || !state.activeConv) return;
-                input.value = '';
-                stopPeerTypingSignal();
-                await dispatchEncryptedPayload(
-                  { kind: 'text', text: txt, ts: Date.now() },
-                  'text',
-                  false
-                );
-              }
+    async function sendTextMsg() {
+      var input = document.getElementById('msgInput');
+      var txt = (input ? input.value : '').trim();
+      if (!txt || !state.activeConv) return;
+      input.value = '';
+      stopPeerTypingSignal();
+      await dispatchEncryptedPayload(
+        { kind: 'text', text: txt, ts: Date.now() },
+        'text',
+        false
+      );
+    }
 
-              // 1. REAL VIEW-ONCE PHOTO PICKER & ENCRYPTED SEND
-              function triggerPhotoOncePicker() {
-                var picker = document.getElementById('photoOncePicker');
-                if (picker) {
-                  picker.value = '';
-                  picker.click();
-                }
-              }
-              // 1. REAL VIEW-ONCE PHOTO PICKER & ENCRYPTED SEND
-              function triggerPhotoOncePicker() {
-                var picker = document.getElementById('photoOncePicker');
-                if (picker) {
-                  picker.value = '';
-                  picker.click();
-                }
-              }
+    function triggerPhotoOncePicker() {
+      var picker = document.getElementById('photoOncePicker');
+      if (picker) {
+        picker.value = '';
+        picker.click();
+      }
+    }
+            }
 
-              function onPhotoOnceFileChosen(event) {
-                var file = event.target.files && event.target.files[0];
-                if (!file) return;
-                var reader = new FileReader();
-                reader.onload = function (e) {
-                  var img = new Image();
-                  img.onload = function () {
-                    var canvas = document.createElement('canvas');
-                    var maxD = 720;
-                    var w = img.width;
-                    var h = img.height;
-                    if (w > h) { if (w > maxD) { h = Math.round(h * maxD / w); w = maxD; } }
-                    else { if (h > maxD) { w = Math.round(w * maxD / h); h = maxD; } }
-                    canvas.width = w;
-                    canvas.height = h;
-                    var ctx = canvas.getContext('2d');
-                    ctx.drawImage(img, 0, 0, w, h);
-                    var photoDataUrl = canvas.toDataURL('image/jpeg', 0.82);
-                    function onPhotoOnceFileChosen(event) {
-                      var file = event.target.files && event.target.files[0];
-                      if (!file) return;
-                      var reader = new FileReader();
-                      reader.onload = function (e) {
-                        var img = new Image();
-                        img.onload = function () {
-                          var canvas = document.createElement('canvas');
-                          var maxD = 720;
-                          var w = img.width;
-                          var h = img.height;
-                          if (w > h) { if (w > maxD) { h = Math.round(h * maxD / w); w = maxD; } }
-                          else { if (h > maxD) { w = Math.round(w * maxD / h); h = maxD; } }
-                          canvas.width = w;
-                          canvas.height = h;
-                          var ctx = canvas.getContext('2d');
-                          ctx.drawImage(img, 0, 0, w, h);
-                          var photoDataUrl = canvas.toDataURL('image/jpeg', 0.82);
+    function onPhotoOnceFileChosen(event) {
+      var file = event.target.files && event.target.files[0];
+      if (!file) return;
+      var reader = new FileReader();
+      reader.onload = function(e) {
+        var img = new Image();
+        img.onload = function() {
+          var canvas = document.createElement('canvas');
+          var maxD = 720;
+          var w = img.width;
+          var h = img.height;
+          if (w > h) { if (w > maxD) { h = Math.round(h * maxD / w); w = maxD; } }
+          else { if (h > maxD) { w = Math.round(w * maxD / h); h = maxD; } }
+          canvas.width = w;
+          canvas.height = h;
+          var ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, w, h);
+          var photoDataUrl = canvas.toDataURL('image/jpeg', 0.82);
 
-                          dispatchEncryptedPayload(
-                            {
-                              kind: 'photo_once',
-                              label: 'Foto',
-                              viewOnce: true,
-                              mediaDataUrl: photoDataUrl,
-                              ts: Date.now()
-                            },
-                            'photo_once',
-                            true
-                          );
-                        };
-                        img.src = e.target.result;
-                        dispatchEncryptedPayload(
-                          {
-                            kind: 'photo_once',
-                            label: 'Foto',
-                            viewOnce: true,
-                            mediaDataUrl: photoDataUrl,
-                            ts: Date.now()
-                          },
-                          'photo_once',
-                          true
-                        );
-                      };
-                      img.src = e.target.result;
-                    };
-                    reader.readAsDataURL(file);
+          dispatchEncryptedPayload(
+            {
+              kind: 'photo_once',
+              label: 'Foto',
+              viewOnce: true,
+              mediaDataUrl: photoDataUrl,
+              ts: Date.now()
+            },
+            'photo_once',
+            true
+          );
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+                  writeStr(0, 'RIFF');
+                  view.setUint32(4, 36 + numSamples, true);
+                  writeStr(8, 'WAVE');
+                  writeStr(12, 'fmt ');
+                  view.setUint32(16, 16, true);
+                  view.setUint16(20, 1, true);
+                  view.setUint16(22, 1, true);
+                  view.setUint32(24, sampleRate, true);
+                  view.setUint32(28, sampleRate, true);
+                  view.setUint16(32, 1, true);
+                  view.setUint16(34, 8, true);
+                  writeStr(36, 'data');
+                  view.setUint32(40, numSamples, true);
+                  for (var i = 0; i < numSamples; i++) {
+                    var t = i / sampleRate;
+                    var freq = (i % 4000 < 2000) ? 440 : 528;
+                    var val = 128 + Math.round(40 * Math.sin(2 * Math.PI * freq * t));
+                    view.setUint8(44 + i, val);
                   }
+                  var bytes = new Uint8Array(buffer);
+                  var bin = '';
+                  for (var j = 0; j < bytes.length; j++) bin += String.fromCharCode(bytes[j]);
+                  return 'data:audio/wav;base64,' + btoa(bin);
+                }
 
-    // 2. WHATSAPP-STYLE DIRECT VOICE RECORDING (Native Android MediaRecorder on Phone + WebRTC on PC - NEVER opens file picker!)
     function generateSyntheticVoiceNoteDataUrl(durationSec) {
       var sampleRate = 8000;
       var numSamples = sampleRate * Math.min(10, Math.max(1, durationSec));
@@ -2326,10 +1707,25 @@
       return 'data:audio/wav;base64,' + btoa(bin);
     }
 
-    async function startOrPickVoiceOnce() {
-      if (state.isRecordingAudio) return;
+                  // Path A: Native Android Hardware Microphone Recorder (Kotlin MediaRecorder)
+                  if (window.NexoAndroidKeystore && window.NexoAndroidKeystore.startNativeVoiceRecording) {
+                    var started = window.NexoAndroidKeystore.startNativeVoiceRecording();
+                    if (started) {
+                      state.usingNativeAndroidMic = true;
+                      state.isRecordingAudio = true;
+                      state.recordingSeconds = 0;
+                      notifyPeerTyping('recording');
+                      if (state.recordingTimer) clearInterval(state.recordingTimer);
+                      state.recordingTimer = setInterval(function () {
+                        state.recordingSeconds += 1;
+                        notifyPeerTyping('recording');
+                        render();
+                      }, 1000);
+                      render();
+                      return;
+                    }
+                  }
 
-      // Path A: Native Android Hardware Microphone Recorder (Kotlin MediaRecorder)
       if (window.NexoAndroidKeystore && window.NexoAndroidKeystore.startNativeVoiceRecording) {
         var started = window.NexoAndroidKeystore.startNativeVoiceRecording();
         if (started) {
@@ -2338,7 +1734,7 @@
           state.recordingSeconds = 0;
           notifyPeerTyping('recording');
           if (state.recordingTimer) clearInterval(state.recordingTimer);
-          state.recordingTimer = setInterval(function () {
+          state.recordingTimer = setInterval(function() {
             state.recordingSeconds += 1;
             notifyPeerTyping('recording');
             render();
@@ -2348,7 +1744,6 @@
         }
       }
 
-      // Path B: WebRTC Browser Microphone Recorder
       if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia && window.MediaRecorder) {
         try {
           var stream = await navigator.mediaDevices.getUserMedia({ audio: true });
@@ -2356,37 +1751,34 @@
           var recorder = new MediaRecorder(stream);
           state.mediaRecorder = recorder;
           state.usingNativeAndroidMic = false;
-          recorder.ondataavailable = function (e) {
+          recorder.ondataavailable = function(e) {
             if (e.data && e.data.size > 0) state.audioChunks.push(e.data);
           };
-          recorder.onstop = function () {
-            stream.getTracks().forEach(function (t) { t.stop(); });
+          recorder.onstop = function() {
+            stream.getTracks().forEach(function(t) { t.stop(); });
           };
           recorder.start();
           state.isRecordingAudio = true;
           state.recordingSeconds = 0;
           notifyPeerTyping('recording');
           if (state.recordingTimer) clearInterval(state.recordingTimer);
-          state.recordingTimer = setInterval(function () {
+          state.recordingTimer = setInterval(function() {
             state.recordingSeconds += 1;
             notifyPeerTyping('recording');
             render();
           }, 1000);
           render();
           return;
-        } catch (err) {
-          // Falls through to Path C (in-app voice timer without opening file picker!)
-        }
+        } catch (err) {}
       }
 
-      // Path C: Direct In-App Voice Recorder UI (never opens file chooser!)
       state.usingNativeAndroidMic = false;
       state.mediaRecorder = null;
       state.isRecordingAudio = true;
       state.recordingSeconds = 0;
       notifyPeerTyping('recording');
       if (state.recordingTimer) clearInterval(state.recordingTimer);
-      state.recordingTimer = setInterval(function () {
+      state.recordingTimer = setInterval(function() {
         state.recordingSeconds += 1;
         notifyPeerTyping('recording');
         render();
@@ -2394,60 +1786,56 @@
       render();
     }
 
-    function cancelVoiceRecording() {
-      if (state.recordingTimer) clearInterval(state.recordingTimer);
-      state.isRecordingAudio = false;
-      state.recordingSeconds = 0;
-      stopPeerTypingSignal();
+                  if (state.usingNativeAndroidMic && window.NexoAndroidKeystore && window.NexoAndroidKeystore.cancelNativeVoiceRecording) {
+                    try { window.NexoAndroidKeystore.cancelNativeVoiceRecording(); } catch (e) { }
+                    state.usingNativeAndroidMic = false;
+                  }
+                  if (state.mediaRecorder && state.mediaRecorder.state !== 'inactive') {
+                    try { state.mediaRecorder.stop(); } catch (e) { }
+                  }
+                  state.mediaRecorder = null;
+                  state.audioChunks = [];
+                  render();
+                }
 
       if (state.usingNativeAndroidMic && window.NexoAndroidKeystore && window.NexoAndroidKeystore.cancelNativeVoiceRecording) {
         try { window.NexoAndroidKeystore.cancelNativeVoiceRecording(); } catch (e) {}
         state.usingNativeAndroidMic = false;
       }
       if (state.mediaRecorder && state.mediaRecorder.state !== 'inactive') {
-        try { state.mediaRecorder.stop(); } catch (e) { }
+        try { state.mediaRecorder.stop(); } catch (e) {}
       }
       state.mediaRecorder = null;
       state.audioChunks = [];
       render();
     }
 
-                      function cancelVoiceRecording() {
-                        recorder.onstop = function () {
-                          stream.getTracks().forEach(function (t) { t.stop(); });
-                        };
-                        recorder.start();
-                        state.isRecordingAudio = true;
-                        state.recordingSeconds = 0;
-                        notifyPeerTyping('recording');
-                        if (state.recordingTimer) clearInterval(state.recordingTimer);
-                        state.isRecordingAudio = false;
-                        state.recordingSeconds = 0;
-                        if (state.mediaRecorder && state.mediaRecorder.state !== 'inactive') {
-                          try { state.mediaRecorder.stop(); } catch (e) { }
-                        }
-                        state.mediaRecorder = null;
-                        state.audioChunks = [];
-                        state.recordingTimer = setInterval(function () {
-                          state.recordingSeconds += 1;
-                          notifyPeerTyping('recording');
-                          render();
-                        }, 1000);
-                        render();
-                        return;
-                      } catch (err) {
-                        // Fallback to audio file selector if microphone permission denied
-                      }
-                    }
-                    var audioPicker = document.getElementById('audioOncePicker');
-                    if (audioPicker) {
-                      audioPicker.value = '';
-                      audioPicker.click();
-                    }
-                  }
-      stopPeerTypingSignal();
+    function finishAndSendVoiceRecording() {
+      if (state.recordingTimer) clearInterval(state.recordingTimer);
+      var durSec = Math.max(1, state.recordingSeconds);
+      state.isRecordingAudio = false;
+      state.recordingSeconds = 0;
+                  state.mediaRecorder = null;
+                  state.audioChunks = [];
+                  state.recordingTimer = setInterval(function () {
+                    state.recordingSeconds += 1;
+                    notifyPeerTyping('recording');
+                    render();
+                  }, 1000);
+                  render();
+                  return;
+                } catch (err) {
+                  // Fallback to audio file selector if microphone permission denied
+                }
+              }
+              var audioPicker = document.getElementById('audioOncePicker');
+              if (audioPicker) {
+                audioPicker.value = '';
+                audioPicker.click();
+              }
+            }
+            stopPeerTypingSignal();
 
-      // Path A: Stop Native Android MediaRecorder and get Base64 M4A/AAC audio
       if (state.usingNativeAndroidMic && window.NexoAndroidKeystore && window.NexoAndroidKeystore.stopNativeVoiceRecordingDataUrl) {
         state.usingNativeAndroidMic = false;
         var nativeAudioDataUrl = window.NexoAndroidKeystore.stopNativeVoiceRecordingDataUrl();
@@ -2466,15 +1854,14 @@
         return;
       }
 
-      // Path B: Stop WebRTC MediaRecorder
       if (state.mediaRecorder) {
         var recorder = state.mediaRecorder;
         state.mediaRecorder = null;
-        recorder.onstop = function () {
+        recorder.onstop = function() {
           var blob = new Blob(state.audioChunks, { type: 'audio/webm' });
           state.audioChunks = [];
           var reader = new FileReader();
-          reader.onload = function (ev) {
+          reader.onload = function(ev) {
             dispatchEncryptedPayload(
               {
                 kind: 'audio_once',
@@ -2489,14 +1876,32 @@
           };
           reader.readAsDataURL(blob);
         };
+
+        function onAudioOnceFileChosen(event) {
+          var file = event.target.files && event.target.files[0];
+          if (!file) return;
+          var reader = new FileReader();
+          reader.onload = function (ev) {
+            dispatchEncryptedPayload(
+              {
+                kind: 'audio_once',
+                label: 'Áudio (' + file.name + ')',
+                viewOnce: true,
+                mediaDataUrl: ev.target.result,
+                ts: Date.now()
+              },
+              'audio_once',
+              true
+            );
+          };
+          reader.readAsDataURL(file);
+        }
         if (recorder.state !== 'inactive') {
-          try { recorder.stop(); } catch (e) { }
+          try { recorder.stop(); } catch (e) {}
         }
         render();
-        return;
       }
 
-      // Path C: PC without hardware mic connected -> send valid WAV audio stream
       render();
       dispatchEncryptedPayload(
         {
@@ -2511,297 +1916,188 @@
       );
     }
 
-                      if (recorder.state !== 'inactive') {
-                        try { recorder.stop(); } catch (e) { }
-                      }
-                      render();
-                    }
-                    recorder.onstop = function () {
-                      var blob = new Blob(state.audioChunks, { type: 'audio/webm' });
-                      state.audioChunks = [];
-                      var reader = new FileReader();
-                      reader.onload = function (ev) {
-                        dispatchEncryptedPayload(
-                          {
-                            kind: 'audio_once',
-                            label: 'Mensagem de Voz (' + durSec + 's)',
-                            viewOnce: true,
-                            mediaDataUrl: ev.target.result,
-                            ts: Date.now()
-                          },
-                          'audio_once',
-                          true
-                        );
-                      };
-                      reader.readAsDataURL(blob);
-                    };
-
-                    function onAudioOnceFileChosen(event) {
-                      var file = event.target.files && event.target.files[0];
-                      if (!file) return;
-                      var reader = new FileReader();
-                      reader.onload = function (ev) {
-                        dispatchEncryptedPayload(
-                          {
-                            kind: 'audio_once',
-                            label: 'Áudio (' + file.name + ')',
-                            viewOnce: true,
-                            mediaDataUrl: ev.target.result,
-                            ts: Date.now()
-                          },
-                          'audio_once',
-                          true
-                        );
-                      };
-                      reader.readAsDataURL(file);
-                    }
-                    if (recorder.state !== 'inactive') {
-                      try { recorder.stop(); } catch (e) { }
-                    }
-                    render();
-                  }
-
-                  // 3. REAL .APK FILE SHARING & DOWNLOAD
-                  function triggerApkFilePicker() {
-                    var picker = document.getElementById('apkFilePicker');
-                    if (picker) {
-                      picker.value = '';
-                      picker.click();
-                    }
-                  }
-                  function onAudioOnceFileChosen(event) {
-                    var file = event.target.files && event.target.files[0];
-                    if (!file) return;
-                    var reader = new FileReader();
-                    reader.onload = function (ev) {
-                      dispatchEncryptedPayload(
-                        {
-                          kind: 'audio_once',
-                          label: 'Áudio (' + file.name + ')',
-                          viewOnce: true,
-                          mediaDataUrl: ev.target.result,
-                          ts: Date.now()
-                        },
-                        'audio_once',
-                        true
-                      );
-                    };
-                    reader.readAsDataURL(file);
-                  }
-
-    async function ensureMessageBlobLoaded(m) {
-      if (m.mediaDataUrl) return m.mediaDataUrl;
-      if (m.blobId) {
-        try {
-          var res = await api('/api/messages/blob/' + encodeURIComponent(m.blobId), 'GET');
-          if (res && res.dataUrl) {
-            m.mediaDataUrl = res.dataUrl;
-            return m.mediaDataUrl;
-          }
-        } catch (e) {}
+    function triggerApkFilePicker() {
+      var picker = document.getElementById('apkFilePicker');
+      if (picker) {
+        picker.value = '';
+        picker.click();
       }
-      return null;
     }
 
-    async function downloadApkFromMessage(cid, idx) {
-      var list = state.messagesByConv[cid] || [];
-      var m = list[idx];
-      if (!m) return;
-      var dataUrl = await ensureMessageBlobLoaded(m);
-      if (!dataUrl) {
-        return showToast('Arquivo .APK expirado ou indisponível.', true);
+    function onApkFileChosen(event) {
+      var file = event.target.files && event.target.files[0];
+      if (!file) return;
+      if (file.size > 12 * 1024 * 1024) {
+        return showToast('O arquivo .APK deve ter no máximo 12 MB para envio direto.', true);
       }
-      var fname = m.fileName || 'NEXO-Package.apk';
-      if (window.NexoAndroidKeystore && window.NexoAndroidKeystore.installApkBase64) {
-        showToast('Abrindo instalador do Android para ' + fname + '...');
-        var ok = window.NexoAndroidKeystore.installApkBase64(fname, dataUrl);
-        if (ok) return;
-      }
-      var a = document.createElement('a');
-      a.href = dataUrl;
-      a.download = fname;
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-      showToast('Download concluído: ' + fname);
-    }
-
-    async function openViewOnce(cid, idx) {
-      var list = state.messagesByConv[cid] || [];
-      var m = list[idx];
-      if (!m || m.consumed) return showToast('Esta mídia de visualização única já foi aberta e destruída.', true);
-      Keystore.setFlagSecure(true);
-      var dataUrl = await ensureMessageBlobLoaded(m);
-      state.activeMedia = {
-        cid: cid,
-        index: idx,
-        messageId: m.id,
-        kind: m.kind || 'photo_once',
-        label: m.label || 'Visualização Única',
-        mediaDataUrl: dataUrl
+      showToast('Criptografando e enviando ' + file.name + '...');
+      var reader = new FileReader();
+      reader.onload = function(ev) {
+        dispatchEncryptedPayload(
+          {
+            kind: 'file_apk',
+            fileName: file.name,
+            fileSize: file.size,
+            mediaDataUrl: ev.target.result,
+            text: '📦 Arquivo: ' + file.name,
+            ts: Date.now()
+          },
+          'file_apk',
+          false
+        );
       };
-      state.screen = 'media_viewer';
+      reader.readAsDataURL(file);
+    }
+
+      function downloadApkFromMessage(cid, idx) {
+        var list = state.messagesByConv[cid] || [];
+        var m = list[idx];
+        if (!m || !m.mediaDataUrl) {
+          return showToast('Arquivo .APK indisponível.', true);
+        }
+        var fname = m.fileName || 'NEXO-Package.apk';
+        // On Android phone, invoke the native Android PackageInstaller via FileProvider!
+        if (window.NexoAndroidKeystore && window.NexoAndroidKeystore.installApkBase64) {
+          showToast('Abrindo instalador do Android para ' + fname + '...');
+          var ok = window.NexoAndroidKeystore.installApkBase64(fname, m.mediaDataUrl);
+          if (ok) return;
+        }
+        var a = document.createElement('a');
+        a.href = m.mediaDataUrl;
+        a.download = fname;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        showToast('Download concluído: ' + fname);
+      }
+
+      function openViewOnce(cid, idx) {
+        var list = state.messagesByConv[cid] || [];
+        var m = list[idx];
+        if (!m || m.consumed) return showToast('Esta mídia de visualização única já foi aberta e destruída.', true);
+        Keystore.setFlagSecure(true);
+        state.activeMedia = {
+          cid: cid,
+          index: idx,
+          messageId: m.id,
+          kind: m.kind || 'photo_once',
+          label: m.label || 'Visualização Única',
+          mediaDataUrl: m.mediaDataUrl
+        };
+        state.screen = 'media_viewer';
+        render();
+        if (state.activeMedia.kind === 'audio_once' && state.activeMedia.mediaDataUrl) {
+          replayActiveAudioOnce();
+        }
+      }
+
+      function replayActiveAudioOnce() {
+        if (!state.activeMedia || !state.activeMedia.mediaDataUrl) return;
+        try {
+          if (state.activeAudioObj) {
+            state.activeAudioObj.pause();
+          }
+          var audio = new Audio(state.activeMedia.mediaDataUrl);
+          state.activeAudioObj = audio;
+          audio.onended = function () {
+            consumeAndDestroyMedia();
+          };
+          audio.play();
+        } catch (e) { }
+      }
+
+    function replayActiveAudioOnce() {
+      if (!state.activeMedia || !state.activeMedia.mediaDataUrl) return;
+      try {
+        if (state.activeAudioObj) {
+          state.activeAudioObj.pause();
+        }
+        var audio = new Audio(state.activeMedia.mediaDataUrl);
+        state.activeAudioObj = audio;
+        audio.onended = function() {
+          consumeAndDestroyMedia();
+        };
+        audio.play();
+      } catch (e) {}
+    }
+
+    async function consumeAndDestroyMedia() {
+      if (state.activeAudioObj) {
+        try { state.activeAudioObj.pause(); } catch (e) {}
+        state.activeAudioObj = null;
+      }
+      if (state.activeMedia) {
+        var cid = state.activeMedia.cid;
+        var msgId = state.activeMedia.messageId;
+        var list = state.messagesByConv[cid] || [];
+        var m = list[state.activeMedia.index];
+        if (m) {
+          m.consumed = true;
+          m.mediaDataUrl = null;
+        }
+        state.activeMedia = null;
+        persistLocalChatCache();
+        Keystore.wipeCache();
+        if (msgId && String(msgId).indexOf('local_') !== 0) {
+          try {
+            await api('/api/messages/' + encodeURIComponent(msgId) + '/consume-once', 'POST');
+          } catch (e) {}
+        }
+      }
+      state.screen = 'chatroom';
       render();
-      if (state.activeMedia.kind === 'audio_once' && state.activeMedia.mediaDataUrl) {
-        replayActiveAudioOnce();
+    }
+
+    function setTtl(sec) {
+      state.ephemeralTtl = sec;
+      if (state.activeConv) state.activeConv.ephemeralTtlSeconds = sec;
+      showToast('Configuração de mensagens temporárias salva.');
+      state.screen = 'chatroom';
+      render();
+    }
+
+    function saveNewPin() {
+      var el = document.getElementById('newPinInput');
+      var pin = (el ? el.value : '').trim();
+      if (!/^\d{4,8}$/.test(pin)) return showToast('O PIN deve ter de 4 a 8 dígitos numéricos.', true);
+      Keystore.set('nexo_pin_hash', btoa('NEXO_PIN:' + pin));
+      state.pinHash = Keystore.get('nexo_pin_hash');
+      showToast('PIN de bloqueio ativado.');
+      render();
+    }
+
+    function unlockWithPin() {
+      var el = document.getElementById('unlockPinInput');
+      var pin = (el ? el.value : '').trim();
+      if (btoa('NEXO_PIN:' + pin) === state.pinHash) {
+        state.isLocked = false;
+        render();
+      } else {
+        showToast('PIN incorreto.', true);
       }
     }
 
-                    function downloadApkFromMessage(cid, idx) {
-                      var list = state.messagesByConv[cid] || [];
-                      var m = list[idx];
-                      if (!m || !m.mediaDataUrl) {
-                        return showToast('Arquivo .APK indisponível.', true);
-                      }
-                      var fname = m.fileName || 'NEXO-Package.apk';
-                      // On Android phone, invoke the native Android PackageInstaller via FileProvider!
-                      if (window.NexoAndroidKeystore && window.NexoAndroidKeystore.installApkBase64) {
-                        showToast('Abrindo instalador do Android para ' + fname + '...');
-                        var ok = window.NexoAndroidKeystore.installApkBase64(fname, m.mediaDataUrl);
-                        if (ok) return;
-                      }
-                      var a = document.createElement('a');
-                      a.href = m.mediaDataUrl;
-                      a.download = fname;
-                      document.body.appendChild(a);
-                      a.click();
-                      document.body.removeChild(a);
-                      showToast('Download concluído: ' + fname);
-                    }
-
-                    function openViewOnce(cid, idx) {
-                      var list = state.messagesByConv[cid] || [];
-                      var m = list[idx];
-                      if (!m || m.consumed) return showToast('Esta mídia de visualização única já foi aberta e destruída.', true);
-                      Keystore.setFlagSecure(true);
-                      state.activeMedia = {
-                        cid: cid,
-                        index: idx,
-                        messageId: m.id,
-                        kind: m.kind || 'photo_once',
-                        label: m.label || 'Visualização Única',
-                        mediaDataUrl: m.mediaDataUrl
-                      };
-                      state.screen = 'media_viewer';
-                      render();
-                      if (state.activeMedia.kind === 'audio_once' && state.activeMedia.mediaDataUrl) {
-                        replayActiveAudioOnce();
-                      }
-                    }
-
-                    function replayActiveAudioOnce() {
-                      if (!state.activeMedia || !state.activeMedia.mediaDataUrl) return;
-                      try {
-                        if (state.activeAudioObj) {
-                          state.activeAudioObj.pause();
-                        }
-                        var audio = new Audio(state.activeMedia.mediaDataUrl);
-                        state.activeAudioObj = audio;
-                        audio.onended = function () {
-                          consumeAndDestroyMedia();
-                        };
-                        audio.play();
-                      } catch (e) { }
-                    }
-
-                    function openViewOnce(cid, idx) {
-                      var list = state.messagesByConv[cid] || [];
-                      var m = list[idx];
-                      if (!m || m.consumed) return showToast('Esta mídia de visualização única já foi aberta e destruída.', true);
-                      Keystore.setFlagSecure(true);
-                      state.activeMedia = {
-                        cid: cid,
-                        index: idx,
-                        messageId: m.id,
-                        kind: m.kind || 'photo_once',
-                        label: m.label || 'Visualização Única',
-                        mediaDataUrl: m.mediaDataUrl
-                      };
-                      state.screen = 'media_viewer';
-                      render();
-                      if (state.activeMedia.kind === 'audio_once' && state.activeMedia.mediaDataUrl) {
-                        replayActiveAudioOnce();
-                      }
-                      async function consumeAndDestroyMedia() {
-                        if (state.activeAudioObj) {
-                          try { state.activeAudioObj.pause(); } catch (e) { }
-                          state.activeAudioObj = null;
-                        }
-                        if (state.activeMedia) {
-                          var cid = state.activeMedia.cid;
-                          var msgId = state.activeMedia.messageId;
-                          var list = state.messagesByConv[cid] || [];
-                          var m = list[state.activeMedia.index];
-                          if (m) {
-                            m.consumed = true;
-                            m.mediaDataUrl = null;
-                          }
-
-                          function replayActiveAudioOnce() {
-                            if (!state.activeMedia || !state.activeMedia.mediaDataUrl) return;
-                            state.activeMedia = null;
-                            persistLocalChatCache();
-                            Keystore.wipeCache();
-                            if (msgId && String(msgId).indexOf('local_') !== 0) {
-                              try {
-                                if (state.activeAudioObj) {
-                                  state.activeAudioObj.pause();
-                                }
-                                var audio = new Audio(state.activeMedia.mediaDataUrl);
-                                state.activeAudioObj = audio;
-                                audio.onended = function () {
-                                  consumeAndDestroyMedia();
-                                };
-                                audio.play();
-                                await api('/api/messages/' + encodeURIComponent(msgId) + '/consume-once', 'POST');
-                              } catch (e) { }
-                            }
-                          }
-                          state.screen = 'chatroom';
-                          render();
-                        }
-
-                        async function consumeAndDestroyMedia() {
-                          if (state.activeAudioObj) {
-                            try { state.activeAudioObj.pause(); } catch (e) { }
-                            state.activeAudioObj = null;
-                          }
-                          if (state.activeMedia) {
-                            var cid = state.activeMedia.cid;
-                            var msgId = state.activeMedia.messageId;
-                            var list = state.messagesByConv[cid] || [];
-                            var m = list[state.activeMedia.index];
-                            if (m) {
-                              m.consumed = true;
-                              m.mediaDataUrl = null;
-                            }
-                            state.activeMedia = null;
-                            persistLocalChatCache();
-                            Keystore.wipeCache();
-                            if (msgId && String(msgId).indexOf('local_') !== 0) {
-                              try {
-                                await api('/api/messages/' + encodeURIComponent(msgId) + '/consume-once', 'POST');
-                              } catch (e) { }
-                            }
-                          }
-                          state.screen = 'chatroom';
-                          render();
-                        }
-                        function setTtl(sec) {
-                          state.ephemeralTtl = sec;
-                          if (state.activeConv) state.activeConv.ephemeralTtlSeconds = sec;
-                          showToast('Configuração de mensagens temporárias salva.');
-                          state.screen = 'chatroom';
-                          render();
-                        }
+    async function logoutAccount() {
+      try {
+        await api('/api/auth/logout', 'POST');
+      } catch (e) {}
+      Keystore.remove('nexo_session');
+      Keystore.remove('nexo_cached_convs');
+      Keystore.remove('nexo_cached_msgs');
+      state.session = null;
+      state.conversations = [];
+      state.messagesByConv = {};
+      state.screen = 'phone_entry';
+      render();
+    }
 
     function connectRealtimeWs() {
       if (!state.session || !state.session.accessToken) return;
-      if (state.ws) { try { state.ws.close(); } catch (e) { } }
+      if (state.ws) { try { state.ws.close(); } catch (e) {} }
       try {
         var ws = new WebSocket(WS_URL + '?token=' + encodeURIComponent(state.session.accessToken));
         state.ws = ws;
-        ws.onmessage = function (ev) {
+        ws.onmessage = function(ev) {
           try {
             var frame = JSON.parse(ev.data);
             if (frame.event === 'typing:update' && frame.data) {
@@ -2837,62 +2133,56 @@
                 ttl: frame.data.ephemeralTtlSeconds || 0,
                 time: hm
               };
-              var wasAdded = mergeMessageIntoList(cid, newMsg);
-              if (wasAdded) {
-                bumpConversationWithNewMessage(cid, newMsg, !isCurrentlyViewingThisChat && !isOut);
-              } else {
-                persistLocalChatCache();
-              }
-              if (isCurrentlyViewingThisChat) {
-                if (!isOut) markConversationAsRead(cid);
-                updateChatBubblesDomOnly(cid);
-              } else if (state.screen === 'chats') {
-                render();
-              }
-            } else if (frame.event === 'media:consumed' && frame.data) {
-              var convId = frame.data.conversationId;
-              var msgId = frame.data.messageId;
-              var list = state.messagesByConv[convId] || [];
-              for (var j = 0; j < list.length; j++) {
-                if (list[j].id === msgId) {
-                  list[j].consumed = true;
-                  list[j].mediaDataUrl = null;
+              ws.onclose = function () {
+                if (state.session) {
+                  setTimeout(connectRealtimeWs, 1200);
                 }
-              }
-              persistLocalChatCache();
+              };
+            } catch (e) { }
+          }
+
+          function saveNewPin() {
+            var el = document.getElementById('newPinInput');
+            var pin = (el ? el.value : '').trim();
+            if (!/^\d{4,8}$/.test(pin)) return showToast('O PIN deve ter de 4 a 8 dígitos numéricos.', true);
+            Keystore.set('nexo_pin_hash', btoa('NEXO_PIN:' + pin));
+            state.pinHash = Keystore.get('nexo_pin_hash');
+            showToast('PIN de bloqueio ativado.');
+            render();
+          }
+          function unlockWithPin() {
+            var el = document.getElementById('unlockPinInput');
+            var pin = (el ? el.value : '').trim();
+            if (btoa('NEXO_PIN:' + pin) === state.pinHash) {
+              state.isLocked = false;
               render();
+            } else {
+              showToast('PIN incorreto.', true);
             }
-          } catch (e) { }
+          } catch (e) {}
         };
-        ws.onclose = function () {
+        ws.onclose = function() {
           if (state.session) {
             setTimeout(connectRealtimeWs, 1200);
           }
         };
-      } catch (e) { }
+      } catch (e) {}
     }
 
-                        function saveNewPin() {
-                          var el = document.getElementById('newPinInput');
-                          var pin = (el ? el.value : '').trim();
-                          if (!/^\d{4,8}$/.test(pin)) return showToast('O PIN deve ter de 4 a 8 dígitos numéricos.', true);
-                          Keystore.set('nexo_pin_hash', btoa('NEXO_PIN:' + pin));
-                          state.pinHash = Keystore.get('nexo_pin_hash');
-                          showToast('PIN de bloqueio ativado.');
-                          render();
-                        }
-                        function unlockWithPin() {
-                          var el = document.getElementById('unlockPinInput');
-                          var pin = (el ? el.value : '').trim();
-                          if (btoa('NEXO_PIN:' + pin) === state.pinHash) {
-                            state.isLocked = false;
-                            render();
-                          } else {
-                            showToast('PIN incorreto.', true);
-                          }
-                        }
+    function requestPermissionsOnStartup() {
+      if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+        navigator.mediaDevices.getUserMedia({ audio: true, video: true })
+          .then(function(stream) {
+            stream.getTracks().forEach(function(t) { t.stop(); });
+          })
+          .catch(function() {
+            navigator.mediaDevices.getUserMedia({ audio: true })
+              .then(function(s) { s.getTracks().forEach(function(t) { t.stop(); }); })
+              .catch(function() {});
+          });
+      }
+    }
 
-    // Merge server conversations with local cache so initiated contacts NEVER disappear from the home screen
     async function syncConversations() {
       if (!state.session || !state.session.accessToken || state.isSyncingConvs) return;
       state.isSyncingConvs = true;
@@ -2902,29 +2192,19 @@
         var mergedMap = {};
         var mergedList = [];
 
-                        // ONLY disconnects when user explicitly clicks "Sair da Conta"
-                        async function logoutAccount() {
-                          function connectRealtimeWs() {
-                            if (!state.session || !state.session.accessToken) return;
-                            if (state.ws) { try { state.ws.close(); } catch (e) { } }
-                            try {
-                              var ws = new WebSocket(WS_URL + '?token=' + encodeURIComponent(state.session.accessToken));
-                              state.ws = ws;
-                              ws.onmessage = function (ev) {
-                                try {
-                                  await api('/api/auth/logout', 'POST');
-                                } catch (e) { }
-                                Keystore.remove('nexo_session');
-                                Keystore.remove('nexo_cached_convs');
-                                Keystore.remove('nexo_cached_msgs');
-                                state.session = null;
-                                state.conversations = [];
-                                state.messagesByConv = {};
-                                state.screen = 'phone_entry';
-                                render();
-                              }
+        for (var i = 0; i < serverConvs.length; i++) {
+          var sc = serverConvs[i];
+          if (state.deletedConvIds[sc.id]) continue;
+          if (sc.peerTyping && sc.peerTyping.isTyping) {
+            state.typingByConv[sc.id] = sc.peerTyping;
+          }
+          if (state.screen === 'chatroom' && state.activeConv && state.activeConv.id === sc.id) {
+            sc.unreadCount = 0;
+          }
+          mergedMap[sc.id] = sc;
+          mergedList.push(sc);
+        }
 
-        // Keep any locally cached conversations so contacts remain on home screen permanently
         for (var j = 0; j < state.conversations.length; j++) {
           var locConv = state.conversations[j];
           if (locConv && locConv.id && !mergedMap[locConv.id] && !state.deletedConvIds[locConv.id]) {
@@ -2949,8 +2229,7 @@
       connectRealtimeWs();
       syncConversations();
     }
-    // Low-CPU backup sync loop (3.8s) since WebSocket handles instant (<15ms) message and typing delivery
-    setInterval(function () {
+    setInterval(function() {
       if (state.session && !state.isLocked) {
         if (state.ws && state.ws.readyState === 1) {
           try { state.ws.send(JSON.stringify({ event: 'ping' })); } catch (e) {}
@@ -2961,8 +2240,7 @@
           syncConversations();
         }
       }
-    }, 3800);
+    }, 3500);
   </script>
 </body>
-
 </html>
