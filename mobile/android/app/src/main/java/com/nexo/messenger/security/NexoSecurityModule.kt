@@ -63,14 +63,11 @@ class NexoSecurityModule(private val activity: Activity) {
 
     @JavascriptInterface
     fun setScreenProtectionEnabled(enabled: Boolean): Boolean {
+        // Screen protection (FLAG_SECURE) is permanently enforced and cannot be disabled by users
         activity.runOnUiThread {
-            if (enabled) {
-                activity.window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
-            } else {
-                activity.window.clearFlags(WindowManager.LayoutParams.FLAG_SECURE)
-            }
+            activity.window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-                activity.setRecentsScreenshotEnabled(!enabled)
+                activity.setRecentsScreenshotEnabled(false)
             }
         }
         return true

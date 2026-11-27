@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
+
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
@@ -20,84 +21,543 @@
       --wa-gold-text: #FFD279;
       --wa-danger: #F15C6D;
     }
-    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; user-select: none; }
-    html, body { height: 100%; background: var(--wa-bg); color: var(--wa-text); font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; overflow: hidden; }
-    .app-shell { display: flex; flex-direction: column; height: 100vh; width: 100vw; position: relative; background: var(--wa-bg); }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    html,
+    body {
+      height: 100%;
+      background: var(--wa-bg);
+      color: var(--wa-text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      overflow: hidden;
+    }
+
+    .app-shell {
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      width: 100vw;
+      position: relative;
+      background: var(--wa-bg);
+    }
 
     /* Top App Bar (WhatsApp Style) */
-    .wa-topbar { background: var(--wa-header); padding: 12px 16px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--wa-border); min-height: 58px; z-index: 20; }
-    .wa-title { font-size: 21px; font-weight: 700; color: var(--wa-text); letter-spacing: 0.3px; display: flex; align-items: center; gap: 8px; }
-    .wa-actions { display: flex; align-items: center; gap: 18px; color: var(--wa-sub); font-size: 19px; }
-    .wa-icon-btn { background: none; border: none; color: var(--wa-sub); font-size: 18px; cursor: pointer; padding: 4px; display: flex; align-items: center; justify-content: center; }
+    .wa-topbar {
+      background: var(--wa-header);
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--wa-border);
+      min-height: 58px;
+      z-index: 20;
+    }
+
+    .wa-title {
+      font-size: 21px;
+      font-weight: 700;
+      color: var(--wa-text);
+      letter-spacing: 0.3px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .wa-actions {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      color: var(--wa-sub);
+      font-size: 19px;
+    }
+
+    .wa-icon-btn {
+      background: none;
+      border: none;
+      color: var(--wa-sub);
+      font-size: 18px;
+      cursor: pointer;
+      padding: 4px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
 
     /* Main Scrollable Area */
-    .wa-main { flex: 1; overflow-y: auto; position: relative; }
+    .wa-main {
+      flex: 1;
+      overflow-y: auto;
+      position: relative;
+    }
 
     /* Filter Pills (Todas | Não lidas | Temporárias | Contatos) */
-    .wa-filters { display: flex; gap: 8px; padding: 10px 16px; background: var(--wa-bg); overflow-x: auto; }
-    .wa-filter-pill { background: var(--wa-panel); color: var(--wa-sub); padding: 6px 14px; border-radius: 999px; font-size: 13px; font-weight: 600; cursor: pointer; white-space: nowrap; }
-    .wa-filter-pill.active { background: rgba(0, 168, 132, 0.22); color: var(--wa-green); }
+    .wa-filters {
+      display: flex;
+      gap: 8px;
+      padding: 10px 16px;
+      background: var(--wa-bg);
+      overflow-x: auto;
+    }
+
+    .wa-filter-pill {
+      background: var(--wa-panel);
+      color: var(--wa-sub);
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .wa-filter-pill.active {
+      background: rgba(0, 168, 132, 0.22);
+      color: var(--wa-green);
+    }
 
     /* Chat List Item (WhatsApp Style) */
-    .wa-chat-row { display: flex; align-items: center; padding: 12px 16px; gap: 14px; cursor: pointer; border-bottom: 1px solid rgba(134, 150, 160, 0.08); }
-    .wa-chat-row:active { background: var(--wa-panel); }
-    .wa-avatar { width: 52px; height: 52px; border-radius: 26px; background: var(--wa-panel); display: flex; align-items: center; justify-content: center; font-size: 20px; font-weight: 700; color: var(--wa-green); overflow: hidden; flex-shrink: 0; border: 1px solid var(--wa-border); }
-    .wa-avatar img { width: 100%; height: 100%; object-fit: cover; }
-    .wa-avatar-lg { width: 96px; height: 96px; border-radius: 48px; background: var(--wa-panel); border: 2px dashed var(--wa-green); display: flex; flex-direction: column; align-items: center; justify-content: center; margin: 0 auto 14px; cursor: pointer; overflow: hidden; color: var(--wa-green); font-size: 13px; font-weight: 700; }
-    .wa-avatar-lg img { width: 100%; height: 100%; object-fit: cover; }
-    .wa-chat-info { flex: 1; min-width: 0; }
-    .wa-chat-top { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 4px; }
-    .wa-chat-name { font-size: 16.5px; font-weight: 600; color: var(--wa-text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .wa-chat-time { font-size: 12px; color: var(--wa-sub); flex-shrink: 0; }
-    .wa-chat-bottom { display: flex; justify-content: space-between; align-items: center; }
-    .wa-chat-preview { font-size: 14px; color: var(--wa-sub); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: flex; align-items: center; gap: 5px; }
-    .wa-unread-badge { background: var(--wa-green); color: #0B141A; font-size: 11px; font-weight: 800; min-width: 20px; height: 20px; border-radius: 10px; display: flex; align-items: center; justify-content: center; padding: 0 6px; }
+    .wa-chat-row {
+      display: flex;
+      align-items: center;
+      padding: 12px 16px;
+      gap: 14px;
+      cursor: pointer;
+      border-bottom: 1px solid rgba(134, 150, 160, 0.08);
+    }
+
+    .wa-chat-row:active {
+      background: var(--wa-panel);
+    }
+
+    .wa-avatar {
+      width: 52px;
+      height: 52px;
+      border-radius: 26px;
+      background: var(--wa-panel);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--wa-green);
+      overflow: hidden;
+      flex-shrink: 0;
+      border: 1px solid var(--wa-border);
+    }
+
+    .wa-avatar img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .wa-avatar-lg {
+      width: 96px;
+      height: 96px;
+      border-radius: 48px;
+      background: var(--wa-panel);
+      border: 2px dashed var(--wa-green);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 14px;
+      cursor: pointer;
+      overflow: hidden;
+      color: var(--wa-green);
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .wa-avatar-lg img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .wa-chat-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .wa-chat-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-bottom: 4px;
+    }
+
+    .wa-chat-name {
+      font-size: 16.5px;
+      font-weight: 600;
+      color: var(--wa-text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .wa-chat-time {
+      font-size: 12px;
+      color: var(--wa-sub);
+      flex-shrink: 0;
+    }
+
+    .wa-chat-bottom {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .wa-chat-preview {
+      font-size: 14px;
+      color: var(--wa-sub);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .wa-unread-badge {
+      background: var(--wa-green);
+      color: #0B141A;
+      font-size: 11px;
+      font-weight: 800;
+      min-width: 20px;
+      height: 20px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0 6px;
+    }
 
     /* Floating Action Button (WhatsApp New Chat FAB) */
-    .wa-fab { position: fixed; right: 20px; bottom: 82px; width: 56px; height: 56px; border-radius: 16px; background: var(--wa-green); color: #0B141A; border: none; font-size: 26px; font-weight: 800; display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45); cursor: pointer; z-index: 30; }
+    .wa-fab {
+      position: fixed;
+      right: 20px;
+      bottom: 82px;
+      width: 56px;
+      height: 56px;
+      border-radius: 16px;
+      background: var(--wa-green);
+      color: #0B141A;
+      border: none;
+      font-size: 26px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45);
+      cursor: pointer;
+      z-index: 30;
+    }
 
     /* Bottom Navigation Bar (WhatsApp Modern Tabs) */
-    .wa-bottom-nav { background: var(--wa-header); border-top: 1px solid var(--wa-border); display: flex; justify-content: space-around; padding: 8px 0 10px; z-index: 20; }
-    .wa-tab { display: flex; flex-direction: column; align-items: center; gap: 4px; color: var(--wa-sub); font-size: 12px; font-weight: 600; cursor: pointer; flex: 1; }
-    .wa-tab-icon { padding: 4px 18px; border-radius: 999px; font-size: 17px; }
-    .wa-tab.active { color: var(--wa-text); }
-    .wa-tab.active .wa-tab-icon { background: rgba(0, 168, 132, 0.22); color: var(--wa-green); }
+    .wa-bottom-nav {
+      background: var(--wa-header);
+      border-top: 1px solid var(--wa-border);
+      display: flex;
+      justify-content: space-around;
+      padding: 8px 0 10px;
+      z-index: 20;
+    }
+
+    .wa-tab {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      color: var(--wa-sub);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      flex: 1;
+    }
+
+    .wa-tab-icon {
+      padding: 4px 18px;
+      border-radius: 999px;
+      font-size: 17px;
+    }
+
+    .wa-tab.active {
+      color: var(--wa-text);
+    }
+
+    .wa-tab.active .wa-tab-icon {
+      background: rgba(0, 168, 132, 0.22);
+      color: var(--wa-green);
+    }
 
     /* Individual Conversation View (WhatsApp Chat Room) */
-    .wa-chatroom { display: flex; flex-direction: column; height: 100%; background: #080E12; }
-    .wa-e2ee-banner { background: var(--wa-gold-bg); color: var(--wa-gold-text); font-size: 12.5px; line-height: 1.4; text-align: center; padding: 10px 14px; border-radius: 10px; margin: 12px 18px; border: 1px solid rgba(255, 210, 121, 0.15); }
-    .wa-messages-list { flex: 1; overflow-y: auto; padding: 6px 14px 16px; display: flex; flex-direction: column; }
-    .wa-bubble { max-width: 82%; padding: 8px 11px 6px; border-radius: 10px; margin-bottom: 6px; position: relative; font-size: 15px; line-height: 1.38; word-wrap: break-word; }
-    .wa-bubble.out { align-self: flex-end; background: var(--wa-green-dark); color: var(--wa-text); border-top-right-radius: 2px; }
-    .wa-bubble.in { align-self: flex-start; background: var(--wa-panel); color: var(--wa-text); border-top-left-radius: 2px; }
-    .wa-bubble-meta { display: flex; align-items: center; justify-content: flex-end; gap: 4px; font-size: 11px; color: rgba(233, 237, 239, 0.65); margin-top: 3px; }
-    .wa-ticks { color: #53BDEB; font-weight: 800; font-size: 12px; }
-    .wa-viewonce-pill { display: flex; align-items: center; gap: 8px; padding: 6px 4px; cursor: pointer; }
-    .wa-once-icon { width: 24px; height: 24px; border-radius: 12px; border: 1.8px dashed var(--wa-green); color: var(--wa-green); font-size: 12px; font-weight: 800; display: flex; align-items: center; justify-content: center; }
+    .wa-chatroom {
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+      background: #080E12;
+    }
+
+    .wa-e2ee-banner {
+      background: var(--wa-gold-bg);
+      color: var(--wa-gold-text);
+      font-size: 12.5px;
+      line-height: 1.4;
+      text-align: center;
+      padding: 10px 14px;
+      border-radius: 10px;
+      margin: 12px 18px;
+      border: 1px solid rgba(255, 210, 121, 0.15);
+    }
+
+    .wa-messages-list {
+      flex: 1;
+      overflow-y: auto;
+      padding: 6px 14px 16px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .wa-bubble {
+      max-width: 82%;
+      padding: 8px 11px 6px;
+      border-radius: 10px;
+      margin-bottom: 6px;
+      position: relative;
+      font-size: 15px;
+      line-height: 1.38;
+      word-wrap: break-word;
+    }
+
+    .wa-bubble.out {
+      align-self: flex-end;
+      background: var(--wa-green-dark);
+      color: var(--wa-text);
+      border-top-right-radius: 2px;
+    }
+
+    .wa-bubble.in {
+      align-self: flex-start;
+      background: var(--wa-panel);
+      color: var(--wa-text);
+      border-top-left-radius: 2px;
+    }
+
+    .wa-bubble-meta {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 4px;
+      font-size: 11px;
+      color: rgba(233, 237, 239, 0.65);
+      margin-top: 3px;
+    }
+
+    .wa-ticks {
+      color: #53BDEB;
+      font-weight: 800;
+      font-size: 12px;
+    }
+
+    .wa-viewonce-pill {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 4px;
+      cursor: pointer;
+    }
+
+    .wa-once-icon {
+      width: 24px;
+      height: 24px;
+      border-radius: 12px;
+      border: 1.8px dashed var(--wa-green);
+      color: var(--wa-green);
+      font-size: 12px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
 
     /* Chat Composer Bar (WhatsApp Bottom Bar) */
-    .wa-composer { display: flex; align-items: center; gap: 8px; padding: 8px 10px; background: var(--wa-bg); }
-    .wa-composer-box { flex: 1; display: flex; align-items: center; background: var(--wa-input); border-radius: 24px; padding: 4px 12px; gap: 8px; }
-    .wa-composer-input { flex: 1; background: transparent; border: none; color: var(--wa-text); font-size: 15.5px; padding: 8px 4px; outline: none; user-select: text; }
-    .wa-send-circle { width: 46px; height: 46px; border-radius: 23px; background: var(--wa-green); color: #0B141A; border: none; font-size: 19px; font-weight: 800; display: flex; align-items: center; justify-content: center; cursor: pointer; flex-shrink: 0; }
+    .wa-composer {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 10px;
+      background: var(--wa-bg);
+    }
+
+    .wa-composer-box {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      background: var(--wa-input);
+      border-radius: 24px;
+      padding: 4px 12px;
+      gap: 8px;
+    }
+
+    .wa-composer-input {
+      flex: 1;
+      background: transparent;
+      border: none;
+      color: var(--wa-text);
+      font-size: 15.5px;
+      padding: 8px 4px;
+      outline: none;
+      user-select: text;
+    }
+
+    .wa-send-circle {
+      width: 46px;
+      height: 46px;
+      border-radius: 23px;
+      background: var(--wa-green);
+      color: #0B141A;
+      border: none;
+      font-size: 19px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
 
     /* Forms, Auth Cards & Buttons */
-    .wa-container { padding: 20px 18px; }
-    .wa-card { background: var(--wa-header); border: 1px solid var(--wa-border); border-radius: 14px; padding: 16px; margin-bottom: 14px; }
-    .wa-label { font-size: 12px; font-weight: 700; color: var(--wa-green); text-transform: uppercase; margin-bottom: 6px; letter-spacing: 0.5px; }
-    .wa-input { width: 100%; background: var(--wa-input); border: 1px solid var(--wa-border); border-radius: 10px; color: var(--wa-text); padding: 13px 14px; font-size: 15.5px; margin-bottom: 12px; outline: none; user-select: text; }
-    .wa-input:focus { border-color: var(--wa-green); }
-    .wa-btn { width: 100%; background: var(--wa-green); color: #0B141A; border: none; border-radius: 24px; padding: 14px; font-size: 15.5px; font-weight: 700; cursor: pointer; text-align: center; margin-bottom: 10px; }
-    .wa-btn-sec { background: var(--wa-panel); color: var(--wa-text); }
-    .wa-btn-danger { background: rgba(241, 92, 109, 0.16); color: var(--wa-danger); border: 1px solid var(--wa-danger); }
-    .wa-code-box { background: var(--wa-panel); border: 1.5px solid var(--wa-green); border-radius: 12px; padding: 14px; text-align: center; margin-bottom: 16px; }
-    .wa-code-digits { font-family: monospace; font-size: 28px; font-weight: 800; letter-spacing: 6px; color: var(--wa-green); margin-top: 4px; }
-    .wa-toast { position: fixed; top: 64px; left: 16px; right: 16px; background: var(--wa-panel); border-left: 4px solid var(--wa-green); color: var(--wa-text); padding: 12px 14px; border-radius: 8px; font-size: 13.5px; z-index: 100; box-shadow: 0 6px 20px rgba(0,0,0,0.5); display: flex; justify-content: space-between; align-items: center; }
-    .wa-toast.err { border-left-color: var(--wa-danger); color: #FFB4BE; }
-    .hidden { display: none !important; }
-    .curtain { position: fixed; inset: 0; background: #0B141A; z-index: 9999; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 24px; text-align: center; }
+    .wa-container {
+      padding: 20px 18px;
+    }
+
+    .wa-card {
+      background: var(--wa-header);
+      border: 1px solid var(--wa-border);
+      border-radius: 14px;
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+
+    .wa-label {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--wa-green);
+      text-transform: uppercase;
+      margin-bottom: 6px;
+      letter-spacing: 0.5px;
+    }
+
+    .wa-input {
+      width: 100%;
+      background: var(--wa-input);
+      border: 1px solid var(--wa-border);
+      border-radius: 10px;
+      color: var(--wa-text);
+      padding: 13px 14px;
+      font-size: 15.5px;
+      margin-bottom: 12px;
+      outline: none;
+      user-select: text;
+    }
+
+    .wa-input:focus {
+      border-color: var(--wa-green);
+    }
+
+    .wa-btn {
+      width: 100%;
+      background: var(--wa-green);
+      color: #0B141A;
+      border: none;
+      border-radius: 24px;
+      padding: 14px;
+      font-size: 15.5px;
+      font-weight: 700;
+      cursor: pointer;
+      text-align: center;
+      margin-bottom: 10px;
+    }
+
+    .wa-btn-sec {
+      background: var(--wa-panel);
+      color: var(--wa-text);
+    }
+
+    .wa-btn-danger {
+      background: rgba(241, 92, 109, 0.16);
+      color: var(--wa-danger);
+      border: 1px solid var(--wa-danger);
+    }
+
+    .wa-code-box {
+      background: var(--wa-panel);
+      border: 1.5px solid var(--wa-green);
+      border-radius: 12px;
+      padding: 14px;
+      text-align: center;
+      margin-bottom: 16px;
+    }
+
+    .wa-code-digits {
+      font-family: monospace;
+      font-size: 28px;
+      font-weight: 800;
+      letter-spacing: 6px;
+      color: var(--wa-green);
+      margin-top: 4px;
+    }
+
+    .wa-toast {
+      position: fixed;
+      top: 64px;
+      left: 16px;
+      right: 16px;
+      background: var(--wa-panel);
+      border-left: 4px solid var(--wa-green);
+      color: var(--wa-text);
+      padding: 12px 14px;
+      border-radius: 8px;
+      font-size: 13.5px;
+      z-index: 100;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.5);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .wa-toast.err {
+      border-left-color: var(--wa-danger);
+      color: #FFB4BE;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .curtain {
+      position: fixed;
+      inset: 0;
+      background: #0B141A;
+      z-index: 9999;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      text-align: center;
+    }
   </style>
 </head>
+
 <body>
   <div id="privacyCurtain" class="curtain hidden">
     <div style="font-size:42px;margin-bottom:12px;">🔒</div>
@@ -123,9 +583,11 @@
     <div class="wa-main" id="appRoot">
       <div class="wa-container">
         <div style="text-align:center;margin-bottom:20px;">
-          <h2 style="font-size:20px;font-weight:700;color:var(--wa-text);margin-bottom:8px;">Insira seu número de telefone</h2>
+          <h2 style="font-size:20px;font-weight:700;color:var(--wa-text);margin-bottom:8px;">Insira seu número de
+            telefone</h2>
           <p style="font-size:13.5px;color:var(--wa-sub);line-height:1.45;">
-            O NEXO verificará se o seu número já está cadastrado e gerará seu código de acesso protegido por palavra-chave.
+            O NEXO verificará se o seu número já está cadastrado e gerará seu código de acesso protegido por
+            palavra-chave.
           </p>
         </div>
         <div class="wa-card">
@@ -137,7 +599,8 @@
               <option value="+1">US +1</option>
               <option value="+41">CH +41</option>
             </select>
-            <input id="phoneInput" type="tel" class="wa-input" placeholder="(11) 99999-9999" style="margin-bottom:0;flex:1;" />
+            <input id="phoneInput" type="tel" class="wa-input" placeholder="(11) 99999-9999"
+              style="margin-bottom:0;flex:1;" />
           </div>
         </div>
         <button class="wa-btn" onclick="handlePhoneContinue()">Avançar</button>
@@ -174,47 +637,47 @@
 
     var Keystore = {
       _mem: {},
-      set: function(k, v) {
+      set: function (k, v) {
         try {
           if (window.NexoAndroidKeystore && window.NexoAndroidKeystore.keystoreSetItem) {
             return window.NexoAndroidKeystore.keystoreSetItem(String(k), String(v));
           }
-        } catch (e) {}
+        } catch (e) { }
         this._mem[k] = String(v);
         return true;
       },
-      get: function(k) {
+      get: function (k) {
         try {
           if (window.NexoAndroidKeystore && window.NexoAndroidKeystore.keystoreGetItem) {
             var val = window.NexoAndroidKeystore.keystoreGetItem(String(k));
             return val ? String(val) : null;
           }
-        } catch (e) {}
+        } catch (e) { }
         return this._mem[k] || null;
       },
-      remove: function(k) {
+      remove: function (k) {
         try {
           if (window.NexoAndroidKeystore && window.NexoAndroidKeystore.keystoreRemoveItem) {
             return window.NexoAndroidKeystore.keystoreRemoveItem(String(k));
           }
-        } catch (e) {}
+        } catch (e) { }
         delete this._mem[k];
         return true;
       },
-      setFlagSecure: function(enabled) {
+      setFlagSecure: function (enabled) {
         try {
           if (window.NexoAndroidKeystore && window.NexoAndroidKeystore.setScreenProtectionEnabled) {
             return window.NexoAndroidKeystore.setScreenProtectionEnabled(Boolean(enabled));
           }
-        } catch (e) {}
+        } catch (e) { }
         return true;
       },
-      wipeCache: function() {
+      wipeCache: function () {
         try {
           if (window.NexoAndroidKeystore && window.NexoAndroidKeystore.wipeEphemeralCache) {
             return window.NexoAndroidKeystore.wipeEphemeralCache();
           }
-        } catch (e) {}
+        } catch (e) { }
         return 0;
       }
     };
@@ -260,7 +723,7 @@
       identityFp: savedFp
     };
 
-    window.onNexoAppBackground = function(inBg) {
+    window.onNexoAppBackground = function (inBg) {
       var c = document.getElementById('privacyCurtain');
       if (!c) return;
       if (inBg) {
@@ -407,8 +870,8 @@
         topBarLeft.innerHTML = '<span>NEXO</span>';
         topBarRight.innerHTML = isAuthed
           ? '<button class="wa-icon-btn" onclick="switchTab(\'contacts\')">🔍</button>' +
-            '<button class="wa-icon-btn" onclick="switchTab(\'security\')">🛡</button>' +
-            '<button class="wa-icon-btn" onclick="switchTab(\'profile\')">👤</button>'
+          '<button class="wa-icon-btn" onclick="switchTab(\'security\')">🛡</button>' +
+          '<button class="wa-icon-btn" onclick="switchTab(\'profile\')">👤</button>'
           : '<span style="font-size:12px;color:var(--wa-green);font-weight:700;">🔒 E2EE</span>';
       }
     }
@@ -432,11 +895,11 @@
       if (state.isLocked) {
         root.innerHTML =
           '<div class="wa-container" style="margin-top:36px;text-align:center;">' +
-            '<div style="font-size:44px;margin-bottom:12px;">🔐</div>' +
-            '<h2 style="margin-bottom:8px;">NEXO Bloqueado por PIN</h2>' +
-            '<p style="color:var(--wa-sub);font-size:13.5px;margin-bottom:18px;">Digite seu PIN para desbloquear suas conversas.</p>' +
-            '<input id="unlockPinInput" type="password" inputmode="numeric" maxlength="8" class="wa-input" placeholder="PIN (4 a 8 dígitos)" style="text-align:center;font-size:20px;letter-spacing:6px;" />' +
-            '<button class="wa-btn" onclick="unlockWithPin()">Desbloquear</button>' +
+          '<div style="font-size:44px;margin-bottom:12px;">🔐</div>' +
+          '<h2 style="margin-bottom:8px;">NEXO Bloqueado por PIN</h2>' +
+          '<p style="color:var(--wa-sub);font-size:13.5px;margin-bottom:18px;">Digite seu PIN para desbloquear suas conversas.</p>' +
+          '<input id="unlockPinInput" type="password" inputmode="numeric" maxlength="8" class="wa-input" placeholder="PIN (4 a 8 dígitos)" style="text-align:center;font-size:20px;letter-spacing:6px;" />' +
+          '<button class="wa-btn" onclick="unlockWithPin()">Desbloquear</button>' +
           '</div>';
         return;
       }
@@ -445,23 +908,23 @@
       if (state.screen === 'phone_entry') {
         root.innerHTML =
           '<div class="wa-container">' +
-            '<div style="text-align:center;margin-bottom:20px;">' +
-              '<h2 style="font-size:20px;font-weight:700;color:var(--wa-text);margin-bottom:8px;">Insira seu número de telefone</h2>' +
-              '<p style="font-size:13.5px;color:var(--wa-sub);line-height:1.45;">O NEXO verificará no banco se seu número já está registrado e gerará seu código de acesso.</p>' +
-            '</div>' +
-            '<div class="wa-card">' +
-              '<div class="wa-label">País e Número de Telefone</div>' +
-              '<div style="display:flex;gap:8px;">' +
-                '<select id="dialSelect" class="wa-input" style="width:110px;margin-bottom:0;">' +
-                  '<option value="+55">BR +55</option>' +
-                  '<option value="+351">PT +351</option>' +
-                  '<option value="+1">US +1</option>' +
-                  '<option value="+41">CH +41</option>' +
-                '</select>' +
-                '<input id="phoneInput" type="tel" class="wa-input" placeholder="DDD + Número" value="' + state.phone + '" style="margin-bottom:0;flex:1;" />' +
-              '</div>' +
-            '</div>' +
-            '<button class="wa-btn" onclick="handlePhoneContinue()">Avançar</button>' +
+          '<div style="text-align:center;margin-bottom:20px;">' +
+          '<h2 style="font-size:20px;font-weight:700;color:var(--wa-text);margin-bottom:8px;">Insira seu número de telefone</h2>' +
+          '<p style="font-size:13.5px;color:var(--wa-sub);line-height:1.45;">O NEXO verificará no banco se seu número já está registrado e gerará seu código de acesso.</p>' +
+          '</div>' +
+          '<div class="wa-card">' +
+          '<div class="wa-label">País e Número de Telefone</div>' +
+          '<div style="display:flex;gap:8px;">' +
+          '<select id="dialSelect" class="wa-input" style="width:110px;margin-bottom:0;">' +
+          '<option value="+55">BR +55</option>' +
+          '<option value="+351">PT +351</option>' +
+          '<option value="+1">US +1</option>' +
+          '<option value="+41">CH +41</option>' +
+          '</select>' +
+          '<input id="phoneInput" type="tel" class="wa-input" placeholder="DDD + Número" value="' + state.phone + '" style="margin-bottom:0;flex:1;" />' +
+          '</div>' +
+          '</div>' +
+          '<button class="wa-btn" onclick="handlePhoneContinue()">Avançar</button>' +
           '</div>';
         return;
       }
@@ -471,42 +934,42 @@
         if (state.accountExists) {
           root.innerHTML =
             '<div class="wa-container">' +
-              '<div class="wa-code-box">' +
-                '<div class="wa-label" style="margin:0;">SEU CÓDIGO GERADO</div>' +
-                '<div class="wa-code-digits">' + state.generatedCode + '</div>' +
-              '</div>' +
-              '<div class="wa-card">' +
-                '<h3 style="font-size:17px;margin-bottom:6px;">Número já cadastrado</h3>' +
-                '<p style="font-size:13px;color:var(--wa-sub);margin-bottom:14px;">Para entrar novamente neste número, informe sua <strong>Palavra-Chave Secreta</strong> cadastrada.</p>' +
-                '<div class="wa-label">Código de 6 Dígitos</div>' +
-                '<input id="codeInput" type="tel" maxlength="6" class="wa-input" value="' + state.generatedCode + '" style="text-align:center;font-weight:800;letter-spacing:4px;" />' +
-                '<div class="wa-label">Sua Palavra-Chave Secreta</div>' +
-                '<input id="passphraseInput" type="password" class="wa-input" placeholder="Digite sua palavra-chave" />' +
-              '</div>' +
-              '<button class="wa-btn" onclick="completeAuthentication()">Confirmar Palavra-Chave e Entrar</button>' +
+            '<div class="wa-code-box">' +
+            '<div class="wa-label" style="margin:0;">SEU CÓDIGO GERADO</div>' +
+            '<div class="wa-code-digits">' + state.generatedCode + '</div>' +
+            '</div>' +
+            '<div class="wa-card">' +
+            '<h3 style="font-size:17px;margin-bottom:6px;">Número já cadastrado</h3>' +
+            '<p style="font-size:13px;color:var(--wa-sub);margin-bottom:14px;">Para entrar novamente neste número, informe sua <strong>Palavra-Chave Secreta</strong> cadastrada.</p>' +
+            '<div class="wa-label">Código de 6 Dígitos</div>' +
+            '<input id="codeInput" type="tel" maxlength="6" class="wa-input" value="' + state.generatedCode + '" style="text-align:center;font-weight:800;letter-spacing:4px;" />' +
+            '<div class="wa-label">Sua Palavra-Chave Secreta</div>' +
+            '<input id="passphraseInput" type="password" class="wa-input" placeholder="Digite sua palavra-chave" />' +
+            '</div>' +
+            '<button class="wa-btn" onclick="completeAuthentication()">Confirmar Palavra-Chave e Entrar</button>' +
             '</div>';
         } else {
           root.innerHTML =
             '<div class="wa-container">' +
-              '<div class="wa-code-box">' +
-                '<div class="wa-label" style="margin:0;">SEU CÓDIGO GERADO</div>' +
-                '<div class="wa-code-digits">' + state.generatedCode + '</div>' +
-              '</div>' +
-              '<div class="wa-card">' +
-                '<h3 style="font-size:17px;text-align:center;margin-bottom:4px;">Configurar Perfil e Palavra-Chave</h3>' +
-                '<p style="font-size:12.5px;color:var(--wa-sub);text-align:center;margin-bottom:14px;">Adicione seu nome e foto para que contatos encontrem você, e crie sua palavra-chave secreta.</p>' +
-                '<div onclick="openAvatarFileDialog()">' + avatarHtml(state.avatarDataUrl, state.displayName, true) + '</div>' +
-                '<div class="wa-label">Seu Nome</div>' +
-                '<input id="regNameInput" type="text" maxlength="48" class="wa-input" placeholder="Digite seu nome" value="' + state.displayName + '" />' +
-                '<div class="wa-label">Código Gerado</div>' +
-                '<input id="codeInput" type="tel" maxlength="6" class="wa-input" value="' + state.generatedCode + '" style="text-align:center;font-weight:800;letter-spacing:4px;" />' +
-                '<div class="wa-label">Crie sua Palavra-Chave Secreta</div>' +
-                '<input id="passphraseInput" type="password" class="wa-input" placeholder="Crie uma palavra-chave (mín. 4 caracteres)" />' +
-                '<div class="wa-label">Confirme sua Palavra-Chave</div>' +
-                '<input id="passphraseConfirmInput" type="password" class="wa-input" placeholder="Repita a palavra-chave" />' +
-                '<p style="font-size:12px;color:var(--wa-green);line-height:1.4;">⚠️ Guarde esta palavra-chave! Você só poderá registrar este número novamente se tiver essa chave.</p>' +
-              '</div>' +
-              '<button class="wa-btn" onclick="completeAuthentication()">Salvar Palavra-Chave e Entrar</button>' +
+            '<div class="wa-code-box">' +
+            '<div class="wa-label" style="margin:0;">SEU CÓDIGO GERADO</div>' +
+            '<div class="wa-code-digits">' + state.generatedCode + '</div>' +
+            '</div>' +
+            '<div class="wa-card">' +
+            '<h3 style="font-size:17px;text-align:center;margin-bottom:4px;">Configurar Perfil e Palavra-Chave</h3>' +
+            '<p style="font-size:12.5px;color:var(--wa-sub);text-align:center;margin-bottom:14px;">Adicione seu nome e foto para que contatos encontrem você, e crie sua palavra-chave secreta.</p>' +
+            '<div onclick="openAvatarFileDialog()">' + avatarHtml(state.avatarDataUrl, state.displayName, true) + '</div>' +
+            '<div class="wa-label">Seu Nome</div>' +
+            '<input id="regNameInput" type="text" maxlength="48" class="wa-input" placeholder="Digite seu nome" value="' + state.displayName + '" />' +
+            '<div class="wa-label">Código Gerado</div>' +
+            '<input id="codeInput" type="tel" maxlength="6" class="wa-input" value="' + state.generatedCode + '" style="text-align:center;font-weight:800;letter-spacing:4px;" />' +
+            '<div class="wa-label">Crie sua Palavra-Chave Secreta</div>' +
+            '<input id="passphraseInput" type="password" class="wa-input" placeholder="Crie uma palavra-chave (mín. 4 caracteres)" />' +
+            '<div class="wa-label">Confirme sua Palavra-Chave</div>' +
+            '<input id="passphraseConfirmInput" type="password" class="wa-input" placeholder="Repita a palavra-chave" />' +
+            '<p style="font-size:12px;color:var(--wa-green);line-height:1.4;">⚠️ Guarde esta palavra-chave! Você só poderá registrar este número novamente se tiver essa chave.</p>' +
+            '</div>' +
+            '<button class="wa-btn" onclick="completeAuthentication()">Salvar Palavra-Chave e Entrar</button>' +
             '</div>';
         }
         return;
@@ -518,10 +981,10 @@
         if (state.conversations.length === 0) {
           listHtml =
             '<div style="text-align:center;padding:56px 24px;">' +
-              '<div style="font-size:42px;margin-bottom:12px;">💬</div>' +
-              '<h3 style="font-size:17px;margin-bottom:6px;">Comece a conversar no NEXO</h3>' +
-              '<p style="font-size:13.5px;color:var(--wa-sub);margin-bottom:20px;line-height:1.45;">Toque no botão abaixo para procurar amigos pelo <strong>Nome</strong> ou Identificador NEXO.</p>' +
-              '<button class="wa-btn" style="max-width:240px;margin:0 auto;" onclick="switchTab(\'contacts\')">Encontrar Usuários</button>' +
+            '<div style="font-size:42px;margin-bottom:12px;">💬</div>' +
+            '<h3 style="font-size:17px;margin-bottom:6px;">Comece a conversar no NEXO</h3>' +
+            '<p style="font-size:13.5px;color:var(--wa-sub);margin-bottom:20px;line-height:1.45;">Toque no botão abaixo para procurar amigos pelo <strong>Nome</strong> ou Identificador NEXO.</p>' +
+            '<button class="wa-btn" style="max-width:240px;margin:0 auto;" onclick="switchTab(\'contacts\')">Encontrar Usuários</button>' +
             '</div>';
         } else {
           for (var i = 0; i < state.conversations.length; i++) {
@@ -536,26 +999,26 @@
 
             listHtml +=
               '<div class="wa-chat-row" onclick="openConversationIndex(' + i + ')">' +
-                avatarHtml(peer.avatarCipherRef, peer.displayName, false) +
-                '<div class="wa-chat-info">' +
-                  '<div class="wa-chat-top">' +
-                    '<div class="wa-chat-name">' + (peer.displayName || peer.nexoId || 'Contato') + '</div>' +
-                    '<div class="wa-chat-time">' + (c.ephemeralTtlSeconds ? ('⏱ ' + c.ephemeralTtlSeconds + 's') : 'Agora') + '</div>' +
-                  '</div>' +
-                  '<div class="wa-chat-bottom">' +
-                    '<div class="wa-chat-preview"><span class="wa-ticks">✓✓</span> <span>' + previewText + '</span></div>' +
-                    (c.unreadCount ? '<div class="wa-unread-badge">' + c.unreadCount + '</div>' : '') +
-                  '</div>' +
-                '</div>' +
+              avatarHtml(peer.avatarCipherRef, peer.displayName, false) +
+              '<div class="wa-chat-info">' +
+              '<div class="wa-chat-top">' +
+              '<div class="wa-chat-name">' + (peer.displayName || peer.nexoId || 'Contato') + '</div>' +
+              '<div class="wa-chat-time">' + (c.ephemeralTtlSeconds ? ('⏱ ' + c.ephemeralTtlSeconds + 's') : 'Agora') + '</div>' +
+              '</div>' +
+              '<div class="wa-chat-bottom">' +
+              '<div class="wa-chat-preview"><span class="wa-ticks">✓✓</span> <span>' + previewText + '</span></div>' +
+              (c.unreadCount ? '<div class="wa-unread-badge">' + c.unreadCount + '</div>' : '') +
+              '</div>' +
+              '</div>' +
               '</div>';
           }
         }
 
         root.innerHTML =
           '<div class="wa-filters">' +
-            '<div class="wa-filter-pill active">Todas</div>' +
-            '<div class="wa-filter-pill" onclick="switchTab(\'contacts\')">Encontrar Pessoas</div>' +
-            '<div class="wa-filter-pill" onclick="switchTab(\'security\')">Criptografia E2EE</div>' +
+          '<div class="wa-filter-pill active">Todas</div>' +
+          '<div class="wa-filter-pill" onclick="switchTab(\'contacts\')">Encontrar Pessoas</div>' +
+          '<div class="wa-filter-pill" onclick="switchTab(\'security\')">Criptografia E2EE</div>' +
           '</div>' +
           listHtml;
         return;
@@ -571,22 +1034,22 @@
             var u = state.searchResults[j];
             resultsHtml +=
               '<div class="wa-chat-row" onclick="startConvWith(\'' + u.nexoId + '\')">' +
-                avatarHtml(u.avatarCipherRef, u.displayName, false) +
-                '<div class="wa-chat-info">' +
-                  '<div class="wa-chat-name">' + u.displayName + '</div>' +
-                  '<div class="wa-chat-preview" style="color:var(--wa-green);font-size:12.5px;">ID: ' + u.nexoId + ' • Toque para conversar</div>' +
-                '</div>' +
-                '<button class="wa-btn" style="width:auto;padding:8px 14px;margin:0;font-size:13px;">Conversar</button>' +
+              avatarHtml(u.avatarCipherRef, u.displayName, false) +
+              '<div class="wa-chat-info">' +
+              '<div class="wa-chat-name">' + u.displayName + '</div>' +
+              '<div class="wa-chat-preview" style="color:var(--wa-green);font-size:12.5px;">ID: ' + u.nexoId + ' • Toque para conversar</div>' +
+              '</div>' +
+              '<button class="wa-btn" style="width:auto;padding:8px 14px;margin:0;font-size:13px;">Conversar</button>' +
               '</div>';
           }
         }
 
         root.innerHTML =
           '<div class="wa-container" style="padding-bottom:6px;">' +
-            '<div style="display:flex;gap:8px;">' +
-              '<input id="searchInput" class="wa-input" placeholder="Pesquisar por nome ou nx_..." style="margin-bottom:0;flex:1;" />' +
-              '<button class="wa-btn" style="width:100px;margin-bottom:0;" onclick="runUserSearch()">Buscar</button>' +
-            '</div>' +
+          '<div style="display:flex;gap:8px;">' +
+          '<input id="searchInput" class="wa-input" placeholder="Pesquisar por nome ou nx_..." style="margin-bottom:0;flex:1;" />' +
+          '<button class="wa-btn" style="width:100px;margin-bottom:0;" onclick="runUserSearch()">Buscar</button>' +
+          '</div>' +
           '</div>' +
           '<div>' + resultsHtml + '</div>';
         return;
@@ -606,10 +1069,10 @@
           if (m.viewOnce) {
             innerContent =
               '<div class="wa-viewonce-pill" onclick="openViewOnce(\'' + convId + '\', ' + k + ')">' +
-                '<div class="wa-once-icon">' + (m.consumed ? '✓' : '1') + '</div>' +
-                '<span style="font-weight:600;color:' + (m.consumed ? 'var(--wa-sub)' : 'var(--wa-text)') + ';">' +
-                  (m.consumed ? 'Aberta' : m.label) +
-                '</span>' +
+              '<div class="wa-once-icon">' + (m.consumed ? '✓' : '1') + '</div>' +
+              '<span style="font-weight:600;color:' + (m.consumed ? 'var(--wa-sub)' : 'var(--wa-text)') + ';">' +
+              (m.consumed ? 'Aberta' : m.label) +
+              '</span>' +
               '</div>';
           } else {
             innerContent = '<div>' + m.text + '</div>';
@@ -617,32 +1080,32 @@
 
           bubblesHtml +=
             '<div class="' + bubbleCls + '">' +
-              innerContent +
-              '<div class="wa-bubble-meta">' +
-                (m.ttl ? ('<span>⏱ ' + m.ttl + 's</span>') : '') +
-                '<span>' + (m.time || 'agora') + '</span>' +
-                (m.out ? '<span class="wa-ticks">✓✓</span>' : '') +
-              '</div>' +
+            innerContent +
+            '<div class="wa-bubble-meta">' +
+            (m.ttl ? ('<span>⏱ ' + m.ttl + 's</span>') : '') +
+            '<span>' + (m.time || 'agora') + '</span>' +
+            (m.out ? '<span class="wa-ticks">✓✓</span>' : '') +
+            '</div>' +
             '</div>';
         }
 
         root.innerHTML =
           '<div class="wa-chatroom">' +
-            '<div class="wa-messages-list">' +
-              '<div class="wa-e2ee-banner">🔒 As mensagens e mídias são protegidas com a criptografia ponta a ponta do NEXO. Ninguém fora desta conversa pode lê-las ou ouvi-las.</div>' +
-              bubblesHtml +
-            '</div>' +
-            '<div style="display:flex;gap:8px;padding:4px 12px;background:var(--wa-bg);">' +
-              '<span class="wa-filter-pill" onclick="sendViewOnce(\'Foto\')">📷 Foto 1x</span>' +
-              '<span class="wa-filter-pill" onclick="sendViewOnce(\'Vídeo\')">🎬 Vídeo 1x</span>' +
-              '<span class="wa-filter-pill" onclick="sendViewOnce(\'Mensagem de Voz\')">🎙 Áudio 1x</span>' +
-            '</div>' +
-            '<div class="wa-composer">' +
-              '<div class="wa-composer-box">' +
-                '<input id="msgInput" class="wa-composer-input" placeholder="Mensagem" />' +
-              '</div>' +
-              '<button class="wa-send-circle" onclick="sendTextMsg()">➤</button>' +
-            '</div>' +
+          '<div class="wa-messages-list">' +
+          '<div class="wa-e2ee-banner">🔒 As mensagens e mídias são protegidas com a criptografia ponta a ponta do NEXO. Ninguém fora desta conversa pode lê-las ou ouvi-las.</div>' +
+          bubblesHtml +
+          '</div>' +
+          '<div style="display:flex;gap:8px;padding:4px 12px;background:var(--wa-bg);">' +
+          '<span class="wa-filter-pill" onclick="sendViewOnce(\'Foto\')">📷 Foto 1x</span>' +
+          '<span class="wa-filter-pill" onclick="sendViewOnce(\'Vídeo\')">🎬 Vídeo 1x</span>' +
+          '<span class="wa-filter-pill" onclick="sendViewOnce(\'Mensagem de Voz\')">🎙 Áudio 1x</span>' +
+          '</div>' +
+          '<div class="wa-composer">' +
+          '<div class="wa-composer-box">' +
+          '<input id="msgInput" class="wa-composer-input" placeholder="Mensagem" />' +
+          '</div>' +
+          '<button class="wa-send-circle" onclick="sendTextMsg()">➤</button>' +
+          '</div>' +
           '</div>';
         return;
       }
@@ -651,12 +1114,12 @@
       if (state.screen === 'media_viewer' && state.activeMedia) {
         root.innerHTML =
           '<div class="wa-container" style="text-align:center;margin-top:20px;">' +
-            '<div class="wa-card" style="border-color:var(--wa-green);">' +
-              '<div class="wa-once-icon" style="margin:0 auto 12px;width:44px;height:44px;border-radius:22px;font-size:18px;">1</div>' +
-              '<h2 style="margin-bottom:8px;">' + state.activeMedia.label + ' de Visualização Única</h2>' +
-              '<p style="color:var(--wa-sub);font-size:13.5px;margin-bottom:16px;">Captura de tela bloqueada por FLAG_SECURE. Este conteúdo não é salvo na galeria e será destruído ao fechar.</p>' +
-            '</div>' +
-            '<button class="wa-btn wa-btn-danger" onclick="consumeAndDestroyMedia()">Fechar e Destruir Mídia</button>' +
+          '<div class="wa-card" style="border-color:var(--wa-green);">' +
+          '<div class="wa-once-icon" style="margin:0 auto 12px;width:44px;height:44px;border-radius:22px;font-size:18px;">1</div>' +
+          '<h2 style="margin-bottom:8px;">' + state.activeMedia.label + ' de Visualização Única</h2>' +
+          '<p style="color:var(--wa-sub);font-size:13.5px;margin-bottom:16px;">Captura de tela bloqueada por FLAG_SECURE. Este conteúdo não é salvo na galeria e será destruído ao fechar.</p>' +
+          '</div>' +
+          '<button class="wa-btn wa-btn-danger" onclick="consumeAndDestroyMedia()">Fechar e Destruir Mídia</button>' +
           '</div>';
         return;
       }
@@ -672,8 +1135,8 @@
           var o = opts[p];
           rows +=
             '<div class="wa-chat-row" onclick="setTtl(' + o.s + ')">' +
-              '<div class="wa-chat-info"><div class="wa-chat-name">' + o.l + '</div></div>' +
-              '<div style="color:var(--wa-green);font-weight:800;">' + (state.ephemeralTtl === o.s ? '✓' : '') + '</div>' +
+            '<div class="wa-chat-info"><div class="wa-chat-name">' + o.l + '</div></div>' +
+            '<div style="color:var(--wa-green);font-weight:800;">' + (state.ephemeralTtl === o.s ? '✓' : '') + '</div>' +
             '</div>';
         }
         root.innerHTML =
@@ -687,14 +1150,14 @@
       if (state.screen === 'safety_number') {
         root.innerHTML =
           '<div class="wa-container" style="text-align:center;">' +
-            '<h3 style="margin-bottom:8px;">Verificar Código de Segurança</h3>' +
-            '<p style="color:var(--wa-sub);font-size:13px;margin-bottom:16px;">Compare os números abaixo com o aparelho do seu contato para confirmar a criptografia ponta a ponta.</p>' +
-            '<div class="wa-code-box">' +
-              '<div style="font-family:monospace;font-size:17px;color:var(--wa-green);line-height:1.8;letter-spacing:2px;font-weight:700;">' +
-                '49201 83746 19283 74650<br/>91827 36455 10293 84756<br/>65748 39201 56473 82910' +
-              '</div>' +
-            '</div>' +
-            '<button class="wa-btn" onclick="showToast(\'Identidade verificada ✓\');goBackScreen();">Marcar como Verificado</button>' +
+          '<h3 style="margin-bottom:8px;">Verificar Código de Segurança</h3>' +
+          '<p style="color:var(--wa-sub);font-size:13px;margin-bottom:16px;">Compare os números abaixo com o aparelho do seu contato para confirmar a criptografia ponta a ponta.</p>' +
+          '<div class="wa-code-box">' +
+          '<div style="font-family:monospace;font-size:17px;color:var(--wa-green);line-height:1.8;letter-spacing:2px;font-weight:700;">' +
+          '49201 83746 19283 74650<br/>91827 36455 10293 84756<br/>65748 39201 56473 82910' +
+          '</div>' +
+          '</div>' +
+          '<button class="wa-btn" onclick="showToast(\'Identidade verificada ✓\');goBackScreen();">Marcar como Verificado</button>' +
           '</div>';
         return;
       }
@@ -704,10 +1167,10 @@
         root.innerHTML =
           '<div class="wa-container">' +
             '<div class="wa-card">' +
-              '<div class="wa-label">Proteção de Tela Nativa</div>' +
+              '<div class="wa-label">Proteção de Tela Nativa (FLAG_SECURE)</div>' +
               '<div style="display:flex;justify-content:space-between;align-items:center;margin-top:6px;">' +
-                '<div style="font-size:14px;color:var(--wa-sub);flex:1;margin-right:10px;">Bloquear capturas de tela (Printscreen), gravação e ocultar na multitarefa.</div>' +
-                '<button class="wa-btn" style="width:95px;margin:0;padding:10px;" onclick="toggleFlagSecure()">' + (state.flagSecure ? 'ATIVO' : 'INATIVO') + '</button>' +
+                '<div style="font-size:14px;color:var(--wa-sub);flex:1;margin-right:10px;">Bloqueio permanente contra capturas de tela (Printscreen), gravação de tela e exposição na multitarefa.</div>' +
+                '<div style="background:rgba(0,168,132,0.18);color:var(--wa-green);border:1px solid var(--wa-green);padding:8px 12px;border-radius:10px;font-size:11.5px;font-weight:800;white-space:nowrap;">🔒 SEMPRE ATIVA</div>' +
               '</div>' +
             '</div>' +
             '<div class="wa-card">' +
@@ -728,18 +1191,18 @@
       if (state.screen === 'profile') {
         root.innerHTML =
           '<div class="wa-container">' +
-            '<div class="wa-card" style="text-align:center;">' +
-              '<div onclick="openAvatarFileDialog()">' + avatarHtml(state.avatarDataUrl, state.displayName, true) + '</div>' +
-              '<button class="wa-btn wa-btn-sec" style="width:auto;padding:8px 18px;font-size:13px;margin-bottom:16px;" onclick="openAvatarFileDialog()">Alterar Foto de Perfil</button>' +
-              '<div style="text-align:left;">' +
-                '<div class="wa-label">Seu Nome</div>' +
-                '<input id="editNameInput" type="text" maxlength="48" class="wa-input" value="' + state.displayName + '" placeholder="Seu nome" />' +
-                '<div class="wa-label">Seu Identificador NEXO</div>' +
-                '<div style="font-family:monospace;font-size:15px;color:var(--wa-green);padding:8px 0 14px;">' + ((state.session && state.session.nexoId) ? state.session.nexoId : '') + '</div>' +
-              '</div>' +
-              '<button class="wa-btn" onclick="saveProfileChanges()">Salvar Nome e Foto</button>' +
-            '</div>' +
-            '<button class="wa-btn wa-btn-danger" onclick="logoutAccount()">Sair da Conta</button>' +
+          '<div class="wa-card" style="text-align:center;">' +
+          '<div onclick="openAvatarFileDialog()">' + avatarHtml(state.avatarDataUrl, state.displayName, true) + '</div>' +
+          '<button class="wa-btn wa-btn-sec" style="width:auto;padding:8px 18px;font-size:13px;margin-bottom:16px;" onclick="openAvatarFileDialog()">Alterar Foto de Perfil</button>' +
+          '<div style="text-align:left;">' +
+          '<div class="wa-label">Seu Nome</div>' +
+          '<input id="editNameInput" type="text" maxlength="48" class="wa-input" value="' + state.displayName + '" placeholder="Seu nome" />' +
+          '<div class="wa-label">Seu Identificador NEXO</div>' +
+          '<div style="font-family:monospace;font-size:15px;color:var(--wa-green);padding:8px 0 14px;">' + ((state.session && state.session.nexoId) ? state.session.nexoId : '') + '</div>' +
+          '</div>' +
+          '<button class="wa-btn" onclick="saveProfileChanges()">Salvar Nome e Foto</button>' +
+          '</div>' +
+          '<button class="wa-btn wa-btn-danger" onclick="logoutAccount()">Sair da Conta</button>' +
           '</div>';
         return;
       }
@@ -865,7 +1328,7 @@
         var res = await api('/api/users/search?q=nx_');
         state.searchResults = res.results || [];
         render();
-      } catch (e) {}
+      } catch (e) { }
     }
 
     async function runUserSearch() {
@@ -1060,7 +1523,7 @@
       var cid = state.activeConv.id;
       try {
         await api('/api/conversations/' + encodeURIComponent(cid), 'DELETE');
-      } catch (e) {}
+      } catch (e) { }
       delete state.messagesByConv[cid];
       var nextList = [];
       for (var i = 0; i < state.conversations.length; i++) {
@@ -1073,8 +1536,8 @@
     }
 
     function toggleFlagSecure() {
-      state.flagSecure = !state.flagSecure;
-      Keystore.setFlagSecure(state.flagSecure);
+      state.flagSecure = true;
+      Keystore.setFlagSecure(true);
       render();
     }
 
@@ -1108,17 +1571,17 @@
 
     function connectRealtimeWs() {
       if (!state.session || !state.session.accessToken) return;
-      if (state.ws) { try { state.ws.close(); } catch (e) {} }
+      if (state.ws) { try { state.ws.close(); } catch (e) { } }
       try {
         var ws = new WebSocket(WS_URL + '?token=' + encodeURIComponent(state.session.accessToken));
         state.ws = ws;
-        ws.onmessage = function(ev) {
+        ws.onmessage = function (ev) {
           try {
             var frame = JSON.parse(ev.data);
             if (frame.event === 'message:new' && frame.data) {
               var cid = frame.data.conversationId;
               var payload = { text: 'Mensagem criptografada' };
-              try { payload = JSON.parse(atob(frame.data.encryptedEnvelope.ciphertext)); } catch (e) {}
+              try { payload = JSON.parse(atob(frame.data.encryptedEnvelope.ciphertext)); } catch (e) { }
               if (!state.messagesByConv[cid]) state.messagesByConv[cid] = [];
               var exists = false;
               for (var i = 0; i < state.messagesByConv[cid].length; i++) {
@@ -1140,9 +1603,9 @@
                 render();
               }
             }
-          } catch (e) {}
+          } catch (e) { }
         };
-      } catch (e) {}
+      } catch (e) { }
     }
 
     async function syncConversations() {
@@ -1154,7 +1617,7 @@
         state.avatarDataUrl = prof.avatarCipherRef || state.avatarDataUrl;
         state.conversations = convRes.conversations || [];
         render();
-      } catch (e) {}
+      } catch (e) { }
     }
 
     render();
@@ -1164,4 +1627,5 @@
     }
   </script>
 </body>
+
 </html>

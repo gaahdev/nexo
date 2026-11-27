@@ -19,7 +19,8 @@
     "test": "npm run test:shared && npm run test:backend && npm run test:mobile",
     "dev:backend": "npm --workspace=backend run dev",
     "dev:admin": "npm --workspace=admin run dev",
-    "dev:mobile": "cd mobile && npm start"
+    "dev:mobile": "cd mobile && npm start",
+    "web": "node scripts/start-web-client.js"
   },
   "engines": {
     "node": ">=20.0.0"
