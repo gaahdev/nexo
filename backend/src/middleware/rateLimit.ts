@@ -8,6 +8,17 @@ interface RateBucket {
 
 const buckets = new Map<string, RateBucket>();
 
+// Periodically evict expired rate-limit buckets so memory never grows unbounded on Koyeb
+const cleanupTimer = setInterval(() => {
+  const now = Date.now();
+  for (const [k, v] of buckets.entries()) {
+    if (now > v.resetAt) {
+      buckets.delete(k);
+    }
+  }
+}, 60_000);
+if (cleanupTimer.unref) cleanupTimer.unref();
+
 export function createRateLimiter(options: {
   windowMs: number;
   maxRequests: number;

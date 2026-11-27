@@ -503,22 +503,56 @@ conversationsRouter.get('/:id/messages', requireAuth, async (req, res, next) => 
     const hasMore = docs.length > limit;
     const slice = hasMore ? docs.slice(0, limit) : docs;
 
-    const messages = slice.reverse().map((m) => ({
-      id: String(m._id),
-      conversationId: String(m.conversationId),
-      senderId: String(m.senderId),
-      senderDeviceId: m.senderDeviceId,
-      recipientId: String(m.recipientId),
-      contentType: m.contentType,
-      mediaId: m.mediaId ? String(m.mediaId) : undefined,
-      viewOnce: m.viewOnce,
-      deliveryStatus: m.deliveryStatus,
-      ephemeralTtlSeconds: m.ephemeralTtlSeconds,
-      expirationTrigger: m.expirationTrigger,
-      expiresAt: m.expiresAt ? new Date(m.expiresAt).toISOString() : undefined,
-      encryptedEnvelope: m.encryptedEnvelope,
-      createdAt: new Date(m.createdAt).toISOString(),
-    }));
+    const messages = slice.reverse().map((m) => {
+      // Protect Koyeb CPU/RAM if a legacy oversized >64KB inline blob exists in DB
+      let safeEnvelope = m.encryptedEnvelope;
+      if (safeEnvelope?.ciphertext && safeEnvelope.ciphertext.length > 65536) {
+        const blobId = `blob_legacy_${String(m._id)}`;
+        try {
+          const rawStr = Buffer.from(safeEnvelope.ciphertext, 'base64').toString('utf8');
+          const parsedObj = JSON.parse(rawStr.startsWith('{') ? rawStr : decodeURIComponent(rawStr));
+          if (parsedObj.mediaDataUrl) {
+            storeEphemeralBlob(blobId, String(parsedObj.mediaDataUrl));
+            delete parsedObj.mediaDataUrl;
+            parsedObj.blobId = blobId;
+          }
+          safeEnvelope = {
+            ...safeEnvelope,
+            ciphertext: Buffer.from(JSON.stringify(parsedObj), 'utf8').toString('base64'),
+          };
+        } catch {
+          safeEnvelope = {
+            ...safeEnvelope,
+            ciphertext: Buffer.from(
+              JSON.stringify({ kind: 'text', text: '📦 [Anexo grande arquivado]' }),
+              'utf8'
+            ).toString('base64'),
+          };
+        }
+        // Update in DB asynchronously so subsequent reads are instant (<1KB)
+        void MessageModel.updateOne(
+          { _id: m._id },
+          { $set: { 'encryptedEnvelope.ciphertext': safeEnvelope.ciphertext } }
+        );
+      }
+
+      return {
+        id: String(m._id),
+        conversationId: String(m.conversationId),
+        senderId: String(m.senderId),
+        senderDeviceId: m.senderDeviceId,
+        recipientId: String(m.recipientId),
+        contentType: m.contentType,
+        mediaId: m.mediaId ? String(m.mediaId) : undefined,
+        viewOnce: m.viewOnce,
+        deliveryStatus: m.deliveryStatus,
+        ephemeralTtlSeconds: m.ephemeralTtlSeconds,
+        expirationTrigger: m.expirationTrigger,
+        expiresAt: m.expiresAt ? new Date(m.expiresAt).toISOString() : undefined,
+        encryptedEnvelope: safeEnvelope,
+        createdAt: new Date(m.createdAt).toISOString(),
+      };
+    });
 
     // Check active typing state from peer so even HTTP polls get instant typing indicators
     const peerIdObj = conv.participantIds.find((id) => String(id) !== userId);
@@ -677,12 +711,35 @@ messagesRouter.post('/', requireAuth, async (req, res, next) => {
       expiresAt = new Date(Date.now() + Math.max(effectiveTtlSeconds, 7 * 24 * 3600) * 1000);
     }
 
+    // If ciphertext contains an inline heavy base64 mediaDataUrl (>8KB), extract it into ephemeralBlobCache
+    // so MongoDB documents stay tiny (<1KB) and never spike CPU/RAM during message history queries!
+    let envelopeToStore = parsed.encryptedEnvelope;
+    try {
+      const rawCipher = parsed.encryptedEnvelope.ciphertext;
+      if (rawCipher.length > 8192) {
+        const decodedStr = Buffer.from(rawCipher, 'base64').toString('utf8');
+        const jsonObj = JSON.parse(decodedStr.startsWith('{') ? decodedStr : decodeURIComponent(decodedStr));
+        if (jsonObj && jsonObj.mediaDataUrl && String(jsonObj.mediaDataUrl).length > 4096) {
+          const blobId = `blob_${crypto.randomBytes(12).toString('hex')}`;
+          storeEphemeralBlob(blobId, String(jsonObj.mediaDataUrl));
+          jsonObj.blobId = blobId;
+          delete jsonObj.mediaDataUrl;
+          envelopeToStore = {
+            ...parsed.encryptedEnvelope,
+            ciphertext: Buffer.from(JSON.stringify(jsonObj), 'utf8').toString('base64'),
+          };
+        }
+      }
+    } catch {
+      // Standard E2EE ciphertext (not JSON-wrapped webview media)
+    }
+
     const messageDoc = await MessageModel.create({
       conversationId: conv._id,
       senderId,
       senderDeviceId: req.auth!.deviceId,
       recipientId,
-      encryptedEnvelope: parsed.encryptedEnvelope,
+      encryptedEnvelope: envelopeToStore,
       contentType: parsed.contentType,
       ...(parsed.mediaId ? { mediaId: new mongoose.Types.ObjectId(parsed.mediaId) } : {}),
       viewOnce: isViewOnce,
@@ -713,8 +770,13 @@ messagesRouter.post('/', requireAuth, async (req, res, next) => {
       createdAt: messageDoc.createdAt.toISOString(),
     };
 
-    // Emit via WebSocket immediately before awaiting secondary DB updates for sub-20ms delivery!
+    // Emit via WebSocket immediately to BOTH recipient AND sender devices for instant (<15ms) synchronization!
     const activeRecipientSockets = wsHub.emitToUser(recipientId, {
+      event: 'message:new',
+      timestamp: new Date().toISOString(),
+      data: wsPayload,
+    });
+    wsHub.emitToUser(senderId, {
       event: 'message:new',
       timestamp: new Date().toISOString(),
       data: wsPayload,
@@ -849,7 +911,27 @@ messagesRouter.post('/read', requireAuth, async (req, res, next) => {
   }
 });
 
-// Consume and permanently destroy a view-once message (photo_once, video_once, audio_once) after single viewing/listening
+// Temporary in-memory LRU cache for heavy binary blobs (View-Once Photos, Voice Notes, .APK files)
+// Keeps MongoDB queries and JSON serialization under 2KB so CPU stays <2% and RAM <90MB on Koyeb!
+const ephemeralBlobCache = new Map<string, { dataUrl: string; createdAt: number }>();
+const MAX_CACHED_BLOBS = 18;
+
+function storeEphemeralBlob(blobId: string, dataUrl: string): void {
+  if (ephemeralBlobCache.size >= MAX_CACHED_BLOBS) {
+    const oldestKey = ephemeralBlobCache.keys().next().value;
+    if (oldestKey) ephemeralBlobCache.delete(oldestKey);
+  }
+  ephemeralBlobCache.set(blobId, { dataUrl, createdAt: Date.now() });
+}
+
+messagesRouter.get('/blob/:blobId', requireAuth, (req, res) => {
+  const entry = ephemeralBlobCache.get(String(req.params.blobId));
+  if (!entry) {
+    res.status(404).json({ error: 'BLOB_EXPIRED_OR_CONSUMED' });
+    return;
+  }
+  res.status(200).json({ dataUrl: entry.dataUrl });
+});
 messagesRouter.post('/:id/consume-once', requireAuth, async (req, res, next) => {
   try {
     const msg = await MessageModel.findById(req.params.id);

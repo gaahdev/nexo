@@ -56,10 +56,10 @@ class RealtimeWebSocketHub {
       void this.handleConnection(ws, req);
     });
 
-    // Background ephemeral sweeper every 10 seconds to enforce immediate expiration and notify active clients
+    // Background ephemeral sweeper every 60 seconds (low-CPU lightweight deleteMany)
     this.sweepInterval = setInterval(() => {
       void this.sweepExpiredMessagesAndMedia();
-    }, 10_000);
+    }, 60_000);
     if (this.sweepInterval.unref) {
       this.sweepInterval.unref();
     }
@@ -247,10 +247,13 @@ class RealtimeWebSocketHub {
       $or: [{ expiresAt: { $exists: false } }, { expiresAt: null }, { expiresAt: { $gt: now } }],
     })
       .sort({ createdAt: 1 })
-      .limit(100)
+      .limit(25)
       .lean();
 
     for (const msg of pendingMessages) {
+      if (msg.encryptedEnvelope?.ciphertext && msg.encryptedEnvelope.ciphertext.length > 65536) {
+        continue;
+      }
       this.sendFrame(client.ws, {
         event: 'message:new',
         timestamp: new Date().toISOString(),

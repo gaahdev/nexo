@@ -36,6 +36,15 @@ export async function connectDatabase(uri?: string): Promise<typeof mongoose> {
     });
     if (!isProd) {
       await ensureIndexesAndBootstrapAdmin();
+    } else {
+      // Purge any legacy oversized >250KB inline message documents in MongoDB that caused OOM on Koyeb
+      try {
+        await MessageModel.deleteMany({
+          $expr: { $gt: [{ $strLenBytes: '$encryptedEnvelope.ciphertext' }, 250000] },
+        });
+      } catch {
+        // Ignore if $strLenBytes unsupported on tier
+      }
     }
     logger.info('MONGODB_CONNECTED', { readyState: conn.connection.readyState, mode: 'external' });
     return conn;

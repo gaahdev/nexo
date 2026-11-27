@@ -3,6 +3,7 @@ package com.nexo.messenger.security
 import android.app.Activity
 import android.content.Context
 import android.content.Intent
+import android.media.MediaRecorder
 import android.net.Uri
 import android.os.Build
 import android.provider.Settings
@@ -21,7 +22,7 @@ import javax.crypto.SecretKey
 import javax.crypto.spec.GCMParameterSpec
 
 /**
- * NEXO Native Android Security & Package Installer Module
+ * NEXO Native Android Security, Voice Recorder & Package Installer Module
  */
 class NexoSecurityModule(private val activity: Activity) {
 
@@ -32,6 +33,9 @@ class NexoSecurityModule(private val activity: Activity) {
         private const val GCM_TAG_BITS = 128
         private const val PREFS_NAME = "nexo_keystore_vault_v1"
     }
+
+    private var voiceRecorder: MediaRecorder? = null
+    private var currentVoiceFile: File? = null
 
     private fun getOrCreateHardwareKey(): SecretKey {
         val keyStore = KeyStore.getInstance(KEYSTORE_PROVIDER).apply { load(null) }
@@ -59,7 +63,6 @@ class NexoSecurityModule(private val activity: Activity) {
 
     @JavascriptInterface
     fun setScreenProtectionEnabled(enabled: Boolean): Boolean {
-        // Screen protection (FLAG_SECURE) is permanently enforced
         activity.runOnUiThread {
             activity.window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
@@ -147,9 +150,94 @@ class NexoSecurityModule(private val activity: Activity) {
     }
 
     /**
-     * Decodes a received .APK DataURL / Base64 payload, writes it to the app's FileProvider cache,
-     * and launches the native Android Package Installer so the user can install the APK directly on their phone.
+     * Native Android WhatsApp-style Microphone Voice Note Recorder (AAC/M4A)
      */
+    @JavascriptInterface
+    fun startNativeVoiceRecording(): Boolean {
+        return try {
+            cancelNativeVoiceRecording()
+            val outFile = File(activity.cacheDir, "nexo_ephemeral_voice_${System.currentTimeMillis()}.m4a")
+            currentVoiceFile = outFile
+
+            val recorder = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                MediaRecorder(activity)
+            } else {
+                @Suppress("DEPRECATION")
+                MediaRecorder()
+            }
+
+            recorder.setAudioSource(MediaRecorder.AudioSource.MIC)
+            recorder.setOutputFormat(MediaRecorder.OutputFormat.MPEG_4)
+            recorder.setAudioEncoder(MediaRecorder.AudioEncoder.AAC)
+            recorder.setAudioSamplingRate(44100)
+            recorder.setAudioEncodingBitRate(64000)
+            recorder.setOutputFile(outFile.absolutePath)
+            recorder.prepare()
+            recorder.start()
+            voiceRecorder = recorder
+            true
+        } catch (e: Exception) {
+            cancelNativeVoiceRecording()
+            false
+        }
+    }
+
+    @JavascriptInterface
+    fun stopNativeVoiceRecordingDataUrl(): String? {
+        return try {
+            val recorder = voiceRecorder ?: return null
+            voiceRecorder = null
+            try {
+                recorder.stop()
+            } finally {
+                recorder.release()
+            }
+
+            val file = currentVoiceFile ?: return null
+            currentVoiceFile = null
+            if (!file.exists() || file.length() == 0L) return null
+
+            val bytes = file.readBytes()
+            // Securely wipe temporary audio file immediately after reading into memory
+            val random = SecureRandom()
+            val noise = ByteArray(bytes.size)
+            random.nextBytes(noise)
+            file.writeBytes(noise)
+            file.delete()
+
+            "data:audio/mp4;base64," + Base64.encodeToString(bytes, Base64.NO_WRAP)
+        } catch (e: Exception) {
+            cancelNativeVoiceRecording()
+            null
+        }
+    }
+
+    @JavascriptInterface
+    fun cancelNativeVoiceRecording(): Boolean {
+        try {
+            voiceRecorder?.let {
+                try {
+                    it.stop()
+                } catch (_: Exception) {
+                }
+                try {
+                    it.release()
+                } catch (_: Exception) {
+                }
+            }
+        } catch (_: Exception) {
+        }
+        voiceRecorder = null
+        try {
+            currentVoiceFile?.let {
+                if (it.exists()) it.delete()
+            }
+        } catch (_: Exception) {
+        }
+        currentVoiceFile = null
+        return true
+    }
+
     @JavascriptInterface
     fun installApkBase64(fileName: String, dataUrlOrBase64: String): Boolean {
         return try {
