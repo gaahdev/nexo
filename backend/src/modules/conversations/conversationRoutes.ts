@@ -91,7 +91,7 @@ conversationsRouter.get('/', requireAuth, async (req, res, next) => {
       conversations.map(async (conv) => {
         const peerId = conv.participantIds.find((id) => String(id) !== userId);
         const [peer, peerIdentity, lastMessage, unreadCount] = await Promise.all([
-          peerId ? UserModel.findById(peerId).select('nexoId displayName availabilityText privacySettings').lean() : null,
+          peerId ? UserModel.findById(peerId).select('nexoId displayName avatarCipherRef availabilityText privacySettings').lean() : null,
           peerId ? IdentityModel.findOne({ userId: peerId }).sort({ updatedAt: -1 }).lean() : null,
           MessageModel.findOne({
             conversationId: conv._id,
@@ -120,6 +120,7 @@ conversationsRouter.get('/', requireAuth, async (req, res, next) => {
                 id: String(peer._id),
                 nexoId: peer.nexoId,
                 displayName: peer.displayName,
+                avatarCipherRef: peer.avatarCipherRef,
                 identityFingerprint: peerIdentity?.identityFingerprint || null,
               }
             : null,
@@ -230,6 +231,7 @@ conversationsRouter.post('/', requireAuth, async (req, res, next) => {
         id: String(peer._id),
         nexoId: peer.nexoId,
         displayName: peer.displayName,
+        avatarCipherRef: peer.avatarCipherRef,
         identityFingerprint: peerIdentity?.identityFingerprint || null,
       },
       ephemeralTtlSeconds: conv.ephemeralTtlSeconds,

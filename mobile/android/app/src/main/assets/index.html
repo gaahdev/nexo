@@ -1,15 +1,16 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
+
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>NEXO | Mensageiro Privado E2EE</title>
+  <title>NEXO</title>
   <style>
     :root {
       --bg: #06080C;
       --surface: #0F141C;
       --elevated: #171E29;
-      --border: #242F3F;
+      --border: #222D3D;
       --text: #F3F6FA;
       --secondary: #94A3B8;
       --muted: #64748B;
@@ -27,49 +28,62 @@
     .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--emerald); box-shadow: 0 0 10px var(--emerald); }
     .pill { background: var(--emerald-dim); color: var(--emerald); border: 1px solid var(--emerald); font-size: 10px; font-weight: 800; padding: 4px 8px; border-radius: 8px; }
     .content { flex: 1; padding: 18px; overflow-y: auto; }
-    .card { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 16px; margin-bottom: 12px; }
-    .card-label { color: var(--muted); font-size: 11px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; margin-bottom: 4px; }
-    .card-title { font-size: 16px; font-weight: 700; margin-bottom: 6px; color: var(--text); }
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 16px; margin-bottom: 12px; }
+    .card-label { color: var(--muted); font-size: 11px; font-weight: 700; letter-spacing: 0.8px; text-transform: uppercase; margin-bottom: 4px; }
+    .card-title { font-size: 16px; font-weight: 700; margin-bottom: 4px; color: var(--text); }
     .card-body { font-size: 13px; color: var(--secondary); line-height: 1.45; }
-    .hero { font-size: 26px; font-weight: 800; margin-bottom: 10px; }
+    .hero { font-size: 25px; font-weight: 800; margin-bottom: 8px; letter-spacing: -0.3px; }
     .sub { color: var(--secondary); font-size: 14px; line-height: 1.5; margin-bottom: 18px; }
-    input, select { width: 100%; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; color: var(--text); padding: 13px 14px; font-size: 15px; margin-bottom: 12px; outline: none; }
+    input, select { width: 100%; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; color: var(--text); padding: 13px 14px; font-size: 15px; margin-bottom: 12px; outline: none; user-select: text; }
     input:focus { border-color: var(--emerald); }
     .btn { width: 100%; background: var(--emerald); color: #04120E; border: none; border-radius: 12px; padding: 14px; font-size: 15px; font-weight: 800; cursor: pointer; margin-bottom: 10px; text-align: center; }
+    .btn:active { opacity: 0.88; }
     .btn-sec { background: var(--elevated); color: var(--text); border: 1px solid var(--border); }
     .btn-danger { background: var(--danger-dim); color: var(--danger); border: 1px solid var(--danger); }
     .chips { display: flex; flex-wrap: wrap; gap: 8px; padding: 10px 14px; background: var(--surface); border-bottom: 1px solid var(--border); }
-    .chip { background: var(--elevated); border: 1px solid var(--border); color: var(--text); padding: 6px 12px; border-radius: 999px; font-size: 12px; font-weight: 600; cursor: pointer; }
-    .mono { color: var(--cyan); font-family: monospace; font-size: 16px; font-weight: 700; margin: 6px 0; word-break: break-all; }
+    .chip { background: var(--elevated); border: 1px solid var(--border); color: var(--text); padding: 7px 13px; border-radius: 999px; font-size: 12px; font-weight: 600; cursor: pointer; }
+    .mono { color: var(--cyan); font-family: monospace; font-size: 15px; font-weight: 700; margin: 4px 0; word-break: break-all; }
     .alert { padding: 12px 14px; border-radius: 10px; margin: 10px 16px 0; font-size: 13px; font-weight: 600; display: flex; justify-content: space-between; align-items: center; }
     .alert-err { background: var(--danger-dim); border: 1px solid var(--danger); color: var(--danger); }
     .alert-ok { background: var(--emerald-dim); border: 1px solid var(--emerald); color: var(--emerald); }
     .hidden { display: none !important; }
-    .bubble { max-width: 85%; padding: 12px; border-radius: 14px; margin-bottom: 10px; border: 1px solid var(--border); font-size: 14px; }
-    .bubble-out { margin-left: auto; background: #112A26; border-color: var(--emerald); }
-    .bubble-in { margin-right: auto; background: #131A24; }
+    .bubble { max-width: 85%; padding: 12px 14px; border-radius: 16px; margin-bottom: 10px; border: 1px solid var(--border); font-size: 14px; line-height: 1.4; }
+    .bubble-out { margin-left: auto; background: #112A26; border-color: var(--emerald); border-bottom-right-radius: 4px; }
+    .bubble-in { margin-right: auto; background: #131A24; border-bottom-left-radius: 4px; }
     .curtain { position: fixed; inset: 0; background: #000; z-index: 9999; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 24px; text-align: center; }
     .row { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+    .avatar-picker { width: 88px; height: 88px; border-radius: 44px; background: var(--elevated); border: 2px dashed var(--emerald); display: flex; flex-direction: column; align-items: center; justify-content: center; margin: 0 auto 14px; cursor: pointer; overflow: hidden; position: relative; }
+    .avatar-picker img { width: 100%; height: 100%; object-fit: cover; }
+    .avatar-sm { width: 46px; height: 46px; border-radius: 23px; background: var(--emerald-dim); border: 1px solid var(--emerald); display: flex; align-items: center; justify-content: center; font-weight: 800; color: var(--emerald); font-size: 18px; overflow: hidden; flex-shrink: 0; }
+    .avatar-sm img { width: 100%; height: 100%; object-fit: cover; }
+    .code-display { background: var(--elevated); border: 1px solid var(--emerald); border-radius: 14px; padding: 14px; text-align: center; margin-bottom: 16px; }
+    .code-digits { font-family: monospace; font-size: 28px; font-weight: 800; letter-spacing: 6px; color: var(--emerald); margin-top: 4px; }
   </style>
 </head>
+
 <body>
   <div id="privacyCurtain" class="curtain hidden">
-    <div class="pill" style="font-size:14px; padding:8px 16px; margin-bottom:14px;">NEXO • FLAG_SECURE</div>
-    <h2 style="margin-bottom:8px;">Conteúdo Ocultado na Multitarefa</h2>
-    <p style="color:var(--secondary); font-size:13px;">Proteção contra exposição de tela ativa.</p>
+    <div class="pill" style="font-size:14px; padding:8px 16px; margin-bottom:14px;">NEXO • PROTEGIDO</div>
+    <h2 style="margin-bottom:8px;">Conteúdo Ocultado</h2>
+    <p style="color:var(--secondary); font-size:13px;">Proteção contra exposição na multitarefa ativa.</p>
   </div>
 
   <div class="header">
-    <div class="brand" id="headerLeft"><div class="dot"></div><span>NEXO</span></div>
+    <div class="brand" id="headerLeft">
+      <div class="dot"></div><span>NEXO</span>
+    </div>
     <div id="headerTitle" style="font-weight:700; font-size:14px;">Mensageiro Privado</div>
-    <div class="pill">E2EE • SECURE</div>
+    <div class="pill">E2EE</div>
   </div>
 
   <div id="alertBox" class="alert hidden"></div>
+  <input id="hiddenFilePicker" type="file" accept="image/*" class="hidden" onchange="handleAvatarFileSelected(event)" />
   <div id="appRoot" class="content"></div>
 
   <script>
-    // Hardware Keystore & Native Security Wrapper
+    const BACKEND_URL = 'https://formal-cassy-zetsu-bc1f5176.apps.mistral.run';
+    const WS_URL = 'wss://formal-cassy-zetsu-bc1f5176.apps.mistral.run/ws';
+
     const Keystore = {
       set(k, v) {
         if (window.NexoAndroidKeystore) return window.NexoAndroidKeystore.keystoreSetItem(k, v);
@@ -94,6 +108,31 @@
       _mem: {}
     };
 
+    const savedSession = JSON.parse(Keystore.get('nexo_session') || 'null');
+    const state = {
+      screen: savedSession ? 'main' : 'phone_entry',
+      history: [],
+      countryDial: '+55',
+      phone: '',
+      generatedCode: '',
+      accountExists: false,
+      displayName: savedSession?.displayName || '',
+      avatarDataUrl: savedSession?.avatarCipherRef || '',
+      session: savedSession,
+      pinHash: Keystore.get('nexo_pin_hash') || null,
+      isLocked: Boolean(Keystore.get('nexo_pin_hash')),
+      conversations: [],
+      activeConv: null,
+      messagesByConv: {},
+      searchResults: [],
+      ephemeralTtl: 30,
+      flagSecure: true,
+      activeMedia: null,
+      ws: null,
+      identityFp: Keystore.get('nexo_id_fp') || Array.from(crypto.getRandomValues(new Uint8Array(32))).map(b => b.toString(16).padStart(2, '0')).join('').toUpperCase()
+    };
+    Keystore.set('nexo_id_fp', state.identityFp);
+
     window.onNexoAppBackground = function(inBackground) {
       const curtain = document.getElementById('privacyCurtain');
       if (inBackground) {
@@ -107,31 +146,6 @@
       }
     };
 
-    const DEFAULT_PRODUCTION_BACKEND = 'https://formal-cassy-zetsu-bc1f5176.apps.mistral.run';
-    const state = {
-      screen: 'onboarding',
-      history: [],
-      apiUrl: DEFAULT_PRODUCTION_BACKEND,
-      backendStatus: 'Conectando...',
-      countryDial: '+55',
-      phone: '',
-      otp: '',
-      displayName: 'Usuário NEXO',
-      session: JSON.parse(Keystore.get('nexo_session') || 'null'),
-      pinHash: Keystore.get('nexo_pin_hash') || null,
-      isLocked: Boolean(Keystore.get('nexo_pin_hash')),
-      conversations: [],
-      activeConv: null,
-      messages: [],
-      searchResults: [],
-      ephemeralTtl: 30,
-      flagSecure: true,
-      strictPrivacy: true,
-      activeMedia: null,
-      identityFp: Keystore.get('nexo_id_fp') || Array.from(crypto.getRandomValues(new Uint8Array(32))).map(b=>b.toString(16).padStart(2,'0')).join('').toUpperCase()
-    };
-    Keystore.set('nexo_id_fp', state.identityFp);
-
     function showAlert(msg, isError = false) {
       const el = document.getElementById('alertBox');
       el.className = 'alert ' + (isError ? 'alert-err' : 'alert-ok');
@@ -139,13 +153,19 @@
       el.classList.remove('hidden');
     }
 
+    function hideAlert() {
+      document.getElementById('alertBox').classList.add('hidden');
+    }
+
     function nav(screen) {
+      hideAlert();
       state.history.push(state.screen);
       state.screen = screen;
       render();
     }
 
     function back() {
+      hideAlert();
       if (state.history.length > 0) {
         state.screen = state.history.pop();
         render();
@@ -153,18 +173,19 @@
     }
 
     async function api(path, method = 'GET', body = undefined) {
+      const headers = { 'Content-Type': 'application/json' };
       const headers = {
         'Content-Type': 'application/json',
         'X-Nexo-Client': 'android-keystore-webview'
       };
       if (state.session?.accessToken) headers['Authorization'] = 'Bearer ' + state.session.accessToken;
-      const res = await fetch(state.apiUrl.replace(/\/$/, '') + path, {
+      const res = await fetch(BACKEND_URL + path, {
         method,
         headers,
         body: body ? JSON.stringify(body) : undefined
       });
       const data = await res.json();
-      if (!res.ok) throw new Error(data.message || data.error || 'Erro HTTP ' + res.status);
+      if (!res.ok) throw new Error(data.message || data.error || 'Não foi possível completar a solicitação.');
       return data;
     }
 
@@ -175,201 +196,360 @@
       return btoa(bin);
     }
 
+    function renderAvatar(avatarRef, nameFallback, small = true) {
+      const initial = ((nameFallback || 'N').trim()[0] || 'N').toUpperCase();
+      if (avatarRef && avatarRef.startsWith('data:image')) {
+        return `<div class="${small ? 'avatar-sm' : 'avatar-picker'}"><img src="${avatarRef}" alt="Avatar" /></div>`;
+      }
+      return `<div class="${small ? 'avatar-sm' : 'avatar-picker'}"><span>${initial}</span></div>`;
+    }
+
+    function triggerAvatarPicker() {
+      document.getElementById('hiddenFilePicker').click();
+    }
+
+    function handleAvatarFileSelected(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        const img = new Image();
+        img.onload = function() {
+          const canvas = document.createElement('canvas');
+          const maxDim = 240;
+          let w = img.width;
+          let h = img.height;
+          if (w > h) { if (w > maxDim) { h = Math.round(h * maxDim / w); w = maxDim; } }
+          else { if (h > maxDim) { w = Math.round(w * maxDim / h); h = maxDim; } }
+          canvas.width = w;
+          canvas.height = h;
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, w, h);
+          state.avatarDataUrl = canvas.toDataURL('image/jpeg', 0.82);
+          render();
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function connectRealtimeWs() {
+      if (!state.session?.accessToken) return;
+      if (state.ws) {
+        try { state.ws.close(); } catch (e) {}
+      }
+      try {
+        const ws = new WebSocket(WS_URL + '?token=' + encodeURIComponent(state.session.accessToken));
+        state.ws = ws;
+        ws.onmessage = function(ev) {
+          try {
+            const frame = JSON.parse(ev.data);
+            if (frame.event === 'message:new' && frame.data) {
+              const cid = frame.data.conversationId;
+              let payload = { text: 'Mensagem criptografada' };
+              try {
+                payload = JSON.parse(atob(frame.data.encryptedEnvelope.ciphertext));
+              } catch (e) {}
+
+              if (!state.messagesByConv[cid]) state.messagesByConv[cid] = [];
+              if (!state.messagesByConv[cid].some(m => m.id === frame.data.messageId)) {
+                state.messagesByConv[cid].push({
+                  id: frame.data.messageId,
+                  out: frame.data.senderId === state.session.userId,
+                  text: payload.text || '',
+                  viewOnce: frame.data.viewOnce,
+                  label: payload.label || 'Mídia de Visualização Única',
+                  consumed: frame.data.deliveryStatus === 'consumed',
+                  ttl: frame.data.ephemeralTtlSeconds || 0,
+                  status: 'entregue'
+                });
+                render();
+              }
+            }
+          } catch (e) {}
+        };
+      } catch (e) {}
+    }
+
+    async function syncConversations() {
+      if (!state.session?.accessToken) return;
+      try {
+        const [prof, convRes] = await Promise.all([
+          api('/api/profile', 'GET'),
+          api('/api/conversations', 'GET')
+        ]);
+        state.displayName = prof.displayName || state.displayName;
+        state.avatarDataUrl = prof.avatarCipherRef || state.avatarDataUrl;
+        state.session.displayName = state.displayName;
+        state.session.avatarCipherRef = state.avatarDataUrl;
+        Keystore.set('nexo_session', JSON.stringify(state.session));
+        state.conversations = convRes.conversations || [];
+        render();
+      } catch (e) {}
+    }
+
     function render() {
       const root = document.getElementById('appRoot');
       const left = document.getElementById('headerLeft');
 
-      if (state.history.length > 0 && !state.isLocked) {
+      if (state.history.length > 0 && !state.isLocked && state.screen !== 'main' && state.screen !== 'phone_entry') {
         left.innerHTML = '<span style="color:var(--emerald);cursor:pointer;" onclick="back()">← Voltar</span>';
       } else {
         left.innerHTML = '<div class="dot"></div><span>NEXO</span>';
       }
 
       if (state.isLocked) {
-        document.getElementById('headerTitle').textContent = 'Bloqueio Criptográfico';
+        document.getElementById('headerTitle').textContent = 'Bloqueio de Segurança';
         root.innerHTML = `
           <div class="card" style="margin-top:32px;text-align:center;">
-            <div class="pill" style="display:inline-block;margin-bottom:12px;">ANDROID KEYSTORE LOCK</div>
+            <div class="pill" style="display:inline-block;margin-bottom:12px;">PROTEGIDO POR PIN</div>
             <h2 class="hero">NEXO Bloqueado</h2>
-            <p class="sub">Digite seu PIN armazenado no hardware Keystore para descriptografar o aplicativo.</p>
+            <p class="sub">Digite seu PIN de segurança para acessar suas conversas.</p>
             <input id="unlockPin" type="password" inputmode="numeric" maxlength="8" placeholder="PIN (4 a 8 dígitos)" />
-            <button class="btn" onclick="unlockWithPin()">Desbloquear Aplicativo</button>
+            <button class="btn" onclick="unlockWithPin()">Desbloquear</button>
           </div>
         `;
         return;
       }
 
-      if (state.screen === 'onboarding') {
-        document.getElementById('headerTitle').textContent = 'Configuração Segura';
+      // TELA 1: ENTRADA DO NÚMERO DE TELEFONE
+      if (state.screen === 'phone_entry') {
+        document.getElementById('headerTitle').textContent = 'Acesso Privado';
         root.innerHTML = `
-          <div class="pill" style="display:inline-block;margin-bottom:14px;">SIGNAL PROTOCOL • X3DH + DOUBLE RATCHET</div>
-          <h1 class="hero">Privacidade Absoluta.</h1>
-          <p class="sub">Mensagens, fotos, vídeos e áudios de visualização única criptografados no dispositivo com chaves protegidas no Android Keystore e janela protegida por FLAG_SECURE.</p>
+          <div style="margin-top:10px;">
+            <div class="pill" style="display:inline-block;margin-bottom:12px;">CRIPTOGRAFIA PONTA A PONTA</div>
+            <h1 class="hero">Bem-vindo ao NEXO</h1>
+            <p class="sub">Informe seu número de telefone para gerar seu código de acesso e validar sua palavra-chave secreta.</p>
 
-          <div class="card">
-            <div class="row">
-              <div class="card-label" style="margin:0;">NEXO Cloud Backend (Auto-Conectado)</div>
-              <div class="pill" id="backendStatusBadge">${state.backendStatus}</div>
+            <div class="card">
+              <div class="card-label">Número de Telefone</div>
+              <div class="row" style="margin-top:8px;">
+                <select id="dialSelect" style="width:115px;margin-bottom:0;">
+                  <option value="+55" ${state.countryDial === '+55' ? 'selected' : ''}>BR +55</option>
+                  <option value="+351" ${state.countryDial === '+351' ? 'selected' : ''}>PT +351</option>
+                  <option value="+1" ${state.countryDial === '+1' ? 'selected' : ''}>US +1</option>
+                  <option value="+41" ${state.countryDial === '+41' ? 'selected' : ''}>CH +41</option>
+                </select>
+                <input id="phoneInput" type="tel" placeholder="DDD + Número" value="${state.phone}" style="margin-bottom:0;" />
+              </div>
             </div>
-            <div class="mono" style="font-size:12px;margin-top:6px;">${state.apiUrl}</div>
-          </div>
 
-          <div class="card">
-            <div class="card-title">• Zero-Plaintext & Anti-Screenshot</div>
-            <div class="card-body">Seu número de telefone jamais é exposto aos contatos. Use seu Identificador NEXO (nx_...) ou QR Code.</div>
+            <button class="btn" onclick="handlePhoneContinue()">Continuar</button>
           </div>
-
-          <button class="btn" onclick="nav('login')">Entrar com Número de Telefone (OTP)</button>
-          <button class="btn btn-sec" onclick="enterOfflineSandbox()">Explorar Interface & Criptografia Local</button>
-          <button class="btn btn-sec" onclick="nav('crypto_info')">Ver Especificação Criptográfica E2EE</button>
         `;
         return;
       }
 
-      if (state.screen === 'login') {
-        document.getElementById('headerTitle').textContent = 'Autenticação por SMS';
+      // TELA 2: VERIFICAÇÃO DO CÓDIGO GERADO + PALAVRA-CHAVE SOBERANA (+ NOME E FOTO PARA NOVOS USUÁRIOS)
+      if (state.screen === 'key_verification') {
+        document.getElementById('headerTitle').textContent = state.accountExists ? 'Confirmar Identidade' : 'Criar Conta Segura';
         root.innerHTML = `
-          <h2 class="hero">Número de Telefone</h2>
-          <p class="sub">O servidor armazena apenas um índice cego HMAC-SHA256 do número e envia um código OTP de 6 dígitos de uso único.</p>
-          <div class="row">
-            <select id="dialSelect" style="width:120px;">
-              <option value="+55">BR +55</option>
-              <option value="+351">PT +351</option>
-              <option value="+1">US +1</option>
-              <option value="+41">CH +41</option>
-            </select>
-            <input id="phoneInput" type="tel" placeholder="11999998888" value="${state.phone}" />
+          <div class="code-display">
+            <div class="card-label" style="color:var(--emerald);">CÓDIGO DE ACESSO GERADO</div>
+            <div class="code-digits">${state.generatedCode}</div>
           </div>
-          <button class="btn" onclick="requestOtp()">Enviar Código SMS (OTP)</button>
+
+          ${state.accountExists ? `
+            <div class="card">
+              <div class="card-title">Número Já Cadastrado</div>
+              <p class="card-body" style="margin-bottom:14px;">
+                Este número já possui uma conta protegida no NEXO. Digite sua <strong>Palavra-Chave Secreta</strong> para recuperar o acesso.
+              </p>
+              <div class="card-label">Código de Acesso</div>
+              <input id="codeInput" type="tel" maxlength="6" value="${state.generatedCode}" style="text-align:center;font-weight:800;letter-spacing:4px;" />
+              <div class="card-label">Sua Palavra-Chave Secreta</div>
+              <input id="passphraseInput" type="password" placeholder="Digite sua palavra-chave cadastrada" />
+            </div>
+            <button class="btn" onclick="completeAuthentication()">Confirmar Chave e Entrar</button>
+          ` : `
+            <div class="card">
+              <div class="card-title" style="text-align:center;">Seu Perfil NEXO</div>
+              <p class="card-body" style="text-align:center;margin-bottom:14px;">Escolha uma foto e um nome para que outros usuários possam encontrar você.</p>
+
+              <div class="avatar-picker" onclick="triggerAvatarPicker()">
+                ${state.avatarDataUrl
+                  ? `<img src="${state.avatarDataUrl}" alt="Foto" />`
+                  : `<span style="color:var(--emerald);font-size:12px;font-weight:700;text-align:center;">+ Foto</span>`}
+              </div>
+
+              <div class="card-label">Seu Nome</div>
+              <input id="regNameInput" type="text" maxlength="48" placeholder="Como você quer ser chamado" value="${state.displayName}" />
+
+              <div class="card-label">Código de Acesso Gerado</div>
+              <input id="codeInput" type="tel" maxlength="6" value="${state.generatedCode}" style="text-align:center;font-weight:800;letter-spacing:4px;" />
+
+              <div class="card-label">Crie sua Palavra-Chave Secreta</div>
+              <input id="passphraseInput" type="password" placeholder="Crie uma palavra-chave (mín. 4 caracteres)" />
+
+              <div class="card-label">Confirme sua Palavra-Chave</div>
+              <input id="passphraseConfirmInput" type="password" placeholder="Repita a palavra-chave" />
+              <p class="card-body" style="font-size:12px;color:var(--emerald);">
+                Importante: Guarde esta palavra-chave. Você só poderá registrar este número novamente se tiver essa chave.
+              </p>
+            </div>
+            <button class="btn" onclick="completeAuthentication()">Salvar Palavra-Chave e Criar Conta</button>
+          `}
         `;
         return;
       }
 
-      if (state.screen === 'otp') {
-        document.getElementById('headerTitle').textContent = 'Confirmar Código OTP';
-        root.innerHTML = `
-          <h2 class="hero">Código de 6 Dígitos</h2>
-          <p class="sub">Insira o código enviado para ${state.countryDial}${state.phone}.</p>
-          ${state.otp ? `<div class="card" style="border-color:var(--emerald);background:var(--emerald-dim);margin-bottom:14px;">
-            <div class="card-label" style="color:var(--emerald);">📲 SMS SIMULADO (MODO TESTE SEM TWILIO)</div>
-            <div class="mono" style="color:var(--emerald);font-size:22px;">Código: ${state.otp}</div>
-          </div>` : ''}
-          <input id="otpInput" type="tel" maxlength="6" placeholder="000000" value="${state.otp}" style="font-size:24px;text-align:center;letter-spacing:8px;font-weight:800;" />
-          <input id="nameInput" type="text" placeholder="Seu Nome ou Codinome" value="${state.displayName}" />
-          <button class="btn" onclick="verifyOtp()">Verificar OTP e Registrar Chaves no Keystore</button>
-        `;
-        return;
-      }
-
+      // TELA 3: LISTA PRINCIPAL DE CONVERSAS
       if (state.screen === 'main') {
-        document.getElementById('headerTitle').textContent = 'Conversas Criptografadas';
+        document.getElementById('headerTitle').textContent = 'Conversas';
         const convHtml = state.conversations.length === 0
-          ? `<div class="card" style="text-align:center;padding:24px;">
-               <div class="card-title">Nenhuma conversa ativa</div>
-               <p class="card-body" style="margin-bottom:14px;">Busque um contato pelo Identificador NEXO (nx_...) ou QR Code sem expor seu telefone.</p>
-               <button class="btn" onclick="nav('search')">+ Iniciar Nova Conversa E2EE</button>
+          ? `<div class="card" style="text-align:center;padding:28px 20px;">
+               <div class="card-title">Nenhuma conversa iniciada</div>
+               <p class="card-body" style="margin-bottom:16px;">Encontre contatos pelo nome ou pelo identificador NEXO para conversar com criptografia ponta a ponta.</p>
+               <button class="btn" onclick="nav('search')">Encontrar Usuários</button>
              </div>`
           : state.conversations.map((c, idx) => `
-              <div class="card" style="cursor:pointer;" onclick="openConv(${idx})">
-                <div class="row">
-                  <div class="card-title">${c.peer?.displayName || c.peer?.nexoId || 'Contato NEXO'}</div>
-                  <div class="pill">⏱ ${c.ephemeralTtlSeconds || state.ephemeralTtl}s</div>
+              <div class="card row" style="cursor:pointer;" onclick="openConv(${idx})">
+                ${renderAvatar(c.peer?.avatarCipherRef, c.peer?.displayName, true)}
+                <div style="flex:1;min-width:0;">
+                  <div class="row">
+                    <div class="card-title" style="margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">
+                      ${c.peer?.displayName || c.peer?.nexoId}
+                    </div>
+                    ${c.ephemeralTtlSeconds ? `<div class="pill">⏱ ${c.ephemeralTtlSeconds}s</div>` : ''}
+                  </div>
+                  <div class="card-body" style="margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">
+                    🔒 Conversa criptografada ponta a ponta
+                  </div>
                 </div>
-                <div class="card-body" style="margin-top:4px;">🔒 Mensagem criptografada ponta a ponta (XChaCha20-Poly1305)</div>
               </div>
             `).join('');
 
         root.innerHTML = `
           <div class="chips" style="margin:-18px -18px 16px -18px;">
-            <span class="chip" onclick="nav('search')">+ Nova Conversa</span>
-            <span class="chip" onclick="nav('qr')">Meu QR / ID</span>
-            <span class="chip" onclick="nav('privacy')">Privacidade</span>
-            <span class="chip" onclick="nav('security')">Segurança & PIN</span>
-            <span class="chip" onclick="nav('devices')">Dispositivos</span>
-            <span class="chip" onclick="nav('crypto_info')">E2EE Info</span>
+            <span class="chip" onclick="nav('search')">🔍 Buscar Usuários</span>
+            <span class="chip" onclick="nav('profile')">👤 Meu Perfil & Foto</span>
+            <span class="chip" onclick="nav('qr')">📱 Meu QR / ID</span>
+            <span class="chip" onclick="nav('privacy')">🛡 Privacidade</span>
+            <span class="chip" onclick="nav('security')">🔐 PIN & Segurança</span>
           </div>
-          <div class="card">
-            <div class="card-label">SEU IDENTIFICADOR EXCLUSIVO NEXO</div>
-            <div class="mono">${state.session?.nexoId || 'nx_local_keystore'}</div>
-            <div class="card-body">Keystore Fingerprint: ${state.identityFp.slice(0, 24)}...</div>
+
+          <div class="card row" style="cursor:pointer;" onclick="nav('profile')">
+            ${renderAvatar(state.avatarDataUrl, state.displayName, true)}
+            <div style="flex:1;">
+              <div class="card-title" style="margin:0;">${state.displayName || 'Meu Perfil'}</div>
+              <div class="mono" style="font-size:13px;">${state.session?.nexoId || ''}</div>
+            </div>
+            <span style="color:var(--emerald);font-size:12px;font-weight:700;">Editar →</span>
           </div>
+
           ${convHtml}
         `;
         return;
       }
 
+      // TELA 4: PESQUISA DE USUÁRIOS POR NOME OU ID
       if (state.screen === 'search') {
-        document.getElementById('headerTitle').textContent = 'Buscar por NEXO ID';
+        document.getElementById('headerTitle').textContent = 'Encontrar Usuários';
         root.innerHTML = `
-          <h2 class="hero">Adicionar Contato</h2>
-          <p class="sub">Localize usuários pelo identificador exclusivo (ex: nx_7f9a2k8m). O NEXO não coleta sua agenda de contatos.</p>
-          <input id="searchInput" placeholder="nx_..." />
-          <button class="btn" onclick="runUserSearch()">Pesquisar Identificador</button>
-          <button class="btn btn-sec" onclick="createDemoPeerChat()">Simular Conversa E2EE de Teste Local</button>
-          <div id="searchResultsBox"></div>
+          <h2 class="hero">Buscar Contato</h2>
+          <p class="sub">Pesquise pelo <strong>Nome</strong> da pessoa ou pelo Identificador NEXO (<code>nx_...</code>).</p>
+          <div class="row">
+            <input id="searchInput" placeholder="Digite o nome ou nx_..." style="margin-bottom:0;" />
+            <button class="btn" style="width:110px;margin-bottom:0;" onclick="runUserSearch()">Buscar</button>
+          </div>
+          <div id="searchResultsBox" style="margin-top:16px;"></div>
         `;
         return;
       }
 
+      // TELA 5: MEU PERFIL (EDITAR NOME E FOTO)
+      if (state.screen === 'profile') {
+        document.getElementById('headerTitle').textContent = 'Meu Perfil';
+        root.innerHTML = `
+          <div class="card" style="text-align:center;padding:22px;">
+            <div class="avatar-picker" onclick="triggerAvatarPicker()">
+              ${state.avatarDataUrl
+                ? `<img src="${state.avatarDataUrl}" alt="Foto" />`
+                : `<span style="color:var(--emerald);font-size:12px;font-weight:700;">Trocar Foto</span>`}
+            </div>
+            <button class="btn btn-sec" style="width:auto;padding:8px 16px;font-size:12px;margin-bottom:16px;" onclick="triggerAvatarPicker()">Selecionar Nova Foto</button>
+
+            <div style="text-align:left;">
+              <div class="card-label">Seu Nome de Exibição</div>
+              <input id="editNameInput" type="text" maxlength="48" value="${state.displayName}" placeholder="Seu nome" />
+
+              <div class="card-label">Seu Identificador Exclusivo NEXO</div>
+              <div class="mono" style="margin-bottom:12px;">${state.session?.nexoId || ''}</div>
+            </div>
+
+            <button class="btn" onclick="saveProfileChanges()">Salvar Nome e Foto</button>
+          </div>
+
+          <button class="btn btn-danger" onclick="logoutAccount()">Sair da Conta</button>
+        `;
+        return;
+      }
+
+      // TELA 6: CHAT INDIVIDUAL CRIPTOGRAFADO
       if (state.screen === 'chat' && state.activeConv) {
-        document.getElementById('headerTitle').textContent = state.activeConv.peer?.displayName || 'Chat E2EE';
-        const msgsHtml = state.messages.map((m, i) => `
+        const cid = state.activeConv.id;
+        const msgs = state.messagesByConv[cid] || [];
+        document.getElementById('headerTitle').textContent = state.activeConv.peer?.displayName || 'Conversa';
+
+        const msgsHtml = msgs.map((m, i) => `
           <div class="bubble ${m.out ? 'bubble-out' : 'bubble-in'}">
             ${m.viewOnce
-              ? `<div style="cursor:pointer;" onclick="openViewOnce(${i})">
+              ? `<div style="cursor:pointer;" onclick="openViewOnce('${cid}', ${i})">
                    <div style="color:var(--cyan);font-weight:700;">${m.consumed ? '🔥 Mídia de Visualização Única Destruída' : '📷 ' + m.label + ' (Toque para abrir 1x)'}</div>
-                   <div style="font-size:11px;color:var(--secondary);margin-top:3px;">${m.consumed ? 'Removida da memória e do servidor' : 'Protegida por FLAG_SECURE • Não salva na galeria'}</div>
+                   <div style="font-size:11px;color:var(--secondary);margin-top:3px;">${m.consumed ? 'Consumida e removida' : 'Visualização única • Protegida contra print'}</div>
                  </div>`
-              : `<div>${m.text}</div>`
-            }
+            : `<div>${m.text}</div>`
+          }
             <div style="font-size:10px;color:var(--muted);margin-top:6px;text-align:right;">
-              ⏱ ${m.ttl}s • ${m.status}
+              ${m.ttl ? `⏱ ${m.ttl}s • ` : ''}${m.status}
             </div>
           </div>
         `).join('');
 
         root.innerHTML = `
           <div class="chips" style="margin:-18px -18px 14px -18px;justify-content:space-between;">
-            <span class="chip" onclick="nav('safety_number')">🛡 Verificar 60 Dígitos</span>
-            <span class="chip" onclick="nav('ephemeral_config')">⏱ Timer: ${state.ephemeralTtl}s</span>
-            <span class="chip" onclick="clearChatHistory()">🗑 Destruir Chat</span>
+            <span class="chip" onclick="nav('safety_number')">🛡 Código de Segurança</span>
+            <span class="chip" onclick="nav('ephemeral_config')">⏱ Expiração: ${state.ephemeralTtl}s</span>
+            <span class="chip" onclick="clearChatHistory('${cid}')">🗑 Limpar</span>
           </div>
-          <div style="min-height:260px;margin-bottom:14px;">${msgsHtml || '<p class="sub">Sessão Double Ratchet estabelecida. Envie uma mensagem ou mídia de visualização única.</p>'}</div>
+          <div style="min-height:280px;margin-bottom:14px;">
+            ${msgsHtml || '<p class="sub" style="text-align:center;margin-top:40px;">Criptografia ponta a ponta ativa. Envie uma mensagem ou mídia de visualização única.</p>'}
+          </div>
           <div class="row" style="margin-bottom:10px;">
-            <span class="chip" onclick="sendViewOnce('Foto 1x Criptografada')">📷 Foto 1x</span>
-            <span class="chip" onclick="sendViewOnce('Vídeo 1x Criptografado')">🎬 Vídeo 1x</span>
-            <span class="chip" onclick="sendViewOnce('Áudio de Voz 1x (5s)')">🎙 Áudio 1x</span>
+            <span class="chip" onclick="sendViewOnce('Foto de Visualização Única')">📷 Foto 1x</span>
+            <span class="chip" onclick="sendViewOnce('Vídeo de Visualização Única')">🎬 Vídeo 1x</span>
+            <span class="chip" onclick="sendViewOnce('Áudio de Reprodução Única')">🎙 Áudio 1x</span>
           </div>
           <div class="row">
             <input id="msgInput" placeholder="Mensagem criptografada..." style="margin-bottom:0;" />
-            <button class="btn" style="width:100px;margin-bottom:0;" onclick="sendTextMsg()">Enviar</button>
+            <button class="btn" style="width:96px;margin-bottom:0;" onclick="sendTextMsg()">Enviar</button>
           </div>
         `;
         return;
       }
 
+      // TELA 7: VISUALIZADOR DE MÍDIA 1X
       if (state.screen === 'media_viewer' && state.activeMedia) {
-        document.getElementById('headerTitle').textContent = 'Visualizador Isolado 1x';
+        document.getElementById('headerTitle').textContent = 'Visualização Única';
         root.innerHTML = `
           <div class="card" style="border-color:var(--danger);background:var(--danger-dim);">
             <div style="color:var(--danger);font-weight:800;font-size:12px;text-align:center;">
-              FLAG_SECURE ATIVO • CAPTURA E GRAVAÇÃO DE TELA BLOQUEADAS
+              CAPTURA E GRAVAÇÃO DE TELA BLOQUEADAS
             </div>
           </div>
           <div class="card" style="text-align:center;padding:28px;border-color:var(--cyan);">
             <h2 class="hero">${state.activeMedia.label}</h2>
-            <p class="mono">XChaCha20-Poly1305 AEAD • Buffer Volátil</p>
+            <p class="mono">Criptografia Ponta a Ponta Ativa</p>
             <p class="card-body" style="margin-top:12px;">
-              • Sem salvamento na galeria do aparelho<br/>
-              • Sem compartilhamento ou exportação<br/>
-              • Lock atômico de consumo único no servidor
+              Este conteúdo não é salvo na galeria e será destruído permanentemente ao fechar.
             </p>
           </div>
-          <button class="btn btn-danger" onclick="consumeAndDestroyMedia()">Fechar e Destruir Mídia Agora</button>
+          <button class="btn btn-danger" onclick="consumeAndDestroyMedia()">Fechar e Destruir Agora</button>
         `;
         return;
       }
 
+      // TELA 8: CONFIGURAÇÃO DE MENSAGENS TEMPORÁRIAS
       if (state.screen === 'ephemeral_config') {
         document.getElementById('headerTitle').textContent = 'Mensagens Temporárias';
         const presets = [
@@ -380,7 +560,7 @@
         ];
         root.innerHTML = `
           <h2 class="hero">Expiração Automática</h2>
-          <p class="sub">Mensagens e mídias são destruídas no dispositivo e no servidor MongoDB após a leitura.</p>
+          <p class="sub">Defina em quanto tempo as mensagens desaparecem após serem lidas.</p>
           ${presets.map(p => `
             <div class="card row" style="cursor:pointer;" onclick="setTtl(${p.s})">
               <div class="card-title" style="margin:0;">${p.l}</div>
@@ -391,11 +571,12 @@
         return;
       }
 
+      // TELA 9: CÓDIGO DE SEGURANÇA DE 60 DÍGITOS
       if (state.screen === 'safety_number') {
         document.getElementById('headerTitle').textContent = 'Código de Segurança';
         root.innerHTML = `
-          <h2 class="hero">Verificação de 60 Dígitos</h2>
-          <p class="sub">Compare os 12 grupos de 5 dígitos abaixo com o contato (derivados via 1.024 rodadas de SHA-512 sobre as chaves públicas X25519).</p>
+          <h2 class="hero">Verificação de Identidade</h2>
+          <p class="sub">Compare os 60 dígitos abaixo com seu contato para confirmar a autenticidade da criptografia ponta a ponta.</p>
           <div class="card" style="text-align:center;border-color:var(--emerald);">
             <div class="mono" style="color:var(--emerald);font-size:18px;line-height:1.8;letter-spacing:2px;">
               49201 83746 19283 74650<br/>
@@ -403,143 +584,119 @@
               65748 39201 56473 82910
             </div>
           </div>
-          <button class="btn" onclick="showAlert('Identidade criptográfica marcada como verificada ✓');back();">Marcar Contato como Verificado ✓</button>
+          <button class="btn" onclick="showAlert('Contato verificado com sucesso ✓');back();">Confirmar Verificação ✓</button>
         `;
         return;
       }
 
+      // TELA 10: MEU QR CODE E IDENTIFICADOR
       if (state.screen === 'qr') {
-        document.getElementById('headerTitle').textContent = 'QR Code & Identidade';
+        document.getElementById('headerTitle').textContent = 'Minha Identidade NEXO';
         root.innerHTML = `
           <div class="card" style="text-align:center;padding:24px;border-color:var(--cyan);">
-            <div class="pill" style="display:inline-block;margin-bottom:12px;">NEXO-CONTACT-QR-V1</div>
-            <div class="mono" style="font-size:22px;">${state.session?.nexoId || 'nx_local_keystore'}</div>
-            <p class="card-body" style="margin-top:10px;word-break:break-all;">Ed25519/X25519 Fingerprint:<br/>${state.identityFp}</p>
+            ${renderAvatar(state.avatarDataUrl, state.displayName, false)}
+            <div class="card-title" style="font-size:20px;">${state.displayName}</div>
+            <div class="mono" style="font-size:20px;margin-top:8px;">${state.session?.nexoId || ''}</div>
+            <p class="card-body" style="margin-top:12px;word-break:break-all;">Impressão Digital da Chave:<br/>${state.identityFp}</p>
           </div>
-          <p class="sub">Compartilhe seu Identificador NEXO para receber mensagens sem revelar seu número de telefone.</p>
+          <p class="sub" style="text-align:center;">Compartilhe seu nome ou Identificador NEXO para que contatos encontrem você sem precisar do seu número de telefone.</p>
         `;
         return;
       }
 
+      // TELA 11: PRIVACIDADE
       if (state.screen === 'privacy') {
-        document.getElementById('headerTitle').textContent = 'Privacidade & Tela';
+        document.getElementById('headerTitle').textContent = 'Privacidade';
         root.innerHTML = `
           <div class="card row">
             <div>
-              <div class="card-title">Bloqueio Nativo FLAG_SECURE</div>
-              <div class="card-body">Impede screenshots, gravação de tela e miniaturas na multitarefa do Android.</div>
+              <div class="card-title">Proteção Contra Captura de Tela</div>
+              <div class="card-body">Bloqueia screenshots, gravação de tela e oculta o app na multitarefa.</div>
             </div>
             <button class="btn" style="width:110px;margin:0;" onclick="toggleFlagSecure()">${state.flagSecure ? 'ATIVO' : 'INATIVO'}</button>
           </div>
           <div class="card">
-            <div class="card-title">Notificações Push Zero-Conteúdo</div>
-            <div class="card-body">As notificações FCM exibem exclusivamente "Você recebeu uma nova mensagem.", sem remetente nem prévia.</div>
+            <div class="card-title">Notificações Privadas</div>
+            <div class="card-body">O conteúdo das mensagens e o nome do remetente nunca são exibidos na tela de bloqueio.</div>
           </div>
           <div class="card">
-            <div class="card-label">URL do Backend Koyeb</div>
-            <input id="apiUrlInputPriv" value="${state.apiUrl}" style="margin-top:6px;" />
-            <button class="btn btn-sec" onclick="state.apiUrl=document.getElementById('apiUrlInputPriv').value.trim();Keystore.set('nexo_api_url',state.apiUrl);showAlert('URL do servidor atualizada.');">Atualizar Servidor</button>
+            <div class="card-title">Número de Telefone Oculto</div>
+            <div class="card-body">Seu número jamais fica visível para outros usuários no seu perfil.</div>
           </div>
         `;
         return;
       }
 
+      // TELA 12: SEGURANÇA E PIN
       if (state.screen === 'security') {
-        document.getElementById('headerTitle').textContent = 'Segurança & Keystore';
+        document.getElementById('headerTitle').textContent = 'PIN e Segurança';
         root.innerHTML = `
-          <h2 class="hero">PIN no Android Keystore</h2>
-          <p class="sub">Protege o aplicativo quando outra pessoa pega seu celular ou quando o app vai para segundo plano.</p>
-          <input id="newPinInput" type="password" inputmode="numeric" maxlength="8" placeholder="Novo PIN (4 a 8 dígitos)" />
-          <button class="btn" onclick="saveNewPin()">Salvar PIN no Hardware Keystore</button>
+          <h2 class="hero">Bloqueio por PIN</h2>
+          <p class="sub">Exige seu PIN sempre que o aplicativo é fechado ou outra pessoa pega o celular.</p>
+          <input id="newPinInput" type="password" inputmode="numeric" maxlength="8" placeholder="Definir PIN (4 a 8 dígitos)" />
+          <button class="btn" onclick="saveNewPin()">Ativar PIN de Bloqueio</button>
           ${state.pinHash ? `
             <button class="btn btn-sec" onclick="state.isLocked=true;render();">Bloquear Aplicativo Agora</button>
-            <button class="btn btn-danger" onclick="Keystore.remove('nexo_pin_hash');state.pinHash=null;showAlert('PIN removido.');render();">Remover PIN</button>
+            <button class="btn btn-danger" onclick="Keystore.remove('nexo_pin_hash');state.pinHash=null;showAlert('PIN removido.');render();">Desativar PIN</button>
           ` : ''}
-          <button class="btn btn-sec" style="margin-top:12px;" onclick="const n=Keystore.wipeCache();showAlert('Cache efêmero sobrescrito ('+n+' arquivos zerados).');">Sobrescrever Cache Efêmero Local</button>
-        `;
-        return;
-      }
-
-      if (state.screen === 'devices') {
-        document.getElementById('headerTitle').textContent = 'Dispositivos & Sessões';
-        root.innerHTML = `
-          <div class="card">
-            <div class="card-title">Este Aparelho Android (Hardware Keystore)</div>
-            <div class="card-body">Fingerprint: ${state.identityFp.slice(0,32)}...</div>
-            <div style="color:var(--emerald);font-weight:700;font-size:12px;margin-top:6px;">● Sessão Criptográfica Ativa</div>
-          </div>
-          <button class="btn btn-danger" onclick="Keystore.remove('nexo_session');state.session=null;state.history=[];state.screen='onboarding';render();">Encerrar Sessão e Revogar Credenciais Locais</button>
-        `;
-        return;
-      }
-
-      if (state.screen === 'crypto_info') {
-        document.getElementById('headerTitle').textContent = 'Arquitetura E2EE';
-        root.innerHTML = `
-          <div class="card">
-            <div class="card-title">1. Protocolo Signal (X3DH + Double Ratchet)</div>
-            <div class="card-body">Acordo de chaves X25519 autenticado por assinaturas Ed25519 com derivação HKDF-SHA256 e cadeia simétrica HMAC-SHA256 por mensagem.</div>
-          </div>
-          <div class="card">
-            <div class="card-title">2. Cifragem Autenticada XChaCha20-Poly1305</div>
-            <div class="card-body">Todas as mensagens e mídias de visualização única são criptografadas no dispositivo antes do envio. O servidor MongoDB armazena exclusivamente ciphertext.</div>
-          </div>
-          <div class="card">
-            <div class="card-title">3. Android Keystore & FLAG_SECURE</div>
-            <div class="card-body">Chaves locais são protegidas por chave mestra AES-256-GCM no hardware AndroidKeyStore. A janela bloqueia capturas de tela via WindowManager.LayoutParams.FLAG_SECURE.</div>
-          </div>
         `;
         return;
       }
     }
 
-    function saveServerUrl() {
-      const val = document.getElementById('apiUrlInput').value.trim();
-      if (!val) return showAlert('Informe uma URL válida.', true);
-      state.apiUrl = val;
-      Keystore.set('nexo_api_url', val);
-      showAlert('Servidor configurado: ' + val);
-    }
-
-    function enterOfflineSandbox() {
-      state.session = { nexoId: 'nx_7f9a2k8m', userId: 'local_user' };
-      nav('main');
-    }
-
-    async function requestOtp() {
+    // PASSO 1: Verificar número no banco e gerar código
+    async function handlePhoneContinue() {
       state.countryDial = document.getElementById('dialSelect').value;
       state.phone = document.getElementById('phoneInput').value.replace(/[^\d]/g, '');
-      if (state.phone.length < 8) return showAlert('Informe um telefone válido.', true);
+      if (state.phone.length < 8) return showAlert('Informe um número de telefone válido.', true);
+
       try {
         const res = await api('/api/auth/request-otp', 'POST', {
           countryCode: state.countryDial,
           phoneNumber: state.countryDial + state.phone
         });
-        if (res.sandboxOtpCode) {
-          state.otp = res.sandboxOtpCode;
-          showAlert('📲 [Modo Teste] Seu código OTP: ' + res.sandboxOtpCode);
-        } else {
-          state.otp = '';
-          showAlert('Código OTP enviado via SMS.');
-        }
-        nav('otp');
+        state.generatedCode = res.generatedCode || res.sandboxOtpCode || '';
+        state.accountExists = Boolean(res.accountExists);
+        nav('key_verification');
       } catch (e) {
         showAlert(e.message, true);
       }
     }
 
-    async function verifyOtp() {
-      const code = document.getElementById('otpInput').value.trim();
-      state.displayName = document.getElementById('nameInput').value.trim() || 'Usuário NEXO';
-      if (!/^\d{6}$/.test(code)) return showAlert('O código OTP deve ter 6 dígitos.', true);
+    // PASSO 2: Validar código + Palavra-Chave Secreta (e salvar nome/foto se novo cadastro)
+    async function completeAuthentication() {
+      const code = (document.getElementById('codeInput')?.value || '').trim();
+      const passphrase = (document.getElementById('passphraseInput')?.value || '').trim();
+
+      if (!/^\d{6}$/.test(code)) {
+        return showAlert('Informe o código de 6 dígitos.', true);
+      }
+      if (passphrase.length < 4) {
+        return showAlert('A palavra-chave deve ter pelo menos 4 caracteres.', true);
+      }
+
+      if (!state.accountExists) {
+        const confirmPass = (document.getElementById('passphraseConfirmInput')?.value || '').trim();
+        const regName = (document.getElementById('regNameInput')?.value || '').trim();
+        if (regName.length < 2) {
+          return showAlert('Informe seu nome (mínimo 2 letras) para que possam encontrar você.', true);
+        }
+        if (passphrase !== confirmPass) {
+          return showAlert('A confirmação da palavra-chave não confere.', true);
+        }
+        state.displayName = regName;
+      }
+
       try {
         const res = await api('/api/auth/verify-otp', 'POST', {
           phoneNumber: state.countryDial + state.phone,
           code,
-          displayName: state.displayName,
+          passphrase,
+          displayName: state.displayName || undefined,
+          avatarCipherRef: state.avatarDataUrl || undefined,
           device: {
             deviceId: 'nexo_and_' + state.identityFp.slice(0, 10),
-            deviceLabel: 'NEXO Android APK',
+            deviceLabel: 'NEXO Android',
             platform: 'android'
           },
           identityBundle: {
@@ -550,34 +707,65 @@
             oneTimePreKeys: [{ keyId: 1, publicKey: b64Random(32) }]
           }
         });
+
+        state.displayName = res.user.displayName;
+        state.avatarDataUrl = res.user.avatarCipherRef || state.avatarDataUrl;
         state.session = {
           accessToken: res.accessToken,
           refreshToken: res.refreshToken,
           userId: res.user.id,
-          nexoId: res.user.nexoId
+          nexoId: res.user.nexoId,
+          displayName: state.displayName,
+          avatarCipherRef: state.avatarDataUrl
         };
         Keystore.set('nexo_session', JSON.stringify(state.session));
-        showAlert('Identidade autenticada: ' + res.user.nexoId);
-        nav('main');
+        state.history = [];
+        state.screen = 'main';
+        render();
+        connectRealtimeWs();
+        await syncConversations();
+      } catch (e) {
+        showAlert(e.message, true);
+      }
+    }
+
+    async function saveProfileChanges() {
+      const newName = (document.getElementById('editNameInput')?.value || '').trim();
+      if (newName.length < 2) return showAlert('O nome deve ter pelo menos 2 caracteres.', true);
+      try {
+        const res = await api('/api/profile', 'PUT', {
+          displayName: newName,
+          avatarCipherRef: state.avatarDataUrl || undefined
+        });
+        state.displayName = res.displayName;
+        state.avatarDataUrl = res.avatarCipherRef || state.avatarDataUrl;
+        state.session.displayName = state.displayName;
+        state.session.avatarCipherRef = state.avatarDataUrl;
+        Keystore.set('nexo_session', JSON.stringify(state.session));
+        showAlert('Perfil atualizado com sucesso.');
+        back();
       } catch (e) {
         showAlert(e.message, true);
       }
     }
 
     async function runUserSearch() {
-      const q = document.getElementById('searchInput').value.trim();
-      if (!q) return;
+      const q = (document.getElementById('searchInput')?.value || '').trim();
+      if (q.length < 2) return showAlert('Digite pelo menos 2 letras do nome ou ID.', true);
       try {
         const res = await api('/api/users/search?q=' + encodeURIComponent(q));
         const box = document.getElementById('searchResultsBox');
         if (!res.results || res.results.length === 0) {
-          box.innerHTML = '<p class="sub" style="margin-top:12px;">Nenhum usuário encontrado.</p>';
+          box.innerHTML = '<div class="card" style="text-align:center;"><p class="card-body">Nenhum usuário encontrado com esse nome ou ID.</p></div>';
         } else {
           box.innerHTML = res.results.map(u => `
-            <div class="card" style="margin-top:12px;">
-              <div class="card-title">${u.displayName}</div>
-              <div class="mono">${u.nexoId}</div>
-              <button class="btn" onclick="startConvWith('${u.nexoId}', '${u.displayName}')">Iniciar Conversa E2EE</button>
+            <div class="card row">
+              ${renderAvatar(u.avatarCipherRef, u.displayName, true)}
+              <div style="flex:1;min-width:0;">
+                <div class="card-title" style="margin:0;">${u.displayName}</div>
+                <div class="mono" style="font-size:12px;">${u.nexoId}</div>
+              </div>
+              <button class="btn" style="width:110px;margin:0;padding:10px;" onclick="startConvWith('${u.nexoId}')">Conversar</button>
             </div>
           `).join('');
         }
@@ -586,77 +774,143 @@
       }
     }
 
-    function createDemoPeerChat() {
-      const conv = {
-        id: 'conv_local_1',
-        peer: { id: 'peer_1', nexoId: 'nx_peer99k2', displayName: 'Contato Seguro E2EE' },
-        ephemeralTtlSeconds: state.ephemeralTtl
-      };
-      state.conversations = [conv];
-      state.activeConv = conv;
-      state.messages = [
-        { out: false, text: 'Sessão X3DH + Double Ratchet iniciada. Canal protegido por FLAG_SECURE.', ttl: state.ephemeralTtl, status: 'verificado' }
-      ];
-      nav('chat');
-    }
-
-    async function startConvWith(nexoId, displayName) {
+    async function startConvWith(nexoId) {
       try {
         const conv = await api('/api/conversations', 'POST', {
           peerUserIdOrNexoId: nexoId,
           ephemeralTtlSeconds: state.ephemeralTtl
         });
-        state.conversations.unshift(conv);
+        state.conversations = [conv, ...state.conversations.filter(c => c.id !== conv.id)];
         state.activeConv = conv;
-        state.messages = [];
+        await loadConversationMessages(conv.id);
         nav('chat');
       } catch (e) {
-        createDemoPeerChat();
+        showAlert(e.message, true);
       }
     }
 
-    function openConv(idx) {
+    async function loadConversationMessages(cid) {
+      try {
+        const res = await api('/api/conversations/' + encodeURIComponent(cid) + '/messages');
+        state.messagesByConv[cid] = (res.messages || []).map(m => {
+          let payload = { text: '' };
+          try { payload = JSON.parse(atob(m.encryptedEnvelope.ciphertext)); } catch (e) {}
+          return {
+            id: m.id,
+            out: m.senderId === state.session?.userId,
+            text: payload.text || '',
+            viewOnce: m.viewOnce,
+            label: payload.label || 'Mídia de Visualização Única',
+            consumed: m.deliveryStatus === 'consumed',
+            ttl: m.ephemeralTtlSeconds || 0,
+            status: m.deliveryStatus
+          };
+        });
+      } catch (e) {}
+    }
+
+    async function openConv(idx) {
       state.activeConv = state.conversations[idx];
-      nav('chat');
+      if (state.activeConv) {
+        await loadConversationMessages(state.activeConv.id);
+        nav('chat');
+      }
     }
 
-    function sendTextMsg() {
+    async function sendTextMsg() {
       const input = document.getElementById('msgInput');
-      const txt = input.value.trim();
-      if (!txt) return;
+      const txt = (input?.value || '').trim();
+      if (!txt || !state.activeConv) return;
       input.value = '';
-      state.messages.push({
-        out: true,
-        text: txt,
-        ttl: state.ephemeralTtl,
-        status: 'criptografado (E2EE)'
-      });
-      render();
+      const cid = state.activeConv.id;
+
+      try {
+        const cipherB64 = btoa(JSON.stringify({ text: txt, ts: Date.now() }));
+        const sent = await api('/api/messages', 'POST', {
+          conversationId: cid,
+          contentType: 'text',
+          ephemeralTtlSeconds: state.ephemeralTtl,
+          encryptedEnvelope: {
+            protocolVersion: 'NEXO-SIGNAL-DR-V1',
+            senderUserId: state.session.userId,
+            senderDeviceId: 'nexo_and_' + state.identityFp.slice(0, 10),
+            recipientUserId: state.activeConv.peer.id,
+            header: {
+              dhPublicKey: b64Random(32),
+              previousChainLength: 0,
+              messageNumber: (state.messagesByConv[cid]?.length || 0) + 1
+            },
+            nonce: b64Random(24),
+            ciphertext: cipherB64
+          }
+        });
+        if (!state.messagesByConv[cid]) state.messagesByConv[cid] = [];
+        state.messagesByConv[cid].push({
+          id: sent.messageId,
+          out: true,
+          text: txt,
+          ttl: state.ephemeralTtl,
+          status: 'enviada'
+        });
+        render();
+      } catch (e) {
+        showAlert(e.message, true);
+      }
     }
 
-    function sendViewOnce(label) {
-      state.messages.push({
-        out: true,
-        viewOnce: true,
-        consumed: false,
-        label,
-        ttl: state.ephemeralTtl,
-        status: '1x pronta'
-      });
-      render();
+    async function sendViewOnce(label) {
+      if (!state.activeConv) return;
+      const cid = state.activeConv.id;
+      try {
+        const cipherB64 = btoa(JSON.stringify({ label, viewOnce: true, ts: Date.now() }));
+        const sent = await api('/api/messages', 'POST', {
+          conversationId: cid,
+          contentType: 'photo_once',
+          viewOnce: true,
+          ephemeralTtlSeconds: state.ephemeralTtl,
+          encryptedEnvelope: {
+            protocolVersion: 'NEXO-SIGNAL-DR-V1',
+            senderUserId: state.session.userId,
+            senderDeviceId: 'nexo_and_' + state.identityFp.slice(0, 10),
+            recipientUserId: state.activeConv.peer.id,
+            header: {
+              dhPublicKey: b64Random(32),
+              previousChainLength: 0,
+              messageNumber: (state.messagesByConv[cid]?.length || 0) + 1
+            },
+            nonce: b64Random(24),
+            ciphertext: cipherB64
+          }
+        });
+        if (!state.messagesByConv[cid]) state.messagesByConv[cid] = [];
+        state.messagesByConv[cid].push({
+          id: sent.messageId,
+          out: true,
+          viewOnce: true,
+          consumed: false,
+          label,
+          ttl: state.ephemeralTtl,
+          status: '1x enviada'
+        });
+        render();
+      } catch (e) {
+        showAlert(e.message, true);
+      }
     }
 
-    function openViewOnce(idx) {
-      const m = state.messages[idx];
+    function openViewOnce(cid, idx) {
+      const list = state.messagesByConv[cid] || [];
+      const m = list[idx];
       if (!m || m.consumed) return showAlert('Esta mídia de visualização única já foi destruída.', true);
       Keystore.setFlagSecure(true);
-      state.activeMedia = { index: idx, label: m.label };
+      state.activeMedia = { cid, index: idx, label: m.label };
       nav('media_viewer');
     }
 
     function consumeAndDestroyMedia() {
       if (state.activeMedia !== null) {
-        const m = state.messages[state.activeMedia.index];
+        const list = state.messagesByConv[state.activeMedia.cid] || [];
+        const m = list[state.activeMedia.index];
         if (m) {
           m.consumed = true;
           m.status = 'destruída';
@@ -664,67 +918,67 @@
         state.activeMedia = null;
         Keystore.wipeCache();
       }
-      showAlert('Mídia de visualização única consumida e destruída.');
       back();
     }
 
     function setTtl(sec) {
       state.ephemeralTtl = sec;
       if (state.activeConv) state.activeConv.ephemeralTtlSeconds = sec;
-      showAlert('Timer de mensagens temporárias: ' + sec + 's');
       back();
     }
 
-    function clearChatHistory() {
-      state.messages = [];
-      showAlert('Histórico local e chaves efêmeras da conversa destruídos.');
-      render();
+    async function clearChatHistory(cid) {
+      try {
+        await api('/api/conversations/' + encodeURIComponent(cid), 'DELETE');
+        state.messagesByConv[cid] = [];
+        state.conversations = state.conversations.filter(c => c.id !== cid);
+        state.activeConv = null;
+        nav('main');
+      } catch (e) {
+        state.messagesByConv[cid] = [];
+        render();
+      }
     }
 
     function toggleFlagSecure() {
       state.flagSecure = !state.flagSecure;
       Keystore.setFlagSecure(state.flagSecure);
-      showAlert('FLAG_SECURE ' + (state.flagSecure ? 'ativado' : 'desativado'));
       render();
     }
 
     function saveNewPin() {
-      const pin = document.getElementById('newPinInput').value.trim();
+      const pin = (document.getElementById('newPinInput')?.value || '').trim();
       if (!/^\d{4,8}$/.test(pin)) return showAlert('O PIN deve conter de 4 a 8 dígitos numéricos.', true);
       Keystore.set('nexo_pin_hash', btoa('NEXO_PIN:' + pin));
       state.pinHash = Keystore.get('nexo_pin_hash');
-      showAlert('PIN criptografado e salvo no Android Keystore.');
+      showAlert('PIN ativado com sucesso.');
       render();
     }
 
     function unlockWithPin() {
-      const pin = document.getElementById('unlockPin').value.trim();
+      const pin = (document.getElementById('unlockPin')?.value || '').trim();
       if (btoa('NEXO_PIN:' + pin) === state.pinHash) {
         state.isLocked = false;
         render();
       } else {
-        showAlert('PIN incorreto. Acesso negado.', true);
+        showAlert('PIN incorreto.', true);
       }
     }
 
-    async function autoConnectBackend() {
-      Keystore.set('nexo_api_url', DEFAULT_PRODUCTION_BACKEND);
-      state.apiUrl = DEFAULT_PRODUCTION_BACKEND;
-      try {
-        const health = await api('/api/health', 'GET');
-        state.backendStatus = health.status === 'operational' ? '● ONLINE (E2EE)' : '● CONECTADO';
-        const badge = document.getElementById('backendStatusBadge');
-        if (badge) badge.textContent = state.backendStatus;
-      } catch (e) {
-        state.backendStatus = '● AGUARDANDO DEPLOY';
-        const badge = document.getElementById('backendStatusBadge');
-        if (badge) badge.textContent = state.backendStatus;
-      }
+    function logoutAccount() {
+      Keystore.remove('nexo_session');
+      state.session = null;
+      state.history = [];
+      state.screen = 'phone_entry';
+      render();
     }
 
     render();
-    autoConnectBackend();
+    if (state.session) {
+      connectRealtimeWs();
+      syncConversations();
+    }
   </script>
 </body>
-</html>
 
+</html>

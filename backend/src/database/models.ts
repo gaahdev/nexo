@@ -40,6 +40,7 @@ import {
 export interface IUser extends Document {
   nexoId: string;
   phoneBlindHash: string;
+  passphraseHash?: string;
   displayName: string;
   avatarCipherRef?: string;
   availabilityText?: string;
@@ -54,8 +55,9 @@ const UserSchema = new Schema<IUser>(
   {
     nexoId: { type: String, required: true, unique: true, index: true },
     phoneBlindHash: { type: String, required: true, unique: true, index: true },
-    displayName: { type: String, required: true, trim: true, maxlength: 48, default: 'Usuário NEXO' },
-    avatarCipherRef: { type: String },
+    passphraseHash: { type: String },
+    displayName: { type: String, required: true, trim: true, maxlength: 48, default: 'Usuário NEXO', index: true },
+    avatarCipherRef: { type: String, maxlength: 350000 },
     availabilityText: { type: String, maxlength: 80, default: 'Criptografia ponta a ponta ativa' },
     accountStatus: {
       type: String,

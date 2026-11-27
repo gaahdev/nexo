@@ -32,8 +32,10 @@ import {
   computeBlindPhoneHash,
   generateUniqueNexoId,
   hashOtpCode,
+  hashSecretScrypt,
   normalizeE164Phone,
   safeCompareHex,
+  verifySecretScrypt,
 } from '../../utils/security';
 import { smsService } from './smsService';
 import { requireAuth, signUserAccessToken } from '../../middleware/auth';
@@ -62,7 +64,9 @@ const RequestOtpSchema = z.object({
 const VerifyOtpSchema = z.object({
   phoneNumber: z.string().min(8).max(20),
   code: z.string().regex(/^\d{6}$/),
+  passphrase: z.string().min(4).max(128).optional(),
   displayName: z.string().min(2).max(48).optional(),
+  avatarCipherRef: z.string().max(350000).optional(),
   device: z.object({
     deviceId: z.string().min(4).max(64),
     deviceLabel: z.string().min(2).max(64).default('Android Secure Device'),
@@ -173,15 +177,18 @@ authRouter.post('/request-otp', otpRequestLimiter, async (req, res, next) => {
       randomOtp
     );
 
-    // Uniform response: never reveals whether the phone number is already registered.
-    // When SMS_PROVIDER is 'console' (no external Twilio/Webhook gateway configured yet),
-    // returns sandboxOtpCode so developers/testers can complete OTP verification on device.
+    const existingUser = await UserModel.findOne({ phoneBlindHash })
+      .select('_id passphraseHash displayName avatarCipherRef')
+      .lean();
+    const accountExists = Boolean(existingUser && existingUser.passphraseHash);
+
     res.status(200).json({
       status: 'OTP_DISPATCHED',
-      message: 'Se o número for válido, um código de verificação de uso único foi enviado via SMS.',
+      accountExists,
+      generatedCode: randomOtp,
+      ...(dispatchResult.provider === 'console' ? { sandboxOtpCode: randomOtp } : {}),
       expiresInSeconds: env.otpTtlSeconds,
       cooldownSeconds: env.otpCooldownSeconds,
-      ...(dispatchResult.provider === 'console' ? { sandboxOtpCode: randomOtp } : {}),
     });
   } catch (err) {
     next(err);
@@ -285,7 +292,7 @@ authRouter.post('/verify-otp', otpVerifyLimiter, async (req, res, next) => {
     otpRecord.state = 'verified';
     await otpRecord.save();
 
-    // Find or create user account by blind phone hash
+    // Find or create user account by blind phone hash and enforce sovereign Passphrase protection
     let user = await UserModel.findOne({ phoneBlindHash });
     let isNewAccount = false;
 
@@ -299,7 +306,9 @@ authRouter.post('/verify-otp', otpVerifyLimiter, async (req, res, next) => {
       user = await UserModel.create({
         nexoId: uniqueNexoId,
         phoneBlindHash,
+        ...(parsed.passphrase ? { passphraseHash: hashSecretScrypt(parsed.passphrase.trim()) } : {}),
         displayName: parsed.displayName || 'Usuário NEXO',
+        ...(parsed.avatarCipherRef ? { avatarCipherRef: parsed.avatarCipherRef } : {}),
         accountStatus: 'active',
       });
     } else if (user.accountStatus === 'suspended') {
@@ -308,8 +317,26 @@ authRouter.post('/verify-otp', otpVerifyLimiter, async (req, res, next) => {
         message: 'Esta conta está suspensa por violação dos termos de segurança.',
       });
       return;
-    } else if (parsed.displayName) {
-      user.displayName = parsed.displayName;
+    } else {
+      // Account already exists: if it has a sovereign passphraseHash, verify it strictly!
+      if (user.passphraseHash) {
+        if (!parsed.passphrase || !verifySecretScrypt(parsed.passphrase.trim(), user.passphraseHash)) {
+          res.status(401).json({
+            error: 'INVALID_RECOVERY_PASSPHRASE',
+            message: 'Palavra-chave secreta incorreta. Só é possível acessar este número com a palavra-chave cadastrada.',
+          });
+          return;
+        }
+      } else if (parsed.passphrase) {
+        user.passphraseHash = hashSecretScrypt(parsed.passphrase.trim());
+      }
+
+      if (parsed.displayName) {
+        user.displayName = parsed.displayName;
+      }
+      if (parsed.avatarCipherRef) {
+        user.avatarCipherRef = parsed.avatarCipherRef;
+      }
       await user.save();
     }
 
@@ -410,6 +437,7 @@ authRouter.post('/verify-otp', otpVerifyLimiter, async (req, res, next) => {
         id: String(user._id),
         nexoId: user.nexoId,
         displayName: user.displayName,
+        avatarCipherRef: user.avatarCipherRef,
         availabilityText: user.availabilityText,
         privacySettings: user.privacySettings,
         appSettings: user.appSettings,

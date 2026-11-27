@@ -71,7 +71,7 @@ profileRouter.put('/', requireAuth, async (req, res, next) => {
     const schema = z.object({
       displayName: z.string().min(2).max(48).optional(),
       availabilityText: z.string().max(80).optional(),
-      avatarCipherRef: z.string().max(256).optional(),
+      avatarCipherRef: z.string().max(350000).optional(),
     });
     const updates = schema.parse(req.body);
 
@@ -120,63 +120,77 @@ profileRouter.delete('/', requireAuth, async (req, res, next) => {
 usersRouter.get('/search', requireAuth, async (req, res, next) => {
   try {
     const query = String(req.query.q || '').trim();
-    if (!query || query.length < 3) {
+    if (!query || query.length < 2) {
       res.status(400).json({
         error: 'QUERY_TOO_SHORT',
-        message: 'Informe um identificador NEXO (ex: nx_...) válido.',
+        message: 'Digite pelo menos 2 caracteres do nome ou identificador NEXO.',
       });
       return;
     }
 
-    let targetUser = null;
+    const myUserId = req.auth!.userId;
+    let matchedUsers: Array<any> = [];
 
     if (query.toLowerCase().startsWith('nx_')) {
-      targetUser = await UserModel.findOne({
+      const exact = await UserModel.findOne({
         nexoId: query.toLowerCase(),
         accountStatus: 'active',
       }).lean();
+      if (exact) matchedUsers = [exact];
     } else if (/^\+?[1-9]\d{7,14}$/.test(query.replace(/[^\d+]/g, ''))) {
-      // Optional single-number blind HMAC lookup (never exposes phone number in response)
       const normalized = normalizeE164Phone(query);
       const phoneBlindHash = computeBlindPhoneHash(normalized);
-      targetUser = await UserModel.findOne({
+      const byPhone = await UserModel.findOne({
         phoneBlindHash,
         accountStatus: 'active',
       }).lean();
+      if (byPhone) matchedUsers = [byPhone];
+    } else {
+      // Search by displayName (case-insensitive substring) or partial nexoId
+      const escaped = query.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      matchedUsers = await UserModel.find({
+        accountStatus: 'active',
+        _id: { $ne: myUserId },
+        $or: [
+          { displayName: { $regex: escaped, $options: 'i' } },
+          { nexoId: { $regex: escaped, $options: 'i' } },
+        ],
+      })
+        .limit(20)
+        .lean();
     }
 
-    if (!targetUser || String(targetUser._id) === req.auth!.userId) {
+    matchedUsers = matchedUsers.filter((u) => String(u._id) !== myUserId);
+    if (matchedUsers.length === 0) {
       res.status(200).json({ results: [] });
       return;
     }
 
-    // Check if target user blocked the requester
-    const blocked = await BlockModel.exists({
-      blockerUserId: targetUser._id,
-      blockedUserId: req.auth!.userId,
-    });
-    if (blocked) {
-      res.status(200).json({ results: [] });
-      return;
+    const results: Array<any> = [];
+    for (const targetUser of matchedUsers) {
+      const blocked = await BlockModel.exists({
+        blockerUserId: targetUser._id,
+        blockedUserId: myUserId,
+      });
+      if (blocked) continue;
+
+      const identity = await IdentityModel.findOne({ userId: targetUser._id })
+        .sort({ updatedAt: -1 })
+        .lean();
+
+      results.push({
+        id: String(targetUser._id),
+        nexoId: targetUser.nexoId,
+        displayName: targetUser.displayName,
+        avatarCipherRef: targetUser.avatarCipherRef,
+        availabilityText: targetUser.privacySettings?.presenceEnabled
+          ? targetUser.availabilityText
+          : undefined,
+        identityFingerprint: identity?.identityFingerprint || null,
+      });
     }
 
-    const identity = await IdentityModel.findOne({ userId: targetUser._id })
-      .sort({ updatedAt: -1 })
-      .lean();
-
-    res.status(200).json({
-      results: [
-        {
-          id: String(targetUser._id),
-          nexoId: targetUser.nexoId,
-          displayName: targetUser.displayName,
-          availabilityText: targetUser.privacySettings?.presenceEnabled
-            ? targetUser.availabilityText
-            : undefined,
-          identityFingerprint: identity?.identityFingerprint || null,
-        },
-      ],
-    });
+    res.status(200).json({ results });
   } catch (err) {
     next(err);
   }
