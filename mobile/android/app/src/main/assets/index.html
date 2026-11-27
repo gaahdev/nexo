@@ -697,6 +697,8 @@
     }
 
     var savedSession = parseJsonSafe(Keystore.get('nexo_session'));
+    var savedConvs = parseJsonSafe(Keystore.get('nexo_cached_convs')) || [];
+    var savedMsgsByConv = parseJsonSafe(Keystore.get('nexo_cached_msgs')) || {};
     var savedFp = Keystore.get('nexo_id_fp') || generateHexFp();
     Keystore.set('nexo_id_fp', savedFp);
 
@@ -712,16 +714,67 @@
       session: savedSession,
       pinHash: Keystore.get('nexo_pin_hash') || null,
       isLocked: Boolean(Keystore.get('nexo_pin_hash')),
-      conversations: [],
+      conversations: savedConvs,
       activeConv: null,
-      messagesByConv: {},
+      messagesByConv: savedMsgsByConv,
       searchResults: [],
       ephemeralTtl: 30,
       flagSecure: true,
       activeMedia: null,
       ws: null,
+      pollTimer: null,
       identityFp: savedFp
     };
+
+    function persistLocalChatCache() {
+      try {
+        Keystore.set('nexo_cached_convs', JSON.stringify(state.conversations));
+        Keystore.set('nexo_cached_msgs', JSON.stringify(state.messagesByConv));
+      } catch (e) {}
+    }
+
+    function formatTimeHm(isoOrDate) {
+      var dt = isoOrDate ? new Date(isoOrDate) : new Date();
+      if (isNaN(dt.getTime())) dt = new Date();
+      return String(dt.getHours()).padStart(2, '0') + ':' + String(dt.getMinutes()).padStart(2, '0');
+    }
+
+    function extractLastMessagePreview(conv) {
+      var cid = conv.id;
+      var localList = state.messagesByConv[cid] || [];
+      if (localList.length > 0) {
+        var lastLocal = localList[localList.length - 1];
+        return {
+          text: lastLocal.viewOnce
+            ? (lastLocal.consumed ? '🔥 Mídia de visualização única aberta' : ('📷 ' + (lastLocal.label || 'Mídia de visualização única')))
+            : (lastLocal.text || 'Mensagem criptografada'),
+          time: lastLocal.time || 'Agora',
+          out: Boolean(lastLocal.out)
+        };
+      }
+      if (conv.lastMessage && conv.lastMessage.encryptedEnvelope) {
+        var payload = { text: '' };
+        try {
+          payload = JSON.parse(atob(conv.lastMessage.encryptedEnvelope.ciphertext));
+        } catch (e) {}
+        var isOut = conv.lastMessage.senderId === (state.session && state.session.userId);
+        var textPreview = conv.lastMessage.viewOnce
+          ? (conv.lastMessage.deliveryStatus === 'consumed'
+              ? '🔥 Mídia de visualização única aberta'
+              : ('📷 ' + (payload.label || 'Mídia de visualização única')))
+          : (payload.text || 'Mensagem criptografada');
+        return {
+          text: textPreview,
+          time: formatTimeHm(conv.lastMessage.createdAt),
+          out: isOut
+        };
+      }
+      return {
+        text: 'Toque para enviar uma mensagem criptografada',
+        time: conv.lastActivityAt ? formatTimeHm(conv.lastActivityAt) : 'Agora',
+        out: false
+      };
+    }
 
     window.onNexoAppBackground = function (inBg) {
       var c = document.getElementById('privacyCurtain');
@@ -990,12 +1043,8 @@
           for (var i = 0; i < state.conversations.length; i++) {
             var c = state.conversations[i];
             var peer = c.peer || {};
-            var cid = c.id;
-            var msgs = state.messagesByConv[cid] || [];
-            var lastMsg = msgs.length > 0 ? msgs[msgs.length - 1] : null;
-            var previewText = lastMsg
-              ? (lastMsg.viewOnce ? '📷 Mídia de visualização única' : lastMsg.text)
-              : '🔒 Conversa criptografada ponta a ponta';
+            var previewObj = extractLastMessagePreview(c);
+            var unread = (state.activeConv && state.activeConv.id === c.id) ? 0 : (c.unreadCount || 0);
 
             listHtml +=
               '<div class="wa-chat-row" onclick="openConversationIndex(' + i + ')">' +
@@ -1003,11 +1052,14 @@
               '<div class="wa-chat-info">' +
               '<div class="wa-chat-top">' +
               '<div class="wa-chat-name">' + (peer.displayName || peer.nexoId || 'Contato') + '</div>' +
-              '<div class="wa-chat-time">' + (c.ephemeralTtlSeconds ? ('⏱ ' + c.ephemeralTtlSeconds + 's') : 'Agora') + '</div>' +
+              '<div class="wa-chat-time" style="' + (unread > 0 ? 'color:var(--wa-green);font-weight:700;' : '') + '">' + previewObj.time + '</div>' +
               '</div>' +
               '<div class="wa-chat-bottom">' +
-              '<div class="wa-chat-preview"><span class="wa-ticks">✓✓</span> <span>' + previewText + '</span></div>' +
-              (c.unreadCount ? '<div class="wa-unread-badge">' + c.unreadCount + '</div>' : '') +
+              '<div class="wa-chat-preview">' +
+              (previewObj.out ? '<span class="wa-ticks">✓✓</span> ' : '') +
+              '<span style="' + (unread > 0 ? 'color:var(--wa-text);font-weight:600;' : '') + '">' + previewObj.text + '</span>' +
+              '</div>' +
+              (unread > 0 ? '<div class="wa-unread-badge">' + unread + '</div>' : '') +
               '</div>' +
               '</div>' +
               '</div>';
@@ -1166,23 +1218,40 @@
       if (state.screen === 'security') {
         root.innerHTML =
           '<div class="wa-container">' +
-            '<div class="wa-card">' +
-              '<div class="wa-label">Proteção de Tela Nativa (FLAG_SECURE)</div>' +
-              '<div style="display:flex;justify-content:space-between;align-items:center;margin-top:6px;">' +
-                '<div style="font-size:14px;color:var(--wa-sub);flex:1;margin-right:10px;">Bloqueio permanente contra capturas de tela (Printscreen), gravação de tela e exposição na multitarefa.</div>' +
-                '<div style="background:rgba(0,168,132,0.18);color:var(--wa-green);border:1px solid var(--wa-green);padding:8px 12px;border-radius:10px;font-size:11.5px;font-weight:800;white-space:nowrap;">🔒 SEMPRE ATIVA</div>' +
-              '</div>' +
-            '</div>' +
-            '<div class="wa-card">' +
-              '<div class="wa-label">Bloqueio do Aplicativo por PIN</div>' +
-              '<p style="font-size:13px;color:var(--wa-sub);margin-bottom:12px;">Protege suas conversas caso outra pessoa pegue seu celular.</p>' +
-              '<input id="newPinInput" type="password" inputmode="numeric" maxlength="8" class="wa-input" placeholder="Novo PIN (4 a 8 dígitos)" />' +
-              '<button class="wa-btn" onclick="saveNewPin()">Salvar PIN de Bloqueio</button>' +
-              (state.pinHash
-                ? '<button class="wa-btn wa-btn-sec" onclick="state.isLocked=true;render();">Bloquear Agora</button>' +
-                  '<button class="wa-btn wa-btn-danger" onclick="Keystore.remove(\'nexo_pin_hash\');state.pinHash=null;showToast(\'PIN removido.\');render();">Desativar PIN</button>'
-                : '') +
-            '</div>' +
+          '<div class="wa-card">' +
+          '<div class="wa-label">Proteção de Tela Nativa</div>' +
+          '<div style="display:flex;justify-content:space-between;align-items:center;margin-top:6px;">' +
+          '<div style="font-size:14px;color:var(--wa-sub);flex:1;margin-right:10px;">Bloquear capturas de tela (Printscreen), gravação e ocultar na multitarefa.</div>' +
+          '<button class="wa-btn" style="width:95px;margin:0;padding:10px;" onclick="toggleFlagSecure()">' + (state.flagSecure ? 'ATIVO' : 'INATIVO') + '</button>' +
+          '</div>' +
+          '</div>' +
+          '<div class="wa-card">' +
+          '<div class="wa-label">Bloqueio do Aplicativo por PIN</div>' +
+          '<p style="font-size:13px;color:var(--wa-sub);margin-bottom:12px;">Protege suas conversas caso outra pessoa pegue seu celular.</p>' +
+          '<input id="newPinInput" type="password" inputmode="numeric" maxlength="8" class="wa-input" placeholder="Novo PIN (4 a 8 dígitos)" />' +
+          '<button class="wa-btn" onclick="saveNewPin()">Salvar PIN de Bloqueio</button>' +
+          (state.pinHash
+            ? '<button class="wa-btn wa-btn-sec" onclick="state.isLocked=true;render();">Bloquear Agora</button>' +
+            '<button class="wa-btn wa-btn-danger" onclick="Keystore.remove(\'nexo_pin_hash\');state.pinHash=null;showToast(\'PIN removido.\');render();">Desativar PIN</button>'
+            : '') +
+          '</div>' +
+          '<div class="wa-card">' +
+          '<div class="wa-label">Proteção de Tela Nativa (FLAG_SECURE)</div>' +
+          '<div style="display:flex;justify-content:space-between;align-items:center;margin-top:6px;">' +
+          '<div style="font-size:14px;color:var(--wa-sub);flex:1;margin-right:10px;">Bloqueio permanente contra capturas de tela (Printscreen), gravação de tela e exposição na multitarefa.</div>' +
+          '<div style="background:rgba(0,168,132,0.18);color:var(--wa-green);border:1px solid var(--wa-green);padding:8px 12px;border-radius:10px;font-size:11.5px;font-weight:800;white-space:nowrap;">🔒 SEMPRE ATIVA</div>' +
+          '</div>' +
+          '</div>' +
+          '<div class="wa-card">' +
+          '<div class="wa-label">Bloqueio do Aplicativo por PIN</div>' +
+          '<p style="font-size:13px;color:var(--wa-sub);margin-bottom:12px;">Protege suas conversas caso outra pessoa pegue seu celular.</p>' +
+          '<input id="newPinInput" type="password" inputmode="numeric" maxlength="8" class="wa-input" placeholder="Novo PIN (4 a 8 dígitos)" />' +
+          '<button class="wa-btn" onclick="saveNewPin()">Salvar PIN de Bloqueio</button>' +
+          (state.pinHash
+            ? '<button class="wa-btn wa-btn-sec" onclick="state.isLocked=true;render();">Bloquear Agora</button>' +
+            '<button class="wa-btn wa-btn-danger" onclick="Keystore.remove(\'nexo_pin_hash\');state.pinHash=null;showToast(\'PIN removido.\');render();">Desativar PIN</button>'
+            : '') +
+          '</div>' +
           '</div>';
         return;
       }
@@ -1368,6 +1437,18 @@
       }
     }
 
+    async function markConversationAsRead(cid) {
+      for (var i = 0; i < state.conversations.length; i++) {
+        if (state.conversations[i].id === cid) {
+          state.conversations[i].unreadCount = 0;
+        }
+      }
+      persistLocalChatCache();
+      try {
+        await api('/api/conversations/' + encodeURIComponent(cid) + '/read-all', 'POST');
+      } catch (e) { }
+    }
+
     async function loadConversationMessages(cid) {
       try {
         var res = await api('/api/conversations/' + encodeURIComponent(cid) + '/messages');
@@ -1377,8 +1458,7 @@
           var m = list[i];
           var payload = { text: '' };
           try { payload = JSON.parse(atob(m.encryptedEnvelope.ciphertext)); } catch (e) { }
-          var dt = m.createdAt ? new Date(m.createdAt) : new Date();
-          var hm = String(dt.getHours()).padStart(2, '0') + ':' + String(dt.getMinutes()).padStart(2, '0');
+          var hm = formatTimeHm(m.createdAt);
           mapped.push({
             id: m.id,
             out: m.senderId === (state.session && state.session.userId),
@@ -1391,16 +1471,51 @@
           });
         }
         state.messagesByConv[cid] = mapped;
+        persistLocalChatCache();
+        if (state.screen === 'chatroom' || state.screen === 'chats') {
+          render();
+        }
       } catch (e) { }
     }
 
-    async function openConversationIndex(idx) {
-      state.activeConv = state.conversations[idx];
-      if (state.activeConv) {
-        await loadConversationMessages(state.activeConv.id);
-        state.screen = 'chatroom';
-        render();
+    function openConversationIndex(idx) {
+      var conv = state.conversations[idx];
+      if (!conv) return;
+      // Clear unread badge immediately on click and open chatroom with 0ms delay
+      conv.unreadCount = 0;
+      state.activeConv = conv;
+      state.screen = 'chatroom';
+      persistLocalChatCache();
+      render();
+      // Sync latest messages and mark as read on server in background
+      markConversationAsRead(conv.id);
+      loadConversationMessages(conv.id);
+    }
+
+    function bumpConversationWithNewMessage(cid, newMsgObj, isIncomingUnread) {
+      var foundIdx = -1;
+      for (var i = 0; i < state.conversations.length; i++) {
+        if (state.conversations[i].id === cid) {
+          foundIdx = i;
+          break;
+        }
       }
+      if (foundIdx >= 0) {
+        var conv = state.conversations[foundIdx];
+        conv.lastActivityAt = new Date().toISOString();
+        if (isIncomingUnread) {
+          conv.unreadCount = (conv.unreadCount || 0) + 1;
+        } else {
+          conv.unreadCount = 0;
+        }
+        // Move updated conversation to top of list immediately like WhatsApp
+        state.conversations.splice(foundIdx, 1);
+        state.conversations.unshift(conv);
+      } else {
+        // Conversation not in local list yet -> trigger immediate sync
+        syncConversations();
+      }
+      persistLocalChatCache();
     }
 
     async function sendTextMsg() {
@@ -1409,6 +1524,21 @@
       if (!txt || !state.activeConv) return;
       input.value = '';
       var cid = state.activeConv.id;
+      var hm = formatTimeHm(new Date());
+      var tempId = 'local_' + Date.now();
+
+      // Optimistic instant UI append (0ms delay!)
+      var msgEntry = {
+        id: tempId,
+        out: true,
+        text: txt,
+        ttl: state.ephemeralTtl,
+        time: hm
+      };
+      if (!state.messagesByConv[cid]) state.messagesByConv[cid] = [];
+      state.messagesByConv[cid].push(msgEntry);
+      bumpConversationWithNewMessage(cid, msgEntry, false);
+      render();
 
       try {
         var cipherB64 = btoa(JSON.stringify({ text: txt, ts: Date.now() }));
@@ -1424,23 +1554,14 @@
             header: {
               dhPublicKey: b64Random(32),
               previousChainLength: 0,
-              messageNumber: ((state.messagesByConv[cid] || []).length) + 1
+              messageNumber: state.messagesByConv[cid].length
             },
             nonce: b64Random(24),
             ciphertext: cipherB64
           }
         });
-        var now = new Date();
-        var hm = String(now.getHours()).padStart(2, '0') + ':' + String(now.getMinutes()).padStart(2, '0');
-        if (!state.messagesByConv[cid]) state.messagesByConv[cid] = [];
-        state.messagesByConv[cid].push({
-          id: sent.messageId,
-          out: true,
-          text: txt,
-          ttl: state.ephemeralTtl,
-          time: hm
-        });
-        render();
+        msgEntry.id = sent.messageId;
+        persistLocalChatCache();
       } catch (e) {
         showToast(e.message, true);
       }
@@ -1449,6 +1570,23 @@
     async function sendViewOnce(label) {
       if (!state.activeConv) return;
       var cid = state.activeConv.id;
+      var hm = formatTimeHm(new Date());
+      var tempId = 'local_vo_' + Date.now();
+
+      var msgEntry = {
+        id: tempId,
+        out: true,
+        viewOnce: true,
+        consumed: false,
+        label: label,
+        ttl: state.ephemeralTtl,
+        time: hm
+      };
+      if (!state.messagesByConv[cid]) state.messagesByConv[cid] = [];
+      state.messagesByConv[cid].push(msgEntry);
+      bumpConversationWithNewMessage(cid, msgEntry, false);
+      render();
+
       try {
         var cipherB64 = btoa(JSON.stringify({ label: label, viewOnce: true, ts: Date.now() }));
         var sent = await api('/api/messages', 'POST', {
@@ -1464,25 +1602,14 @@
             header: {
               dhPublicKey: b64Random(32),
               previousChainLength: 0,
-              messageNumber: ((state.messagesByConv[cid] || []).length) + 1
+              messageNumber: state.messagesByConv[cid].length
             },
             nonce: b64Random(24),
             ciphertext: cipherB64
           }
         });
-        var now = new Date();
-        var hm = String(now.getHours()).padStart(2, '0') + ':' + String(now.getMinutes()).padStart(2, '0');
-        if (!state.messagesByConv[cid]) state.messagesByConv[cid] = [];
-        state.messagesByConv[cid].push({
-          id: sent.messageId,
-          out: true,
-          viewOnce: true,
-          consumed: false,
-          label: label,
-          ttl: state.ephemeralTtl,
-          time: hm
-        });
-        render();
+        msgEntry.id = sent.messageId;
+        persistLocalChatCache();
       } catch (e) {
         showToast(e.message, true);
       }
@@ -1536,6 +1663,8 @@
     }
 
     function toggleFlagSecure() {
+      state.flagSecure = !state.flagSecure;
+      Keystore.setFlagSecure(state.flagSecure);
       state.flagSecure = true;
       Keystore.setFlagSecure(true);
       render();
@@ -1588,9 +1717,11 @@
                 if (state.messagesByConv[cid][i].id === frame.data.messageId) exists = true;
               }
               if (!exists) {
-                var now = new Date();
-                var hm = String(now.getHours()).padStart(2, '0') + ':' + String(now.getMinutes()).padStart(2, '0');
-                state.messagesByConv[cid].push({
+                var hm = formatTimeHm(frame.data.createdAt);
+                var isCurrentlyViewingThisChat = Boolean(
+                  state.screen === 'chatroom' && state.activeConv && state.activeConv.id === cid
+                );
+                var newMsg = {
                   id: frame.data.messageId,
                   out: frame.data.senderId === state.session.userId,
                   text: payload.text || '',
@@ -1599,7 +1730,12 @@
                   consumed: frame.data.deliveryStatus === 'consumed',
                   ttl: frame.data.ephemeralTtlSeconds || 0,
                   time: hm
-                });
+                };
+                state.messagesByConv[cid].push(newMsg);
+                bumpConversationWithNewMessage(cid, newMsg, !isCurrentlyViewingThisChat && !newMsg.out);
+                if (isCurrentlyViewingThisChat) {
+                  markConversationAsRead(cid);
+                }
                 render();
               }
             }
@@ -1611,12 +1747,18 @@
     async function syncConversations() {
       if (!state.session || !state.session.accessToken) return;
       try {
-        var prof = await api('/api/profile', 'GET');
         var convRes = await api('/api/conversations', 'GET');
-        state.displayName = prof.displayName || state.displayName;
-        state.avatarDataUrl = prof.avatarCipherRef || state.avatarDataUrl;
-        state.conversations = convRes.conversations || [];
-        render();
+        var serverConvs = convRes.conversations || [];
+        for (var i = 0; i < serverConvs.length; i++) {
+          if (state.screen === 'chatroom' && state.activeConv && state.activeConv.id === serverConvs[i].id) {
+            serverConvs[i].unreadCount = 0;
+          }
+        }
+        state.conversations = serverConvs;
+        persistLocalChatCache();
+        if (state.screen === 'chats') {
+          render();
+        }
       } catch (e) { }
     }
 
@@ -1625,6 +1767,14 @@
       connectRealtimeWs();
       syncConversations();
     }
+    setInterval(function () {
+      if (state.session && !state.isLocked) {
+        syncConversations();
+        if (state.screen === 'chatroom' && state.activeConv) {
+          loadConversationMessages(state.activeConv.id);
+        }
+      }
+    }, 3500);
   </script>
 </body>
 

@@ -369,6 +369,44 @@ conversationsRouter.delete('/:id', requireAuth, async (req, res, next) => {
   }
 });
 
+// Mark all incoming messages in a conversation as read immediately when user opens the chat
+conversationsRouter.post('/:id/read-all', requireAuth, async (req, res, next) => {
+  try {
+    const userId = req.auth!.userId;
+    const conv = await verifyConversationParticipant(req.params.id, userId);
+    if (!conv) {
+      res.status(404).json({ error: 'CONVERSATION_NOT_FOUND' });
+      return;
+    }
+
+    const now = new Date();
+    const unreadMessages = await MessageModel.find({
+      conversationId: conv._id,
+      recipientId: userId,
+      deliveryStatus: { $in: ['sent', 'delivered'] },
+    });
+
+    for (const msg of unreadMessages) {
+      msg.deliveryStatus = 'read';
+      msg.readAt = now;
+      if (
+        msg.ephemeralTtlSeconds > 0 &&
+        (msg.expirationTrigger === 'after_read' || msg.expirationTrigger === 'after_audio_play')
+      ) {
+        msg.expiresAt = new Date(now.getTime() + msg.ephemeralTtlSeconds * 1000);
+      }
+      await msg.save();
+    }
+
+    res.status(200).json({
+      conversationId: String(conv._id),
+      markedReadCount: unreadMessages.length,
+    });
+  } catch (err) {
+    next(err);
+  }
+});
+
 // Paginated message history: GET /api/conversations/:id/messages
 conversationsRouter.get('/:id/messages', requireAuth, async (req, res, next) => {
   try {
