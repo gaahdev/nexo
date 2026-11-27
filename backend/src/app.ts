@@ -51,8 +51,8 @@ export function createApp() {
     })
   );
 
-  // Strict payload size limits (JSON max 35MB for base64 encrypted media upload, standard API routes bounded)
-  app.use(express.json({ limit: '35mb' }));
+  // Support encrypted view-once photos, audio, and .apk packages up to 80MB
+  app.use(express.json({ limit: '80mb' }));
 
   // Global baseline rate limiter
   app.use(

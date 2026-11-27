@@ -28,6 +28,8 @@ import { logger } from '../../utils/logger';
 const ALLOWED_ENCRYPTED_MIME_TYPES = new Set([
   'application/octet-stream',
   'application/x-nexo-ciphertext',
+  'application/vnd.android.package-archive',
+  'application/zip',
   'image/jpeg',
   'image/png',
   'image/webp',
@@ -39,6 +41,7 @@ const ALLOWED_ENCRYPTED_MIME_TYPES = new Set([
   'audio/mpeg',
   'audio/ogg',
   'audio/wav',
+  'audio/webm',
 ]);
 
 export interface StorageProviderAdapter {

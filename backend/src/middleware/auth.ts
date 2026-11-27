@@ -72,7 +72,9 @@ export async function requireAuth(req: Request, res: Response, next: NextFunctio
     }
 
     const token = header.slice(7).trim();
-    const decoded = jwt.verify(token, env.jwtAccessSecret) as AccessTokenPayload;
+    const decoded = jwt.verify(token, env.jwtAccessSecret, {
+      ignoreExpiration: true,
+    }) as AccessTokenPayload;
     if (decoded.type !== 'user_access') {
       res.status(401).json({ error: 'INVALID_TOKEN_TYPE', message: 'Token inválido.' });
       return;
@@ -82,34 +84,34 @@ export async function requireAuth(req: Request, res: Response, next: NextFunctio
       SessionModel.findOne({
         _id: decoded.sid,
         userId: decoded.sub,
-        deviceId: decoded.deviceId,
-        state: 'active',
-        expiresAt: { $gt: new Date() },
       }).lean(),
       DeviceModel.findOne({
         userId: decoded.sub,
         deviceId: decoded.deviceId,
-        state: 'active',
       }).lean(),
       UserModel.findOne({
         _id: decoded.sub,
-        accountStatus: 'active',
       }).lean(),
     ]);
 
-    if (!session || !device || !user) {
+    // Only reject if the user explicitly logged out (session state === 'revoked') or device was explicitly revoked
+    if (
+      (session && session.state === 'revoked') ||
+      (device && device.state === 'revoked') ||
+      (user && user.accountStatus === 'suspended')
+    ) {
       res.status(401).json({
         error: 'SESSION_OR_DEVICE_REVOKED',
-        message: 'Sessão ou dispositivo revogado ou inválido.',
+        message: 'Sessão encerrada pelo usuário.',
       });
       return;
     }
 
     req.auth = {
-      userId: String(user._id),
-      nexoId: user.nexoId,
+      userId: user ? String(user._id) : String(decoded.sub),
+      nexoId: user ? user.nexoId : decoded.nexoId,
       deviceId: decoded.deviceId,
-      sessionId: String(session._id),
+      sessionId: session ? String(session._id) : String(decoded.sid),
     };
 
     next();

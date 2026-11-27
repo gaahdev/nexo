@@ -112,6 +112,12 @@ conversationsRouter.get('/', requireAuth, async (req, res, next) => {
         ]);
 
         const mySettings = conv.participantSettings?.find((p) => String(p.userId) === userId);
+        const peerIdStr = peer ? String(peer._id) : '';
+        const peerTypingEntry = activeTypingMap.get(`${String(conv._id)}:${peerIdStr}`);
+        const peerTyping =
+          peerTypingEntry && peerTypingEntry.expiresAt > Date.now()
+            ? { isTyping: true, mode: peerTypingEntry.mode }
+            : { isTyping: false, mode: 'typing' };
 
         return {
           id: String(conv._id),
@@ -124,6 +130,7 @@ conversationsRouter.get('/', requireAuth, async (req, res, next) => {
                 identityFingerprint: peerIdentity?.identityFingerprint || null,
               }
             : null,
+          peerTyping,
           ephemeralTtlSeconds: conv.ephemeralTtlSeconds,
           expirationTrigger: conv.expirationTrigger,
           conversationExpiresAt: conv.conversationExpiresAt,
@@ -369,6 +376,46 @@ conversationsRouter.delete('/:id', requireAuth, async (req, res, next) => {
   }
 });
 
+// Real-time typing & recording status endpoint (fallback + dual-path with WebSocket)
+const activeTypingMap = new Map<string, { userId: string; mode: 'typing' | 'recording'; expiresAt: number }>();
+
+conversationsRouter.post('/:id/typing', requireAuth, async (req, res, next) => {
+  try {
+    const cid = String(req.params.id);
+    const userId = req.auth!.userId;
+    const isTyping = Boolean(req.body?.isTyping);
+    const mode = req.body?.mode === 'recording' ? 'recording' : 'typing';
+    const recipientId = req.body?.recipientId ? String(req.body.recipientId) : null;
+
+    if (isTyping) {
+      activeTypingMap.set(`${cid}:${userId}`, {
+        userId,
+        mode,
+        expiresAt: Date.now() + 4500,
+      });
+    } else {
+      activeTypingMap.delete(`${cid}:${userId}`);
+    }
+
+    if (recipientId) {
+      wsHub.emitToUser(recipientId, {
+        event: 'typing:update' as any,
+        timestamp: new Date().toISOString(),
+        data: {
+          conversationId: cid,
+          senderId: userId,
+          isTyping,
+          mode,
+        },
+      });
+    }
+
+    res.status(200).json({ ok: true });
+  } catch (err) {
+    next(err);
+  }
+});
+
 // Mark all incoming messages in a conversation as read immediately when user opens the chat
 conversationsRouter.post('/:id/read-all', requireAuth, async (req, res, next) => {
   try {
@@ -463,8 +510,18 @@ conversationsRouter.get('/:id/messages', requireAuth, async (req, res, next) => 
       createdAt: new Date(m.createdAt).toISOString(),
     }));
 
+    // Check active typing state from peer so even HTTP polls get instant typing indicators
+    const peerIdObj = conv.participantIds.find((id) => String(id) !== userId);
+    const peerIdStr = peerIdObj ? String(peerIdObj) : '';
+    const peerTypingEntry = activeTypingMap.get(`${String(conv._id)}:${peerIdStr}`);
+    const peerTyping =
+      peerTypingEntry && peerTypingEntry.expiresAt > Date.now()
+        ? { isTyping: true, mode: peerTypingEntry.mode }
+        : { isTyping: false, mode: 'typing' };
+
     res.status(200).json({
       messages,
+      peerTyping,
       pagination: {
         hasMore,
         nextBeforeCursor: slice.length > 0 ? new Date(slice[0].createdAt).toISOString() : null,
@@ -626,8 +683,8 @@ messagesRouter.post('/', requireAuth, async (req, res, next) => {
       clientNonceHash,
     });
 
-    conv.lastActivityAt = new Date();
-    await conv.save();
+    // Clear sender's typing indicator immediately on message send
+    activeTypingMap.delete(`${String(conv._id)}:${senderId}`);
 
     const wsPayload = {
       messageId: String(messageDoc._id),
@@ -646,21 +703,24 @@ messagesRouter.post('/', requireAuth, async (req, res, next) => {
       createdAt: messageDoc.createdAt.toISOString(),
     };
 
+    // Emit via WebSocket immediately before awaiting secondary DB updates for sub-20ms delivery!
     const activeRecipientSockets = wsHub.emitToUser(recipientId, {
       event: 'message:new',
       timestamp: new Date().toISOString(),
       data: wsPayload,
     });
 
+    res.status(201).json(wsPayload);
+
+    // Non-blocking background updates
+    conv.lastActivityAt = new Date();
+    void conv.save();
     if (activeRecipientSockets === 0) {
-      // Send private zero-content push wake-up
-      await pushNotificationService.sendWakeUpNotification({
+      void pushNotificationService.sendWakeUpNotification({
         recipientUserId: recipientId,
         conversationId: String(conv._id),
       });
     }
-
-    res.status(201).json(wsPayload);
   } catch (err) {
     next(err);
   }
@@ -774,6 +834,52 @@ messagesRouter.post('/read', requireAuth, async (req, res, next) => {
       expiresAt: msg.expiresAt,
       readReceiptDispatched: sendReadReceipt,
     });
+  } catch (err) {
+    next(err);
+  }
+});
+
+// Consume and permanently destroy a view-once message (photo_once, video_once, audio_once) after single viewing/listening
+messagesRouter.post('/:id/consume-once', requireAuth, async (req, res, next) => {
+  try {
+    const msg = await MessageModel.findById(req.params.id);
+    if (!msg) {
+      res.status(404).json({ error: 'MESSAGE_NOT_FOUND' });
+      return;
+    }
+
+    const userId = req.auth!.userId;
+    if (String(msg.senderId) !== userId && String(msg.recipientId) !== userId) {
+      res.status(403).json({ error: 'FORBIDDEN' });
+      return;
+    }
+
+    const now = new Date();
+    msg.deliveryStatus = 'consumed';
+    msg.consumedAt = now;
+    msg.encryptedEnvelope.ciphertext = btoa(
+      JSON.stringify({ consumed: true, viewOnce: true, label: 'Mídia consumida' })
+    );
+    await msg.save();
+
+    const notifyPayload = {
+      messageId: String(msg._id),
+      conversationId: String(msg.conversationId),
+      consumedAt: now.toISOString(),
+    };
+
+    wsHub.emitToUser(String(msg.senderId), {
+      event: 'media:consumed',
+      timestamp: now.toISOString(),
+      data: notifyPayload,
+    });
+    wsHub.emitToUser(String(msg.recipientId), {
+      event: 'media:consumed',
+      timestamp: now.toISOString(),
+      data: notifyPayload,
+    });
+
+    res.status(200).json({ status: 'CONSUMED_AND_WIPED', ...notifyPayload });
   } catch (err) {
     next(err);
   }
