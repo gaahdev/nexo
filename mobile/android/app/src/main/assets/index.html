@@ -1,123 +1,251 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
-
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>NEXO</title>
   <style>
     :root {
-      --bg: #06080C;
-      --surface: #0F141C;
-      --elevated: #171E29;
-      --border: #222D3D;
-      --text: #F3F6FA;
-      --secondary: #94A3B8;
-      --muted: #64748B;
-      --emerald: #10B981;
-      --emerald-dim: rgba(16, 185, 129, 0.14);
-      --cyan: #06B6D4;
-      --cyan-dim: rgba(6, 182, 212, 0.14);
-      --danger: #EF4444;
-      --danger-dim: rgba(239, 68, 68, 0.15);
+      --wa-bg: #0B141A;
+      --wa-header: #111B21;
+      --wa-panel: #202C33;
+      --wa-input: #2A3942;
+      --wa-border: #222E35;
+      --wa-green: #00A884;
+      --wa-green-dark: #005C4B;
+      --wa-teal: #027EB5;
+      --wa-text: #E9EDEF;
+      --wa-sub: #8696A0;
+      --wa-gold-bg: #182229;
+      --wa-gold-text: #FFD279;
+      --wa-danger: #F15C6D;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; user-select: none; }
-    body { background: var(--bg); color: var(--text); font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; min-height: 100vh; display: flex; flex-direction: column; }
-    .header { background: var(--surface); border-bottom: 1px solid var(--border); padding: 14px 16px; display: flex; align-items: center; justify-content: space-between; position: sticky; top: 0; z-index: 10; }
-    .brand { display: flex; align-items: center; gap: 8px; font-weight: 800; letter-spacing: 1.5px; font-size: 16px; }
-    .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--emerald); box-shadow: 0 0 10px var(--emerald); }
-    .pill { background: var(--emerald-dim); color: var(--emerald); border: 1px solid var(--emerald); font-size: 10px; font-weight: 800; padding: 4px 8px; border-radius: 8px; }
-    .content { flex: 1; padding: 18px; overflow-y: auto; }
-    .card { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 16px; margin-bottom: 12px; }
-    .card-label { color: var(--muted); font-size: 11px; font-weight: 700; letter-spacing: 0.8px; text-transform: uppercase; margin-bottom: 4px; }
-    .card-title { font-size: 16px; font-weight: 700; margin-bottom: 4px; color: var(--text); }
-    .card-body { font-size: 13px; color: var(--secondary); line-height: 1.45; }
-    .hero { font-size: 25px; font-weight: 800; margin-bottom: 8px; letter-spacing: -0.3px; }
-    .sub { color: var(--secondary); font-size: 14px; line-height: 1.5; margin-bottom: 18px; }
-    input, select { width: 100%; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; color: var(--text); padding: 13px 14px; font-size: 15px; margin-bottom: 12px; outline: none; user-select: text; }
-    input:focus { border-color: var(--emerald); }
-    .btn { width: 100%; background: var(--emerald); color: #04120E; border: none; border-radius: 12px; padding: 14px; font-size: 15px; font-weight: 800; cursor: pointer; margin-bottom: 10px; text-align: center; }
-    .btn:active { opacity: 0.88; }
-    .btn-sec { background: var(--elevated); color: var(--text); border: 1px solid var(--border); }
-    .btn-danger { background: var(--danger-dim); color: var(--danger); border: 1px solid var(--danger); }
-    .chips { display: flex; flex-wrap: wrap; gap: 8px; padding: 10px 14px; background: var(--surface); border-bottom: 1px solid var(--border); }
-    .chip { background: var(--elevated); border: 1px solid var(--border); color: var(--text); padding: 7px 13px; border-radius: 999px; font-size: 12px; font-weight: 600; cursor: pointer; }
-    .mono { color: var(--cyan); font-family: monospace; font-size: 15px; font-weight: 700; margin: 4px 0; word-break: break-all; }
-    .alert { padding: 12px 14px; border-radius: 10px; margin: 10px 16px 0; font-size: 13px; font-weight: 600; display: flex; justify-content: space-between; align-items: center; }
-    .alert-err { background: var(--danger-dim); border: 1px solid var(--danger); color: var(--danger); }
-    .alert-ok { background: var(--emerald-dim); border: 1px solid var(--emerald); color: var(--emerald); }
+    html, body { height: 100%; background: var(--wa-bg); color: var(--wa-text); font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; overflow: hidden; }
+    .app-shell { display: flex; flex-direction: column; height: 100vh; width: 100vw; position: relative; background: var(--wa-bg); }
+
+    /* Top App Bar (WhatsApp Style) */
+    .wa-topbar { background: var(--wa-header); padding: 12px 16px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--wa-border); min-height: 58px; z-index: 20; }
+    .wa-title { font-size: 21px; font-weight: 700; color: var(--wa-text); letter-spacing: 0.3px; display: flex; align-items: center; gap: 8px; }
+    .wa-actions { display: flex; align-items: center; gap: 18px; color: var(--wa-sub); font-size: 19px; }
+    .wa-icon-btn { background: none; border: none; color: var(--wa-sub); font-size: 18px; cursor: pointer; padding: 4px; display: flex; align-items: center; justify-content: center; }
+
+    /* Main Scrollable Area */
+    .wa-main { flex: 1; overflow-y: auto; position: relative; }
+
+    /* Filter Pills (Todas | Não lidas | Temporárias | Contatos) */
+    .wa-filters { display: flex; gap: 8px; padding: 10px 16px; background: var(--wa-bg); overflow-x: auto; }
+    .wa-filter-pill { background: var(--wa-panel); color: var(--wa-sub); padding: 6px 14px; border-radius: 999px; font-size: 13px; font-weight: 600; cursor: pointer; white-space: nowrap; }
+    .wa-filter-pill.active { background: rgba(0, 168, 132, 0.22); color: var(--wa-green); }
+
+    /* Chat List Item (WhatsApp Style) */
+    .wa-chat-row { display: flex; align-items: center; padding: 12px 16px; gap: 14px; cursor: pointer; border-bottom: 1px solid rgba(134, 150, 160, 0.08); }
+    .wa-chat-row:active { background: var(--wa-panel); }
+    .wa-avatar { width: 52px; height: 52px; border-radius: 26px; background: var(--wa-panel); display: flex; align-items: center; justify-content: center; font-size: 20px; font-weight: 700; color: var(--wa-green); overflow: hidden; flex-shrink: 0; border: 1px solid var(--wa-border); }
+    .wa-avatar img { width: 100%; height: 100%; object-fit: cover; }
+    .wa-avatar-lg { width: 96px; height: 96px; border-radius: 48px; background: var(--wa-panel); border: 2px dashed var(--wa-green); display: flex; flex-direction: column; align-items: center; justify-content: center; margin: 0 auto 14px; cursor: pointer; overflow: hidden; color: var(--wa-green); font-size: 13px; font-weight: 700; }
+    .wa-avatar-lg img { width: 100%; height: 100%; object-fit: cover; }
+    .wa-chat-info { flex: 1; min-width: 0; }
+    .wa-chat-top { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 4px; }
+    .wa-chat-name { font-size: 16.5px; font-weight: 600; color: var(--wa-text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .wa-chat-time { font-size: 12px; color: var(--wa-sub); flex-shrink: 0; }
+    .wa-chat-bottom { display: flex; justify-content: space-between; align-items: center; }
+    .wa-chat-preview { font-size: 14px; color: var(--wa-sub); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: flex; align-items: center; gap: 5px; }
+    .wa-unread-badge { background: var(--wa-green); color: #0B141A; font-size: 11px; font-weight: 800; min-width: 20px; height: 20px; border-radius: 10px; display: flex; align-items: center; justify-content: center; padding: 0 6px; }
+
+    /* Floating Action Button (WhatsApp New Chat FAB) */
+    .wa-fab { position: fixed; right: 20px; bottom: 82px; width: 56px; height: 56px; border-radius: 16px; background: var(--wa-green); color: #0B141A; border: none; font-size: 26px; font-weight: 800; display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45); cursor: pointer; z-index: 30; }
+
+    /* Bottom Navigation Bar (WhatsApp Modern Tabs) */
+    .wa-bottom-nav { background: var(--wa-header); border-top: 1px solid var(--wa-border); display: flex; justify-content: space-around; padding: 8px 0 10px; z-index: 20; }
+    .wa-tab { display: flex; flex-direction: column; align-items: center; gap: 4px; color: var(--wa-sub); font-size: 12px; font-weight: 600; cursor: pointer; flex: 1; }
+    .wa-tab-icon { padding: 4px 18px; border-radius: 999px; font-size: 17px; }
+    .wa-tab.active { color: var(--wa-text); }
+    .wa-tab.active .wa-tab-icon { background: rgba(0, 168, 132, 0.22); color: var(--wa-green); }
+
+    /* Individual Conversation View (WhatsApp Chat Room) */
+    .wa-chatroom { display: flex; flex-direction: column; height: 100%; background: #080E12; }
+    .wa-e2ee-banner { background: var(--wa-gold-bg); color: var(--wa-gold-text); font-size: 12.5px; line-height: 1.4; text-align: center; padding: 10px 14px; border-radius: 10px; margin: 12px 18px; border: 1px solid rgba(255, 210, 121, 0.15); }
+    .wa-messages-list { flex: 1; overflow-y: auto; padding: 6px 14px 16px; display: flex; flex-direction: column; }
+    .wa-bubble { max-width: 82%; padding: 8px 11px 6px; border-radius: 10px; margin-bottom: 6px; position: relative; font-size: 15px; line-height: 1.38; word-wrap: break-word; }
+    .wa-bubble.out { align-self: flex-end; background: var(--wa-green-dark); color: var(--wa-text); border-top-right-radius: 2px; }
+    .wa-bubble.in { align-self: flex-start; background: var(--wa-panel); color: var(--wa-text); border-top-left-radius: 2px; }
+    .wa-bubble-meta { display: flex; align-items: center; justify-content: flex-end; gap: 4px; font-size: 11px; color: rgba(233, 237, 239, 0.65); margin-top: 3px; }
+    .wa-ticks { color: #53BDEB; font-weight: 800; font-size: 12px; }
+    .wa-viewonce-pill { display: flex; align-items: center; gap: 8px; padding: 6px 4px; cursor: pointer; }
+    .wa-once-icon { width: 24px; height: 24px; border-radius: 12px; border: 1.8px dashed var(--wa-green); color: var(--wa-green); font-size: 12px; font-weight: 800; display: flex; align-items: center; justify-content: center; }
+
+    /* Chat Composer Bar (WhatsApp Bottom Bar) */
+    .wa-composer { display: flex; align-items: center; gap: 8px; padding: 8px 10px; background: var(--wa-bg); }
+    .wa-composer-box { flex: 1; display: flex; align-items: center; background: var(--wa-input); border-radius: 24px; padding: 4px 12px; gap: 8px; }
+    .wa-composer-input { flex: 1; background: transparent; border: none; color: var(--wa-text); font-size: 15.5px; padding: 8px 4px; outline: none; user-select: text; }
+    .wa-send-circle { width: 46px; height: 46px; border-radius: 23px; background: var(--wa-green); color: #0B141A; border: none; font-size: 19px; font-weight: 800; display: flex; align-items: center; justify-content: center; cursor: pointer; flex-shrink: 0; }
+
+    /* Forms, Auth Cards & Buttons */
+    .wa-container { padding: 20px 18px; }
+    .wa-card { background: var(--wa-header); border: 1px solid var(--wa-border); border-radius: 14px; padding: 16px; margin-bottom: 14px; }
+    .wa-label { font-size: 12px; font-weight: 700; color: var(--wa-green); text-transform: uppercase; margin-bottom: 6px; letter-spacing: 0.5px; }
+    .wa-input { width: 100%; background: var(--wa-input); border: 1px solid var(--wa-border); border-radius: 10px; color: var(--wa-text); padding: 13px 14px; font-size: 15.5px; margin-bottom: 12px; outline: none; user-select: text; }
+    .wa-input:focus { border-color: var(--wa-green); }
+    .wa-btn { width: 100%; background: var(--wa-green); color: #0B141A; border: none; border-radius: 24px; padding: 14px; font-size: 15.5px; font-weight: 700; cursor: pointer; text-align: center; margin-bottom: 10px; }
+    .wa-btn-sec { background: var(--wa-panel); color: var(--wa-text); }
+    .wa-btn-danger { background: rgba(241, 92, 109, 0.16); color: var(--wa-danger); border: 1px solid var(--wa-danger); }
+    .wa-code-box { background: var(--wa-panel); border: 1.5px solid var(--wa-green); border-radius: 12px; padding: 14px; text-align: center; margin-bottom: 16px; }
+    .wa-code-digits { font-family: monospace; font-size: 28px; font-weight: 800; letter-spacing: 6px; color: var(--wa-green); margin-top: 4px; }
+    .wa-toast { position: fixed; top: 64px; left: 16px; right: 16px; background: var(--wa-panel); border-left: 4px solid var(--wa-green); color: var(--wa-text); padding: 12px 14px; border-radius: 8px; font-size: 13.5px; z-index: 100; box-shadow: 0 6px 20px rgba(0,0,0,0.5); display: flex; justify-content: space-between; align-items: center; }
+    .wa-toast.err { border-left-color: var(--wa-danger); color: #FFB4BE; }
     .hidden { display: none !important; }
-    .bubble { max-width: 85%; padding: 12px 14px; border-radius: 16px; margin-bottom: 10px; border: 1px solid var(--border); font-size: 14px; line-height: 1.4; }
-    .bubble-out { margin-left: auto; background: #112A26; border-color: var(--emerald); border-bottom-right-radius: 4px; }
-    .bubble-in { margin-right: auto; background: #131A24; border-bottom-left-radius: 4px; }
-    .curtain { position: fixed; inset: 0; background: #000; z-index: 9999; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 24px; text-align: center; }
-    .row { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
-    .avatar-picker { width: 88px; height: 88px; border-radius: 44px; background: var(--elevated); border: 2px dashed var(--emerald); display: flex; flex-direction: column; align-items: center; justify-content: center; margin: 0 auto 14px; cursor: pointer; overflow: hidden; position: relative; }
-    .avatar-picker img { width: 100%; height: 100%; object-fit: cover; }
-    .avatar-sm { width: 46px; height: 46px; border-radius: 23px; background: var(--emerald-dim); border: 1px solid var(--emerald); display: flex; align-items: center; justify-content: center; font-weight: 800; color: var(--emerald); font-size: 18px; overflow: hidden; flex-shrink: 0; }
-    .avatar-sm img { width: 100%; height: 100%; object-fit: cover; }
-    .code-display { background: var(--elevated); border: 1px solid var(--emerald); border-radius: 14px; padding: 14px; text-align: center; margin-bottom: 16px; }
-    .code-digits { font-family: monospace; font-size: 28px; font-weight: 800; letter-spacing: 6px; color: var(--emerald); margin-top: 4px; }
+    .curtain { position: fixed; inset: 0; background: #0B141A; z-index: 9999; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 24px; text-align: center; }
   </style>
 </head>
-
 <body>
   <div id="privacyCurtain" class="curtain hidden">
-    <div class="pill" style="font-size:14px; padding:8px 16px; margin-bottom:14px;">NEXO • PROTEGIDO</div>
-    <h2 style="margin-bottom:8px;">Conteúdo Ocultado</h2>
-    <p style="color:var(--secondary); font-size:13px;">Proteção contra exposição na multitarefa ativa.</p>
+    <div style="font-size:42px;margin-bottom:12px;">🔒</div>
+    <h2 style="margin-bottom:6px;">NEXO Protegido</h2>
+    <p style="color:var(--wa-sub);font-size:13px;">Conteúdo ocultado na multitarefa.</p>
   </div>
 
-  <div class="header">
-    <div class="brand" id="headerLeft">
-      <div class="dot"></div><span>NEXO</span>
+  <div id="toastBox" class="wa-toast hidden"></div>
+  <input id="hiddenFilePicker" type="file" accept="image/*" class="hidden" onchange="onAvatarFileChosen(event)" />
+
+  <div class="app-shell">
+    <!-- Top Header -->
+    <div class="wa-topbar" id="topBar">
+      <div class="wa-title" id="topBarLeft">NEXO</div>
+      <div class="wa-actions" id="topBarRight">
+        <button class="wa-icon-btn" onclick="switchTab('contacts')" title="Buscar">🔍</button>
+        <button class="wa-icon-btn" onclick="switchTab('security')" title="Segurança">🛡</button>
+        <button class="wa-icon-btn" onclick="switchTab('profile')" title="Perfil">⋮</button>
+      </div>
     </div>
-    <div id="headerTitle" style="font-weight:700; font-size:14px;">Mensageiro Privado</div>
-    <div class="pill">E2EE</div>
-  </div>
 
-  <div id="alertBox" class="alert hidden"></div>
-  <input id="hiddenFilePicker" type="file" accept="image/*" class="hidden" onchange="handleAvatarFileSelected(event)" />
-  <div id="appRoot" class="content"></div>
+    <!-- Main View Root (Pre-populated with WhatsApp-style Phone Login so it renders immediately) -->
+    <div class="wa-main" id="appRoot">
+      <div class="wa-container">
+        <div style="text-align:center;margin-bottom:20px;">
+          <h2 style="font-size:20px;font-weight:700;color:var(--wa-text);margin-bottom:8px;">Insira seu número de telefone</h2>
+          <p style="font-size:13.5px;color:var(--wa-sub);line-height:1.45;">
+            O NEXO verificará se o seu número já está cadastrado e gerará seu código de acesso protegido por palavra-chave.
+          </p>
+        </div>
+        <div class="wa-card">
+          <div class="wa-label">País e DDD + Número</div>
+          <div style="display:flex;gap:8px;">
+            <select id="dialSelect" class="wa-input" style="width:110px;margin-bottom:0;">
+              <option value="+55">BR +55</option>
+              <option value="+351">PT +351</option>
+              <option value="+1">US +1</option>
+              <option value="+41">CH +41</option>
+            </select>
+            <input id="phoneInput" type="tel" class="wa-input" placeholder="(11) 99999-9999" style="margin-bottom:0;flex:1;" />
+          </div>
+        </div>
+        <button class="wa-btn" onclick="handlePhoneContinue()">Avançar</button>
+      </div>
+    </div>
+
+    <!-- Floating Action Button (Visible on Chats tab) -->
+    <button id="fabNewChat" class="wa-fab hidden" onclick="switchTab('contacts')">💬</button>
+
+    <!-- Bottom Navigation Bar (Visible when logged in) -->
+    <div id="bottomNav" class="wa-bottom-nav hidden">
+      <div class="wa-tab active" id="tabChats" onclick="switchTab('chats')">
+        <div class="wa-tab-icon">💬</div>
+        <span>Conversas</span>
+      </div>
+      <div class="wa-tab" id="tabContacts" onclick="switchTab('contacts')">
+        <div class="wa-tab-icon">👥</div>
+        <span>Encontrar</span>
+      </div>
+      <div class="wa-tab" id="tabSecurity" onclick="switchTab('security')">
+        <div class="wa-tab-icon">🔒</div>
+        <span>Segurança</span>
+      </div>
+      <div class="wa-tab" id="tabProfile" onclick="switchTab('profile')">
+        <div class="wa-tab-icon">👤</div>
+        <span>Perfil</span>
+      </div>
+    </div>
+  </div>
 
   <script>
-    const BACKEND_URL = 'https://formal-cassy-zetsu-bc1f5176.apps.mistral.run';
-    const WS_URL = 'wss://formal-cassy-zetsu-bc1f5176.apps.mistral.run/ws';
+    var BACKEND_URL = 'https://formal-cassy-zetsu-bc1f5176.apps.mistral.run';
+    var WS_URL = 'wss://formal-cassy-zetsu-bc1f5176.apps.mistral.run/ws';
 
-    const Keystore = {
-      set(k, v) {
-        if (window.NexoAndroidKeystore) return window.NexoAndroidKeystore.keystoreSetItem(k, v);
-        this._mem[k] = v; return true;
-      },
-      get(k) {
-        if (window.NexoAndroidKeystore) return window.NexoAndroidKeystore.keystoreGetItem(k);
-        return this._mem[k] || null;
-      },
-      remove(k) {
-        if (window.NexoAndroidKeystore) return window.NexoAndroidKeystore.keystoreRemoveItem(k);
-        delete this._mem[k]; return true;
-      },
-      setFlagSecure(enabled) {
-        if (window.NexoAndroidKeystore) return window.NexoAndroidKeystore.setScreenProtectionEnabled(Boolean(enabled));
+    var Keystore = {
+      _mem: {},
+      set: function(k, v) {
+        try {
+          if (window.NexoAndroidKeystore && window.NexoAndroidKeystore.keystoreSetItem) {
+            return window.NexoAndroidKeystore.keystoreSetItem(String(k), String(v));
+          }
+        } catch (e) {}
+        this._mem[k] = String(v);
         return true;
       },
-      wipeCache() {
-        if (window.NexoAndroidKeystore) return window.NexoAndroidKeystore.wipeEphemeralCache();
-        return 0;
+      get: function(k) {
+        try {
+          if (window.NexoAndroidKeystore && window.NexoAndroidKeystore.keystoreGetItem) {
+            var val = window.NexoAndroidKeystore.keystoreGetItem(String(k));
+            return val ? String(val) : null;
+          }
+        } catch (e) {}
+        return this._mem[k] || null;
       },
-      _mem: {}
+      remove: function(k) {
+        try {
+          if (window.NexoAndroidKeystore && window.NexoAndroidKeystore.keystoreRemoveItem) {
+            return window.NexoAndroidKeystore.keystoreRemoveItem(String(k));
+          }
+        } catch (e) {}
+        delete this._mem[k];
+        return true;
+      },
+      setFlagSecure: function(enabled) {
+        try {
+          if (window.NexoAndroidKeystore && window.NexoAndroidKeystore.setScreenProtectionEnabled) {
+            return window.NexoAndroidKeystore.setScreenProtectionEnabled(Boolean(enabled));
+          }
+        } catch (e) {}
+        return true;
+      },
+      wipeCache: function() {
+        try {
+          if (window.NexoAndroidKeystore && window.NexoAndroidKeystore.wipeEphemeralCache) {
+            return window.NexoAndroidKeystore.wipeEphemeralCache();
+          }
+        } catch (e) {}
+        return 0;
+      }
     };
 
-    const savedSession = JSON.parse(Keystore.get('nexo_session') || 'null');
-    const state = {
-      screen: savedSession ? 'main' : 'phone_entry',
-      history: [],
+    function parseJsonSafe(str) {
+      if (!str) return null;
+      try { return JSON.parse(str); } catch (e) { return null; }
+    }
+
+    function generateHexFp() {
+      var s = '';
+      var hex = '0123456789ABCDEF';
+      for (var i = 0; i < 64; i++) {
+        s += hex[Math.floor(Math.random() * 16)];
+      }
+      return s;
+    }
+
+    var savedSession = parseJsonSafe(Keystore.get('nexo_session'));
+    var savedFp = Keystore.get('nexo_id_fp') || generateHexFp();
+    Keystore.set('nexo_id_fp', savedFp);
+
+    var state = {
+      screen: savedSession ? 'chats' : 'phone_entry',
+      filter: 'all',
       countryDial: '+55',
       phone: '',
       generatedCode: '',
       accountExists: false,
-      displayName: savedSession?.displayName || '',
-      avatarDataUrl: savedSession?.avatarCipherRef || '',
+      displayName: (savedSession && savedSession.displayName) ? savedSession.displayName : '',
+      avatarDataUrl: (savedSession && savedSession.avatarCipherRef) ? savedSession.avatarCipherRef : '',
       session: savedSession,
       pinHash: Keystore.get('nexo_pin_hash') || null,
       isLocked: Boolean(Keystore.get('nexo_pin_hash')),
@@ -129,103 +257,100 @@
       flagSecure: true,
       activeMedia: null,
       ws: null,
-      identityFp: Keystore.get('nexo_id_fp') || Array.from(crypto.getRandomValues(new Uint8Array(32))).map(b => b.toString(16).padStart(2, '0')).join('').toUpperCase()
+      identityFp: savedFp
     };
-    Keystore.set('nexo_id_fp', state.identityFp);
 
-    window.onNexoAppBackground = function(inBackground) {
-      const curtain = document.getElementById('privacyCurtain');
-      if (inBackground) {
-        curtain.classList.remove('hidden');
+    window.onNexoAppBackground = function(inBg) {
+      var c = document.getElementById('privacyCurtain');
+      if (!c) return;
+      if (inBg) {
+        c.className = 'curtain';
         if (state.pinHash) {
           state.isLocked = true;
           render();
         }
       } else {
-        curtain.classList.add('hidden');
+        c.className = 'curtain hidden';
       }
     };
 
-    function showAlert(msg, isError = false) {
-      const el = document.getElementById('alertBox');
-      el.className = 'alert ' + (isError ? 'alert-err' : 'alert-ok');
-      el.innerHTML = '<span>' + msg + '</span><span style="cursor:pointer;margin-left:10px;" onclick="this.parentElement.classList.add(\'hidden\')">✕</span>';
-      el.classList.remove('hidden');
+    function showToast(msg, isErr) {
+      var box = document.getElementById('toastBox');
+      if (!box) return;
+      box.className = isErr ? 'wa-toast err' : 'wa-toast';
+      box.innerHTML = '<span>' + msg + '</span><span style="cursor:pointer;margin-left:12px;font-weight:800;" onclick="hideToast()">✕</span>';
+      setTimeout(hideToast, 4500);
     }
 
-    function hideAlert() {
-      document.getElementById('alertBox').classList.add('hidden');
-    }
-
-    function nav(screen) {
-      hideAlert();
-      state.history.push(state.screen);
-      state.screen = screen;
-      render();
-    }
-
-    function back() {
-      hideAlert();
-      if (state.history.length > 0) {
-        state.screen = state.history.pop();
-        render();
-      }
-    }
-
-    async function api(path, method = 'GET', body = undefined) {
-      const headers = { 'Content-Type': 'application/json' };
-      const headers = {
-        'Content-Type': 'application/json',
-        'X-Nexo-Client': 'android-keystore-webview'
-      };
-      if (state.session?.accessToken) headers['Authorization'] = 'Bearer ' + state.session.accessToken;
-      const res = await fetch(BACKEND_URL + path, {
-        method,
-        headers,
-        body: body ? JSON.stringify(body) : undefined
-      });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.message || data.error || 'Não foi possível completar a solicitação.');
-      return data;
+    function hideToast() {
+      var box = document.getElementById('toastBox');
+      if (box) box.className = 'wa-toast hidden';
     }
 
     function b64Random(len) {
-      const arr = crypto.getRandomValues(new Uint8Array(len));
-      let bin = '';
-      arr.forEach(b => bin += String.fromCharCode(b));
-      return btoa(bin);
-    }
-
-    function renderAvatar(avatarRef, nameFallback, small = true) {
-      const initial = ((nameFallback || 'N').trim()[0] || 'N').toUpperCase();
-      if (avatarRef && avatarRef.startsWith('data:image')) {
-        return `<div class="${small ? 'avatar-sm' : 'avatar-picker'}"><img src="${avatarRef}" alt="Avatar" /></div>`;
+      var chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
+      var raw = '';
+      for (var i = 0; i < len; i++) {
+        raw += chars.charAt(Math.floor(Math.random() * chars.length));
       }
-      return `<div class="${small ? 'avatar-sm' : 'avatar-picker'}"><span>${initial}</span></div>`;
+      return btoa(raw);
     }
 
-    function triggerAvatarPicker() {
-      document.getElementById('hiddenFilePicker').click();
+    async function api(path, method, body) {
+      var headers = {
+        'Content-Type': 'application/json',
+        'X-Nexo-Client': 'android-keystore-webview'
+      };
+      if (state.session && state.session.accessToken) {
+        headers['Authorization'] = 'Bearer ' + state.session.accessToken;
+      }
+      var res = await fetch(BACKEND_URL + path, {
+        method: method || 'GET',
+        headers: headers,
+        body: body ? JSON.stringify(body) : undefined
+      });
+      var data = await res.json();
+      if (!res.ok) {
+        throw new Error(data.message || data.error || 'Falha na comunicação com o servidor.');
+      }
+      return data;
     }
 
-    function handleAvatarFileSelected(event) {
-      const file = event.target.files && event.target.files[0];
+    function avatarHtml(imgData, nameFallback, large) {
+      var letter = ((nameFallback || 'N').trim().charAt(0) || 'N').toUpperCase();
+      var cls = large ? 'wa-avatar-lg' : 'wa-avatar';
+      if (imgData && imgData.indexOf('data:image') === 0) {
+        return '<div class="' + cls + '"><img src="' + imgData + '" alt="Foto" /></div>';
+      }
+      if (large) {
+        return '<div class="' + cls + '"><span>📷 Foto</span></div>';
+      }
+      return '<div class="' + cls + '"><span>' + letter + '</span></div>';
+    }
+
+    function openAvatarFileDialog() {
+      var input = document.getElementById('hiddenFilePicker');
+      if (input) input.click();
+    }
+
+    function onAvatarFileChosen(event) {
+      var file = event.target.files && event.target.files[0];
       if (!file) return;
-      const reader = new FileReader();
-      reader.onload = function(e) {
-        const img = new Image();
-        img.onload = function() {
-          const canvas = document.createElement('canvas');
-          const maxDim = 240;
-          let w = img.width;
-          let h = img.height;
-          if (w > h) { if (w > maxDim) { h = Math.round(h * maxDim / w); w = maxDim; } }
-          else { if (h > maxDim) { w = Math.round(w * maxDim / h); h = maxDim; } }
+      var reader = new FileReader();
+      reader.onload = function (e) {
+        var img = new Image();
+        img.onload = function () {
+          var canvas = document.createElement('canvas');
+          var maxD = 220;
+          var w = img.width;
+          var h = img.height;
+          if (w > h) { if (w > maxD) { h = Math.round(h * maxD / w); w = maxD; } }
+          else { if (h > maxD) { w = Math.round(w * maxD / h); h = maxD; } }
           canvas.width = w;
           canvas.height = h;
-          const ctx = canvas.getContext('2d');
+          var ctx = canvas.getContext('2d');
           ctx.drawImage(img, 0, 0, w, h);
-          state.avatarDataUrl = canvas.toDataURL('image/jpeg', 0.82);
+          state.avatarDataUrl = canvas.toDataURL('image/jpeg', 0.8);
           render();
         };
         img.src = e.target.result;
@@ -233,465 +358,450 @@
       reader.readAsDataURL(file);
     }
 
-    function connectRealtimeWs() {
-      if (!state.session?.accessToken) return;
-      if (state.ws) {
-        try { state.ws.close(); } catch (e) {}
+    function switchTab(tabName) {
+      hideToast();
+      state.screen = tabName;
+      render();
+      if (tabName === 'chats') {
+        syncConversations();
+      } else if (tabName === 'contacts') {
+        loadDefaultUsersDirectory();
       }
-      try {
-        const ws = new WebSocket(WS_URL + '?token=' + encodeURIComponent(state.session.accessToken));
-        state.ws = ws;
-        ws.onmessage = function(ev) {
-          try {
-            const frame = JSON.parse(ev.data);
-            if (frame.event === 'message:new' && frame.data) {
-              const cid = frame.data.conversationId;
-              let payload = { text: 'Mensagem criptografada' };
-              try {
-                payload = JSON.parse(atob(frame.data.encryptedEnvelope.ciphertext));
-              } catch (e) {}
-
-              if (!state.messagesByConv[cid]) state.messagesByConv[cid] = [];
-              if (!state.messagesByConv[cid].some(m => m.id === frame.data.messageId)) {
-                state.messagesByConv[cid].push({
-                  id: frame.data.messageId,
-                  out: frame.data.senderId === state.session.userId,
-                  text: payload.text || '',
-                  viewOnce: frame.data.viewOnce,
-                  label: payload.label || 'Mídia de Visualização Única',
-                  consumed: frame.data.deliveryStatus === 'consumed',
-                  ttl: frame.data.ephemeralTtlSeconds || 0,
-                  status: 'entregue'
-                });
-                render();
-              }
-            }
-          } catch (e) {}
-        };
-      } catch (e) {}
     }
 
-    async function syncConversations() {
-      if (!state.session?.accessToken) return;
-      try {
-        const [prof, convRes] = await Promise.all([
-          api('/api/profile', 'GET'),
-          api('/api/conversations', 'GET')
-        ]);
-        state.displayName = prof.displayName || state.displayName;
-        state.avatarDataUrl = prof.avatarCipherRef || state.avatarDataUrl;
-        state.session.displayName = state.displayName;
-        state.session.avatarCipherRef = state.avatarDataUrl;
-        Keystore.set('nexo_session', JSON.stringify(state.session));
-        state.conversations = convRes.conversations || [];
-        render();
-      } catch (e) {}
+    function updateNavigationChrome() {
+      var bottomNav = document.getElementById('bottomNav');
+      var fab = document.getElementById('fabNewChat');
+      var topBarLeft = document.getElementById('topBarLeft');
+      var topBarRight = document.getElementById('topBarRight');
+
+      var isAuthed = Boolean(state.session && !state.isLocked);
+      var inRootTab = isAuthed && (state.screen === 'chats' || state.screen === 'contacts' || state.screen === 'security' || state.screen === 'profile');
+
+      if (bottomNav) bottomNav.className = inRootTab ? 'wa-bottom-nav' : 'wa-bottom-nav hidden';
+      if (fab) fab.className = (isAuthed && state.screen === 'chats') ? 'wa-fab' : 'wa-fab hidden';
+
+      var tabs = ['Chats', 'Contacts', 'Security', 'Profile'];
+      for (var i = 0; i < tabs.length; i++) {
+        var el = document.getElementById('tab' + tabs[i]);
+        if (el) {
+          el.className = (state.screen === tabs[i].toLowerCase()) ? 'wa-tab active' : 'wa-tab';
+        }
+      }
+
+      if (state.screen === 'chatroom' && state.activeConv) {
+        var peer = state.activeConv.peer || {};
+        topBarLeft.innerHTML =
+          '<button class="wa-icon-btn" style="color:var(--wa-text);margin-right:4px;" onclick="switchTab(\'chats\')">←</button>' +
+          avatarHtml(peer.avatarCipherRef, peer.displayName, false).replace('width: 52px; height: 52px;', 'width:38px;height:38px;') +
+          '<div style="margin-left:4px;"><div style="font-size:16px;font-weight:700;">' + (peer.displayName || peer.nexoId || 'Contato') + '</div>' +
+          '<div style="font-size:11px;color:var(--wa-green);font-weight:500;">🔒 criptografia ponta a ponta</div></div>';
+        topBarRight.innerHTML =
+          '<button class="wa-icon-btn" onclick="state.screen=\'ephemeral_config\';render();" title="Mensagens Temporárias">⏱</button>' +
+          '<button class="wa-icon-btn" onclick="state.screen=\'safety_number\';render();" title="Código de Segurança">🛡</button>' +
+          '<button class="wa-icon-btn" onclick="deleteCurrentConversation()" title="Apagar conversa">🗑</button>';
+      } else if (!inRootTab && state.screen !== 'phone_entry') {
+        topBarLeft.innerHTML = '<button class="wa-icon-btn" style="color:var(--wa-text);margin-right:6px;" onclick="goBackScreen()">←</button><span>NEXO</span>';
+        topBarRight.innerHTML = '<span style="font-size:12px;color:var(--wa-green);font-weight:700;">🔒 E2EE</span>';
+      } else {
+        topBarLeft.innerHTML = '<span>NEXO</span>';
+        topBarRight.innerHTML = isAuthed
+          ? '<button class="wa-icon-btn" onclick="switchTab(\'contacts\')">🔍</button>' +
+            '<button class="wa-icon-btn" onclick="switchTab(\'security\')">🛡</button>' +
+            '<button class="wa-icon-btn" onclick="switchTab(\'profile\')">👤</button>'
+          : '<span style="font-size:12px;color:var(--wa-green);font-weight:700;">🔒 E2EE</span>';
+      }
+    }
+
+    function goBackScreen() {
+      if (state.screen === 'key_verification') {
+        state.screen = 'phone_entry';
+      } else if (state.screen === 'ephemeral_config' || state.screen === 'safety_number' || state.screen === 'media_viewer') {
+        state.screen = 'chatroom';
+      } else {
+        state.screen = state.session ? 'chats' : 'phone_entry';
+      }
+      render();
     }
 
     function render() {
-      const root = document.getElementById('appRoot');
-      const left = document.getElementById('headerLeft');
-
-      if (state.history.length > 0 && !state.isLocked && state.screen !== 'main' && state.screen !== 'phone_entry') {
-        left.innerHTML = '<span style="color:var(--emerald);cursor:pointer;" onclick="back()">← Voltar</span>';
-      } else {
-        left.innerHTML = '<div class="dot"></div><span>NEXO</span>';
-      }
+      updateNavigationChrome();
+      var root = document.getElementById('appRoot');
+      if (!root) return;
 
       if (state.isLocked) {
-        document.getElementById('headerTitle').textContent = 'Bloqueio de Segurança';
-        root.innerHTML = `
-          <div class="card" style="margin-top:32px;text-align:center;">
-            <div class="pill" style="display:inline-block;margin-bottom:12px;">PROTEGIDO POR PIN</div>
-            <h2 class="hero">NEXO Bloqueado</h2>
-            <p class="sub">Digite seu PIN de segurança para acessar suas conversas.</p>
-            <input id="unlockPin" type="password" inputmode="numeric" maxlength="8" placeholder="PIN (4 a 8 dígitos)" />
-            <button class="btn" onclick="unlockWithPin()">Desbloquear</button>
-          </div>
-        `;
+        root.innerHTML =
+          '<div class="wa-container" style="margin-top:36px;text-align:center;">' +
+            '<div style="font-size:44px;margin-bottom:12px;">🔐</div>' +
+            '<h2 style="margin-bottom:8px;">NEXO Bloqueado por PIN</h2>' +
+            '<p style="color:var(--wa-sub);font-size:13.5px;margin-bottom:18px;">Digite seu PIN para desbloquear suas conversas.</p>' +
+            '<input id="unlockPinInput" type="password" inputmode="numeric" maxlength="8" class="wa-input" placeholder="PIN (4 a 8 dígitos)" style="text-align:center;font-size:20px;letter-spacing:6px;" />' +
+            '<button class="wa-btn" onclick="unlockWithPin()">Desbloquear</button>' +
+          '</div>';
         return;
       }
 
-      // TELA 1: ENTRADA DO NÚMERO DE TELEFONE
+      // 1. PHONE NUMBER LOGIN (WhatsApp Style)
       if (state.screen === 'phone_entry') {
-        document.getElementById('headerTitle').textContent = 'Acesso Privado';
-        root.innerHTML = `
-          <div style="margin-top:10px;">
-            <div class="pill" style="display:inline-block;margin-bottom:12px;">CRIPTOGRAFIA PONTA A PONTA</div>
-            <h1 class="hero">Bem-vindo ao NEXO</h1>
-            <p class="sub">Informe seu número de telefone para gerar seu código de acesso e validar sua palavra-chave secreta.</p>
-
-            <div class="card">
-              <div class="card-label">Número de Telefone</div>
-              <div class="row" style="margin-top:8px;">
-                <select id="dialSelect" style="width:115px;margin-bottom:0;">
-                  <option value="+55" ${state.countryDial === '+55' ? 'selected' : ''}>BR +55</option>
-                  <option value="+351" ${state.countryDial === '+351' ? 'selected' : ''}>PT +351</option>
-                  <option value="+1" ${state.countryDial === '+1' ? 'selected' : ''}>US +1</option>
-                  <option value="+41" ${state.countryDial === '+41' ? 'selected' : ''}>CH +41</option>
-                </select>
-                <input id="phoneInput" type="tel" placeholder="DDD + Número" value="${state.phone}" style="margin-bottom:0;" />
-              </div>
-            </div>
-
-            <button class="btn" onclick="handlePhoneContinue()">Continuar</button>
-          </div>
-        `;
+        root.innerHTML =
+          '<div class="wa-container">' +
+            '<div style="text-align:center;margin-bottom:20px;">' +
+              '<h2 style="font-size:20px;font-weight:700;color:var(--wa-text);margin-bottom:8px;">Insira seu número de telefone</h2>' +
+              '<p style="font-size:13.5px;color:var(--wa-sub);line-height:1.45;">O NEXO verificará no banco se seu número já está registrado e gerará seu código de acesso.</p>' +
+            '</div>' +
+            '<div class="wa-card">' +
+              '<div class="wa-label">País e Número de Telefone</div>' +
+              '<div style="display:flex;gap:8px;">' +
+                '<select id="dialSelect" class="wa-input" style="width:110px;margin-bottom:0;">' +
+                  '<option value="+55">BR +55</option>' +
+                  '<option value="+351">PT +351</option>' +
+                  '<option value="+1">US +1</option>' +
+                  '<option value="+41">CH +41</option>' +
+                '</select>' +
+                '<input id="phoneInput" type="tel" class="wa-input" placeholder="DDD + Número" value="' + state.phone + '" style="margin-bottom:0;flex:1;" />' +
+              '</div>' +
+            '</div>' +
+            '<button class="wa-btn" onclick="handlePhoneContinue()">Avançar</button>' +
+          '</div>';
         return;
       }
 
-      // TELA 2: VERIFICAÇÃO DO CÓDIGO GERADO + PALAVRA-CHAVE SOBERANA (+ NOME E FOTO PARA NOVOS USUÁRIOS)
+      // 2. GENERATED CODE + SOVEREIGN PASSPHRASE (+ NAME & PHOTO IF NEW)
       if (state.screen === 'key_verification') {
-        document.getElementById('headerTitle').textContent = state.accountExists ? 'Confirmar Identidade' : 'Criar Conta Segura';
-        root.innerHTML = `
-          <div class="code-display">
-            <div class="card-label" style="color:var(--emerald);">CÓDIGO DE ACESSO GERADO</div>
-            <div class="code-digits">${state.generatedCode}</div>
-          </div>
-
-          ${state.accountExists ? `
-            <div class="card">
-              <div class="card-title">Número Já Cadastrado</div>
-              <p class="card-body" style="margin-bottom:14px;">
-                Este número já possui uma conta protegida no NEXO. Digite sua <strong>Palavra-Chave Secreta</strong> para recuperar o acesso.
-              </p>
-              <div class="card-label">Código de Acesso</div>
-              <input id="codeInput" type="tel" maxlength="6" value="${state.generatedCode}" style="text-align:center;font-weight:800;letter-spacing:4px;" />
-              <div class="card-label">Sua Palavra-Chave Secreta</div>
-              <input id="passphraseInput" type="password" placeholder="Digite sua palavra-chave cadastrada" />
-            </div>
-            <button class="btn" onclick="completeAuthentication()">Confirmar Chave e Entrar</button>
-          ` : `
-            <div class="card">
-              <div class="card-title" style="text-align:center;">Seu Perfil NEXO</div>
-              <p class="card-body" style="text-align:center;margin-bottom:14px;">Escolha uma foto e um nome para que outros usuários possam encontrar você.</p>
-
-              <div class="avatar-picker" onclick="triggerAvatarPicker()">
-                ${state.avatarDataUrl
-                  ? `<img src="${state.avatarDataUrl}" alt="Foto" />`
-                  : `<span style="color:var(--emerald);font-size:12px;font-weight:700;text-align:center;">+ Foto</span>`}
-              </div>
-
-              <div class="card-label">Seu Nome</div>
-              <input id="regNameInput" type="text" maxlength="48" placeholder="Como você quer ser chamado" value="${state.displayName}" />
-
-              <div class="card-label">Código de Acesso Gerado</div>
-              <input id="codeInput" type="tel" maxlength="6" value="${state.generatedCode}" style="text-align:center;font-weight:800;letter-spacing:4px;" />
-
-              <div class="card-label">Crie sua Palavra-Chave Secreta</div>
-              <input id="passphraseInput" type="password" placeholder="Crie uma palavra-chave (mín. 4 caracteres)" />
-
-              <div class="card-label">Confirme sua Palavra-Chave</div>
-              <input id="passphraseConfirmInput" type="password" placeholder="Repita a palavra-chave" />
-              <p class="card-body" style="font-size:12px;color:var(--emerald);">
-                Importante: Guarde esta palavra-chave. Você só poderá registrar este número novamente se tiver essa chave.
-              </p>
-            </div>
-            <button class="btn" onclick="completeAuthentication()">Salvar Palavra-Chave e Criar Conta</button>
-          `}
-        `;
+        if (state.accountExists) {
+          root.innerHTML =
+            '<div class="wa-container">' +
+              '<div class="wa-code-box">' +
+                '<div class="wa-label" style="margin:0;">SEU CÓDIGO GERADO</div>' +
+                '<div class="wa-code-digits">' + state.generatedCode + '</div>' +
+              '</div>' +
+              '<div class="wa-card">' +
+                '<h3 style="font-size:17px;margin-bottom:6px;">Número já cadastrado</h3>' +
+                '<p style="font-size:13px;color:var(--wa-sub);margin-bottom:14px;">Para entrar novamente neste número, informe sua <strong>Palavra-Chave Secreta</strong> cadastrada.</p>' +
+                '<div class="wa-label">Código de 6 Dígitos</div>' +
+                '<input id="codeInput" type="tel" maxlength="6" class="wa-input" value="' + state.generatedCode + '" style="text-align:center;font-weight:800;letter-spacing:4px;" />' +
+                '<div class="wa-label">Sua Palavra-Chave Secreta</div>' +
+                '<input id="passphraseInput" type="password" class="wa-input" placeholder="Digite sua palavra-chave" />' +
+              '</div>' +
+              '<button class="wa-btn" onclick="completeAuthentication()">Confirmar Palavra-Chave e Entrar</button>' +
+            '</div>';
+        } else {
+          root.innerHTML =
+            '<div class="wa-container">' +
+              '<div class="wa-code-box">' +
+                '<div class="wa-label" style="margin:0;">SEU CÓDIGO GERADO</div>' +
+                '<div class="wa-code-digits">' + state.generatedCode + '</div>' +
+              '</div>' +
+              '<div class="wa-card">' +
+                '<h3 style="font-size:17px;text-align:center;margin-bottom:4px;">Configurar Perfil e Palavra-Chave</h3>' +
+                '<p style="font-size:12.5px;color:var(--wa-sub);text-align:center;margin-bottom:14px;">Adicione seu nome e foto para que contatos encontrem você, e crie sua palavra-chave secreta.</p>' +
+                '<div onclick="openAvatarFileDialog()">' + avatarHtml(state.avatarDataUrl, state.displayName, true) + '</div>' +
+                '<div class="wa-label">Seu Nome</div>' +
+                '<input id="regNameInput" type="text" maxlength="48" class="wa-input" placeholder="Digite seu nome" value="' + state.displayName + '" />' +
+                '<div class="wa-label">Código Gerado</div>' +
+                '<input id="codeInput" type="tel" maxlength="6" class="wa-input" value="' + state.generatedCode + '" style="text-align:center;font-weight:800;letter-spacing:4px;" />' +
+                '<div class="wa-label">Crie sua Palavra-Chave Secreta</div>' +
+                '<input id="passphraseInput" type="password" class="wa-input" placeholder="Crie uma palavra-chave (mín. 4 caracteres)" />' +
+                '<div class="wa-label">Confirme sua Palavra-Chave</div>' +
+                '<input id="passphraseConfirmInput" type="password" class="wa-input" placeholder="Repita a palavra-chave" />' +
+                '<p style="font-size:12px;color:var(--wa-green);line-height:1.4;">⚠️ Guarde esta palavra-chave! Você só poderá registrar este número novamente se tiver essa chave.</p>' +
+              '</div>' +
+              '<button class="wa-btn" onclick="completeAuthentication()">Salvar Palavra-Chave e Entrar</button>' +
+            '</div>';
+        }
         return;
       }
 
-      // TELA 3: LISTA PRINCIPAL DE CONVERSAS
-      if (state.screen === 'main') {
-        document.getElementById('headerTitle').textContent = 'Conversas';
-        const convHtml = state.conversations.length === 0
-          ? `<div class="card" style="text-align:center;padding:28px 20px;">
-               <div class="card-title">Nenhuma conversa iniciada</div>
-               <p class="card-body" style="margin-bottom:16px;">Encontre contatos pelo nome ou pelo identificador NEXO para conversar com criptografia ponta a ponta.</p>
-               <button class="btn" onclick="nav('search')">Encontrar Usuários</button>
-             </div>`
-          : state.conversations.map((c, idx) => `
-              <div class="card row" style="cursor:pointer;" onclick="openConv(${idx})">
-                ${renderAvatar(c.peer?.avatarCipherRef, c.peer?.displayName, true)}
-                <div style="flex:1;min-width:0;">
-                  <div class="row">
-                    <div class="card-title" style="margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">
-                      ${c.peer?.displayName || c.peer?.nexoId}
-                    </div>
-                    ${c.ephemeralTtlSeconds ? `<div class="pill">⏱ ${c.ephemeralTtlSeconds}s</div>` : ''}
-                  </div>
-                  <div class="card-body" style="margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">
-                    🔒 Conversa criptografada ponta a ponta
-                  </div>
-                </div>
-              </div>
-            `).join('');
+      // 3. WHATSAPP-STYLE CHATS TAB
+      if (state.screen === 'chats') {
+        var listHtml = '';
+        if (state.conversations.length === 0) {
+          listHtml =
+            '<div style="text-align:center;padding:56px 24px;">' +
+              '<div style="font-size:42px;margin-bottom:12px;">💬</div>' +
+              '<h3 style="font-size:17px;margin-bottom:6px;">Comece a conversar no NEXO</h3>' +
+              '<p style="font-size:13.5px;color:var(--wa-sub);margin-bottom:20px;line-height:1.45;">Toque no botão abaixo para procurar amigos pelo <strong>Nome</strong> ou Identificador NEXO.</p>' +
+              '<button class="wa-btn" style="max-width:240px;margin:0 auto;" onclick="switchTab(\'contacts\')">Encontrar Usuários</button>' +
+            '</div>';
+        } else {
+          for (var i = 0; i < state.conversations.length; i++) {
+            var c = state.conversations[i];
+            var peer = c.peer || {};
+            var cid = c.id;
+            var msgs = state.messagesByConv[cid] || [];
+            var lastMsg = msgs.length > 0 ? msgs[msgs.length - 1] : null;
+            var previewText = lastMsg
+              ? (lastMsg.viewOnce ? '📷 Mídia de visualização única' : lastMsg.text)
+              : '🔒 Conversa criptografada ponta a ponta';
 
-        root.innerHTML = `
-          <div class="chips" style="margin:-18px -18px 16px -18px;">
-            <span class="chip" onclick="nav('search')">🔍 Buscar Usuários</span>
-            <span class="chip" onclick="nav('profile')">👤 Meu Perfil & Foto</span>
-            <span class="chip" onclick="nav('qr')">📱 Meu QR / ID</span>
-            <span class="chip" onclick="nav('privacy')">🛡 Privacidade</span>
-            <span class="chip" onclick="nav('security')">🔐 PIN & Segurança</span>
-          </div>
-
-          <div class="card row" style="cursor:pointer;" onclick="nav('profile')">
-            ${renderAvatar(state.avatarDataUrl, state.displayName, true)}
-            <div style="flex:1;">
-              <div class="card-title" style="margin:0;">${state.displayName || 'Meu Perfil'}</div>
-              <div class="mono" style="font-size:13px;">${state.session?.nexoId || ''}</div>
-            </div>
-            <span style="color:var(--emerald);font-size:12px;font-weight:700;">Editar →</span>
-          </div>
-
-          ${convHtml}
-        `;
-        return;
-      }
-
-      // TELA 4: PESQUISA DE USUÁRIOS POR NOME OU ID
-      if (state.screen === 'search') {
-        document.getElementById('headerTitle').textContent = 'Encontrar Usuários';
-        root.innerHTML = `
-          <h2 class="hero">Buscar Contato</h2>
-          <p class="sub">Pesquise pelo <strong>Nome</strong> da pessoa ou pelo Identificador NEXO (<code>nx_...</code>).</p>
-          <div class="row">
-            <input id="searchInput" placeholder="Digite o nome ou nx_..." style="margin-bottom:0;" />
-            <button class="btn" style="width:110px;margin-bottom:0;" onclick="runUserSearch()">Buscar</button>
-          </div>
-          <div id="searchResultsBox" style="margin-top:16px;"></div>
-        `;
-        return;
-      }
-
-      // TELA 5: MEU PERFIL (EDITAR NOME E FOTO)
-      if (state.screen === 'profile') {
-        document.getElementById('headerTitle').textContent = 'Meu Perfil';
-        root.innerHTML = `
-          <div class="card" style="text-align:center;padding:22px;">
-            <div class="avatar-picker" onclick="triggerAvatarPicker()">
-              ${state.avatarDataUrl
-                ? `<img src="${state.avatarDataUrl}" alt="Foto" />`
-                : `<span style="color:var(--emerald);font-size:12px;font-weight:700;">Trocar Foto</span>`}
-            </div>
-            <button class="btn btn-sec" style="width:auto;padding:8px 16px;font-size:12px;margin-bottom:16px;" onclick="triggerAvatarPicker()">Selecionar Nova Foto</button>
-
-            <div style="text-align:left;">
-              <div class="card-label">Seu Nome de Exibição</div>
-              <input id="editNameInput" type="text" maxlength="48" value="${state.displayName}" placeholder="Seu nome" />
-
-              <div class="card-label">Seu Identificador Exclusivo NEXO</div>
-              <div class="mono" style="margin-bottom:12px;">${state.session?.nexoId || ''}</div>
-            </div>
-
-            <button class="btn" onclick="saveProfileChanges()">Salvar Nome e Foto</button>
-          </div>
-
-          <button class="btn btn-danger" onclick="logoutAccount()">Sair da Conta</button>
-        `;
-        return;
-      }
-
-      // TELA 6: CHAT INDIVIDUAL CRIPTOGRAFADO
-      if (state.screen === 'chat' && state.activeConv) {
-        const cid = state.activeConv.id;
-        const msgs = state.messagesByConv[cid] || [];
-        document.getElementById('headerTitle').textContent = state.activeConv.peer?.displayName || 'Conversa';
-
-        const msgsHtml = msgs.map((m, i) => `
-          <div class="bubble ${m.out ? 'bubble-out' : 'bubble-in'}">
-            ${m.viewOnce
-              ? `<div style="cursor:pointer;" onclick="openViewOnce('${cid}', ${i})">
-                   <div style="color:var(--cyan);font-weight:700;">${m.consumed ? '🔥 Mídia de Visualização Única Destruída' : '📷 ' + m.label + ' (Toque para abrir 1x)'}</div>
-                   <div style="font-size:11px;color:var(--secondary);margin-top:3px;">${m.consumed ? 'Consumida e removida' : 'Visualização única • Protegida contra print'}</div>
-                 </div>`
-            : `<div>${m.text}</div>`
+            listHtml +=
+              '<div class="wa-chat-row" onclick="openConversationIndex(' + i + ')">' +
+                avatarHtml(peer.avatarCipherRef, peer.displayName, false) +
+                '<div class="wa-chat-info">' +
+                  '<div class="wa-chat-top">' +
+                    '<div class="wa-chat-name">' + (peer.displayName || peer.nexoId || 'Contato') + '</div>' +
+                    '<div class="wa-chat-time">' + (c.ephemeralTtlSeconds ? ('⏱ ' + c.ephemeralTtlSeconds + 's') : 'Agora') + '</div>' +
+                  '</div>' +
+                  '<div class="wa-chat-bottom">' +
+                    '<div class="wa-chat-preview"><span class="wa-ticks">✓✓</span> <span>' + previewText + '</span></div>' +
+                    (c.unreadCount ? '<div class="wa-unread-badge">' + c.unreadCount + '</div>' : '') +
+                  '</div>' +
+                '</div>' +
+              '</div>';
           }
-            <div style="font-size:10px;color:var(--muted);margin-top:6px;text-align:right;">
-              ${m.ttl ? `⏱ ${m.ttl}s • ` : ''}${m.status}
-            </div>
-          </div>
-        `).join('');
+        }
 
-        root.innerHTML = `
-          <div class="chips" style="margin:-18px -18px 14px -18px;justify-content:space-between;">
-            <span class="chip" onclick="nav('safety_number')">🛡 Código de Segurança</span>
-            <span class="chip" onclick="nav('ephemeral_config')">⏱ Expiração: ${state.ephemeralTtl}s</span>
-            <span class="chip" onclick="clearChatHistory('${cid}')">🗑 Limpar</span>
-          </div>
-          <div style="min-height:280px;margin-bottom:14px;">
-            ${msgsHtml || '<p class="sub" style="text-align:center;margin-top:40px;">Criptografia ponta a ponta ativa. Envie uma mensagem ou mídia de visualização única.</p>'}
-          </div>
-          <div class="row" style="margin-bottom:10px;">
-            <span class="chip" onclick="sendViewOnce('Foto de Visualização Única')">📷 Foto 1x</span>
-            <span class="chip" onclick="sendViewOnce('Vídeo de Visualização Única')">🎬 Vídeo 1x</span>
-            <span class="chip" onclick="sendViewOnce('Áudio de Reprodução Única')">🎙 Áudio 1x</span>
-          </div>
-          <div class="row">
-            <input id="msgInput" placeholder="Mensagem criptografada..." style="margin-bottom:0;" />
-            <button class="btn" style="width:96px;margin-bottom:0;" onclick="sendTextMsg()">Enviar</button>
-          </div>
-        `;
+        root.innerHTML =
+          '<div class="wa-filters">' +
+            '<div class="wa-filter-pill active">Todas</div>' +
+            '<div class="wa-filter-pill" onclick="switchTab(\'contacts\')">Encontrar Pessoas</div>' +
+            '<div class="wa-filter-pill" onclick="switchTab(\'security\')">Criptografia E2EE</div>' +
+          '</div>' +
+          listHtml;
         return;
       }
 
-      // TELA 7: VISUALIZADOR DE MÍDIA 1X
+      // 4. FIND USERS BY NAME & PHOTO TAB
+      if (state.screen === 'contacts') {
+        var resultsHtml = '';
+        if (state.searchResults.length === 0) {
+          resultsHtml = '<p style="text-align:center;color:var(--wa-sub);font-size:13.5px;margin-top:24px;">Digite o nome de um usuário acima e toque em Buscar.</p>';
+        } else {
+          for (var j = 0; j < state.searchResults.length; j++) {
+            var u = state.searchResults[j];
+            resultsHtml +=
+              '<div class="wa-chat-row" onclick="startConvWith(\'' + u.nexoId + '\')">' +
+                avatarHtml(u.avatarCipherRef, u.displayName, false) +
+                '<div class="wa-chat-info">' +
+                  '<div class="wa-chat-name">' + u.displayName + '</div>' +
+                  '<div class="wa-chat-preview" style="color:var(--wa-green);font-size:12.5px;">ID: ' + u.nexoId + ' • Toque para conversar</div>' +
+                '</div>' +
+                '<button class="wa-btn" style="width:auto;padding:8px 14px;margin:0;font-size:13px;">Conversar</button>' +
+              '</div>';
+          }
+        }
+
+        root.innerHTML =
+          '<div class="wa-container" style="padding-bottom:6px;">' +
+            '<div style="display:flex;gap:8px;">' +
+              '<input id="searchInput" class="wa-input" placeholder="Pesquisar por nome ou nx_..." style="margin-bottom:0;flex:1;" />' +
+              '<button class="wa-btn" style="width:100px;margin-bottom:0;" onclick="runUserSearch()">Buscar</button>' +
+            '</div>' +
+          '</div>' +
+          '<div>' + resultsHtml + '</div>';
+        return;
+      }
+
+      // 5. INDIVIDUAL WHATSAPP-STYLE CHAT ROOM
+      if (state.screen === 'chatroom' && state.activeConv) {
+        var convId = state.activeConv.id;
+        var chatMsgs = state.messagesByConv[convId] || [];
+        var bubblesHtml = '';
+
+        for (var k = 0; k < chatMsgs.length; k++) {
+          var m = chatMsgs[k];
+          var bubbleCls = m.out ? 'wa-bubble out' : 'wa-bubble in';
+          var innerContent = '';
+
+          if (m.viewOnce) {
+            innerContent =
+              '<div class="wa-viewonce-pill" onclick="openViewOnce(\'' + convId + '\', ' + k + ')">' +
+                '<div class="wa-once-icon">' + (m.consumed ? '✓' : '1') + '</div>' +
+                '<span style="font-weight:600;color:' + (m.consumed ? 'var(--wa-sub)' : 'var(--wa-text)') + ';">' +
+                  (m.consumed ? 'Aberta' : m.label) +
+                '</span>' +
+              '</div>';
+          } else {
+            innerContent = '<div>' + m.text + '</div>';
+          }
+
+          bubblesHtml +=
+            '<div class="' + bubbleCls + '">' +
+              innerContent +
+              '<div class="wa-bubble-meta">' +
+                (m.ttl ? ('<span>⏱ ' + m.ttl + 's</span>') : '') +
+                '<span>' + (m.time || 'agora') + '</span>' +
+                (m.out ? '<span class="wa-ticks">✓✓</span>' : '') +
+              '</div>' +
+            '</div>';
+        }
+
+        root.innerHTML =
+          '<div class="wa-chatroom">' +
+            '<div class="wa-messages-list">' +
+              '<div class="wa-e2ee-banner">🔒 As mensagens e mídias são protegidas com a criptografia ponta a ponta do NEXO. Ninguém fora desta conversa pode lê-las ou ouvi-las.</div>' +
+              bubblesHtml +
+            '</div>' +
+            '<div style="display:flex;gap:8px;padding:4px 12px;background:var(--wa-bg);">' +
+              '<span class="wa-filter-pill" onclick="sendViewOnce(\'Foto\')">📷 Foto 1x</span>' +
+              '<span class="wa-filter-pill" onclick="sendViewOnce(\'Vídeo\')">🎬 Vídeo 1x</span>' +
+              '<span class="wa-filter-pill" onclick="sendViewOnce(\'Mensagem de Voz\')">🎙 Áudio 1x</span>' +
+            '</div>' +
+            '<div class="wa-composer">' +
+              '<div class="wa-composer-box">' +
+                '<input id="msgInput" class="wa-composer-input" placeholder="Mensagem" />' +
+              '</div>' +
+              '<button class="wa-send-circle" onclick="sendTextMsg()">➤</button>' +
+            '</div>' +
+          '</div>';
+        return;
+      }
+
+      // 6. VIEW-ONCE MEDIA VIEWER
       if (state.screen === 'media_viewer' && state.activeMedia) {
-        document.getElementById('headerTitle').textContent = 'Visualização Única';
-        root.innerHTML = `
-          <div class="card" style="border-color:var(--danger);background:var(--danger-dim);">
-            <div style="color:var(--danger);font-weight:800;font-size:12px;text-align:center;">
-              CAPTURA E GRAVAÇÃO DE TELA BLOQUEADAS
-            </div>
-          </div>
-          <div class="card" style="text-align:center;padding:28px;border-color:var(--cyan);">
-            <h2 class="hero">${state.activeMedia.label}</h2>
-            <p class="mono">Criptografia Ponta a Ponta Ativa</p>
-            <p class="card-body" style="margin-top:12px;">
-              Este conteúdo não é salvo na galeria e será destruído permanentemente ao fechar.
-            </p>
-          </div>
-          <button class="btn btn-danger" onclick="consumeAndDestroyMedia()">Fechar e Destruir Agora</button>
-        `;
+        root.innerHTML =
+          '<div class="wa-container" style="text-align:center;margin-top:20px;">' +
+            '<div class="wa-card" style="border-color:var(--wa-green);">' +
+              '<div class="wa-once-icon" style="margin:0 auto 12px;width:44px;height:44px;border-radius:22px;font-size:18px;">1</div>' +
+              '<h2 style="margin-bottom:8px;">' + state.activeMedia.label + ' de Visualização Única</h2>' +
+              '<p style="color:var(--wa-sub);font-size:13.5px;margin-bottom:16px;">Captura de tela bloqueada por FLAG_SECURE. Este conteúdo não é salvo na galeria e será destruído ao fechar.</p>' +
+            '</div>' +
+            '<button class="wa-btn wa-btn-danger" onclick="consumeAndDestroyMedia()">Fechar e Destruir Mídia</button>' +
+          '</div>';
         return;
       }
 
-      // TELA 8: CONFIGURAÇÃO DE MENSAGENS TEMPORÁRIAS
+      // 7. EPHEMERAL MESSAGES CONFIG
       if (state.screen === 'ephemeral_config') {
-        document.getElementById('headerTitle').textContent = 'Mensagens Temporárias';
-        const presets = [
-          { l: 'Desativado', s: 0 }, { l: '30 segundos', s: 30 }, { l: '1 minuto', s: 60 },
-          { l: '5 minutos', s: 300 }, { l: '15 minutos', s: 900 }, { l: '1 hora', s: 3600 },
-          { l: '6 horas', s: 21600 }, { l: '12 horas', s: 43200 }, { l: '24 horas', s: 86400 },
-          { l: '7 dias', s: 604800 }
+        var opts = [
+          { l: 'Desativadas', s: 0 }, { l: '30 segundos', s: 30 }, { l: '1 minuto', s: 60 },
+          { l: '5 minutos', s: 300 }, { l: '1 hora', s: 3600 }, { l: '24 horas', s: 86400 }, { l: '7 dias', s: 604800 }
         ];
-        root.innerHTML = `
-          <h2 class="hero">Expiração Automática</h2>
-          <p class="sub">Defina em quanto tempo as mensagens desaparecem após serem lidas.</p>
-          ${presets.map(p => `
-            <div class="card row" style="cursor:pointer;" onclick="setTtl(${p.s})">
-              <div class="card-title" style="margin:0;">${p.l}</div>
-              <div style="color:var(--emerald);font-weight:700;">${state.ephemeralTtl === p.s ? '✓ Ativo' : 'Selecionar'}</div>
-            </div>
-          `).join('')}
-        `;
+        var rows = '';
+        for (var p = 0; p < opts.length; p++) {
+          var o = opts[p];
+          rows +=
+            '<div class="wa-chat-row" onclick="setTtl(' + o.s + ')">' +
+              '<div class="wa-chat-info"><div class="wa-chat-name">' + o.l + '</div></div>' +
+              '<div style="color:var(--wa-green);font-weight:800;">' + (state.ephemeralTtl === o.s ? '✓' : '') + '</div>' +
+            '</div>';
+        }
+        root.innerHTML =
+          '<div class="wa-container"><h3 style="margin-bottom:6px;">Mensagens Temporárias</h3>' +
+          '<p style="color:var(--wa-sub);font-size:13px;">Para mais privacidade, as mensagens desaparecerão automaticamente após o tempo escolhido.</p></div>' +
+          rows;
         return;
       }
 
-      // TELA 9: CÓDIGO DE SEGURANÇA DE 60 DÍGITOS
+      // 8. SAFETY NUMBER (60 DIGITS)
       if (state.screen === 'safety_number') {
-        document.getElementById('headerTitle').textContent = 'Código de Segurança';
-        root.innerHTML = `
-          <h2 class="hero">Verificação de Identidade</h2>
-          <p class="sub">Compare os 60 dígitos abaixo com seu contato para confirmar a autenticidade da criptografia ponta a ponta.</p>
-          <div class="card" style="text-align:center;border-color:var(--emerald);">
-            <div class="mono" style="color:var(--emerald);font-size:18px;line-height:1.8;letter-spacing:2px;">
-              49201 83746 19283 74650<br/>
-              91827 36455 10293 84756<br/>
-              65748 39201 56473 82910
-            </div>
-          </div>
-          <button class="btn" onclick="showAlert('Contato verificado com sucesso ✓');back();">Confirmar Verificação ✓</button>
-        `;
+        root.innerHTML =
+          '<div class="wa-container" style="text-align:center;">' +
+            '<h3 style="margin-bottom:8px;">Verificar Código de Segurança</h3>' +
+            '<p style="color:var(--wa-sub);font-size:13px;margin-bottom:16px;">Compare os números abaixo com o aparelho do seu contato para confirmar a criptografia ponta a ponta.</p>' +
+            '<div class="wa-code-box">' +
+              '<div style="font-family:monospace;font-size:17px;color:var(--wa-green);line-height:1.8;letter-spacing:2px;font-weight:700;">' +
+                '49201 83746 19283 74650<br/>91827 36455 10293 84756<br/>65748 39201 56473 82910' +
+              '</div>' +
+            '</div>' +
+            '<button class="wa-btn" onclick="showToast(\'Identidade verificada ✓\');goBackScreen();">Marcar como Verificado</button>' +
+          '</div>';
         return;
       }
 
-      // TELA 10: MEU QR CODE E IDENTIFICADOR
-      if (state.screen === 'qr') {
-        document.getElementById('headerTitle').textContent = 'Minha Identidade NEXO';
-        root.innerHTML = `
-          <div class="card" style="text-align:center;padding:24px;border-color:var(--cyan);">
-            ${renderAvatar(state.avatarDataUrl, state.displayName, false)}
-            <div class="card-title" style="font-size:20px;">${state.displayName}</div>
-            <div class="mono" style="font-size:20px;margin-top:8px;">${state.session?.nexoId || ''}</div>
-            <p class="card-body" style="margin-top:12px;word-break:break-all;">Impressão Digital da Chave:<br/>${state.identityFp}</p>
-          </div>
-          <p class="sub" style="text-align:center;">Compartilhe seu nome ou Identificador NEXO para que contatos encontrem você sem precisar do seu número de telefone.</p>
-        `;
-        return;
-      }
-
-      // TELA 11: PRIVACIDADE
-      if (state.screen === 'privacy') {
-        document.getElementById('headerTitle').textContent = 'Privacidade';
-        root.innerHTML = `
-          <div class="card row">
-            <div>
-              <div class="card-title">Proteção Contra Captura de Tela</div>
-              <div class="card-body">Bloqueia screenshots, gravação de tela e oculta o app na multitarefa.</div>
-            </div>
-            <button class="btn" style="width:110px;margin:0;" onclick="toggleFlagSecure()">${state.flagSecure ? 'ATIVO' : 'INATIVO'}</button>
-          </div>
-          <div class="card">
-            <div class="card-title">Notificações Privadas</div>
-            <div class="card-body">O conteúdo das mensagens e o nome do remetente nunca são exibidos na tela de bloqueio.</div>
-          </div>
-          <div class="card">
-            <div class="card-title">Número de Telefone Oculto</div>
-            <div class="card-body">Seu número jamais fica visível para outros usuários no seu perfil.</div>
-          </div>
-        `;
-        return;
-      }
-
-      // TELA 12: SEGURANÇA E PIN
+      // 9. SECURITY & PIN TAB
       if (state.screen === 'security') {
-        document.getElementById('headerTitle').textContent = 'PIN e Segurança';
-        root.innerHTML = `
-          <h2 class="hero">Bloqueio por PIN</h2>
-          <p class="sub">Exige seu PIN sempre que o aplicativo é fechado ou outra pessoa pega o celular.</p>
-          <input id="newPinInput" type="password" inputmode="numeric" maxlength="8" placeholder="Definir PIN (4 a 8 dígitos)" />
-          <button class="btn" onclick="saveNewPin()">Ativar PIN de Bloqueio</button>
-          ${state.pinHash ? `
-            <button class="btn btn-sec" onclick="state.isLocked=true;render();">Bloquear Aplicativo Agora</button>
-            <button class="btn btn-danger" onclick="Keystore.remove('nexo_pin_hash');state.pinHash=null;showAlert('PIN removido.');render();">Desativar PIN</button>
-          ` : ''}
-        `;
+        root.innerHTML =
+          '<div class="wa-container">' +
+            '<div class="wa-card">' +
+              '<div class="wa-label">Proteção de Tela Nativa</div>' +
+              '<div style="display:flex;justify-content:space-between;align-items:center;margin-top:6px;">' +
+                '<div style="font-size:14px;color:var(--wa-sub);flex:1;margin-right:10px;">Bloquear capturas de tela (Printscreen), gravação e ocultar na multitarefa.</div>' +
+                '<button class="wa-btn" style="width:95px;margin:0;padding:10px;" onclick="toggleFlagSecure()">' + (state.flagSecure ? 'ATIVO' : 'INATIVO') + '</button>' +
+              '</div>' +
+            '</div>' +
+            '<div class="wa-card">' +
+              '<div class="wa-label">Bloqueio do Aplicativo por PIN</div>' +
+              '<p style="font-size:13px;color:var(--wa-sub);margin-bottom:12px;">Protege suas conversas caso outra pessoa pegue seu celular.</p>' +
+              '<input id="newPinInput" type="password" inputmode="numeric" maxlength="8" class="wa-input" placeholder="Novo PIN (4 a 8 dígitos)" />' +
+              '<button class="wa-btn" onclick="saveNewPin()">Salvar PIN de Bloqueio</button>' +
+              (state.pinHash
+                ? '<button class="wa-btn wa-btn-sec" onclick="state.isLocked=true;render();">Bloquear Agora</button>' +
+                  '<button class="wa-btn wa-btn-danger" onclick="Keystore.remove(\'nexo_pin_hash\');state.pinHash=null;showToast(\'PIN removido.\');render();">Desativar PIN</button>'
+                : '') +
+            '</div>' +
+          '</div>';
+        return;
+      }
+
+      // 10. PROFILE TAB (EDIT NAME & PHOTO)
+      if (state.screen === 'profile') {
+        root.innerHTML =
+          '<div class="wa-container">' +
+            '<div class="wa-card" style="text-align:center;">' +
+              '<div onclick="openAvatarFileDialog()">' + avatarHtml(state.avatarDataUrl, state.displayName, true) + '</div>' +
+              '<button class="wa-btn wa-btn-sec" style="width:auto;padding:8px 18px;font-size:13px;margin-bottom:16px;" onclick="openAvatarFileDialog()">Alterar Foto de Perfil</button>' +
+              '<div style="text-align:left;">' +
+                '<div class="wa-label">Seu Nome</div>' +
+                '<input id="editNameInput" type="text" maxlength="48" class="wa-input" value="' + state.displayName + '" placeholder="Seu nome" />' +
+                '<div class="wa-label">Seu Identificador NEXO</div>' +
+                '<div style="font-family:monospace;font-size:15px;color:var(--wa-green);padding:8px 0 14px;">' + ((state.session && state.session.nexoId) ? state.session.nexoId : '') + '</div>' +
+              '</div>' +
+              '<button class="wa-btn" onclick="saveProfileChanges()">Salvar Nome e Foto</button>' +
+            '</div>' +
+            '<button class="wa-btn wa-btn-danger" onclick="logoutAccount()">Sair da Conta</button>' +
+          '</div>';
         return;
       }
     }
 
-    // PASSO 1: Verificar número no banco e gerar código
     async function handlePhoneContinue() {
-      state.countryDial = document.getElementById('dialSelect').value;
-      state.phone = document.getElementById('phoneInput').value.replace(/[^\d]/g, '');
-      if (state.phone.length < 8) return showAlert('Informe um número de telefone válido.', true);
+      var dialEl = document.getElementById('dialSelect');
+      var phoneEl = document.getElementById('phoneInput');
+      state.countryDial = dialEl ? dialEl.value : '+55';
+      state.phone = (phoneEl ? phoneEl.value : '').replace(/[^\d]/g, '');
+
+      if (state.phone.length < 8) {
+        return showToast('Informe um número de telefone válido com DDD.', true);
+      }
 
       try {
-        const res = await api('/api/auth/request-otp', 'POST', {
+        var res = await api('/api/auth/request-otp', 'POST', {
           countryCode: state.countryDial,
           phoneNumber: state.countryDial + state.phone
         });
         state.generatedCode = res.generatedCode || res.sandboxOtpCode || '';
         state.accountExists = Boolean(res.accountExists);
-        nav('key_verification');
+        state.screen = 'key_verification';
+        render();
       } catch (e) {
-        showAlert(e.message, true);
+        showToast(e.message, true);
       }
     }
 
-    // PASSO 2: Validar código + Palavra-Chave Secreta (e salvar nome/foto se novo cadastro)
     async function completeAuthentication() {
-      const code = (document.getElementById('codeInput')?.value || '').trim();
-      const passphrase = (document.getElementById('passphraseInput')?.value || '').trim();
+      var codeEl = document.getElementById('codeInput');
+      var passEl = document.getElementById('passphraseInput');
+      var code = (codeEl ? codeEl.value : '').trim();
+      var passphrase = (passEl ? passEl.value : '').trim();
 
       if (!/^\d{6}$/.test(code)) {
-        return showAlert('Informe o código de 6 dígitos.', true);
+        return showToast('Informe o código de 6 dígitos.', true);
       }
       if (passphrase.length < 4) {
-        return showAlert('A palavra-chave deve ter pelo menos 4 caracteres.', true);
+        return showToast('A palavra-chave deve ter no mínimo 4 caracteres.', true);
       }
 
       if (!state.accountExists) {
-        const confirmPass = (document.getElementById('passphraseConfirmInput')?.value || '').trim();
-        const regName = (document.getElementById('regNameInput')?.value || '').trim();
+        var confirmEl = document.getElementById('passphraseConfirmInput');
+        var nameEl = document.getElementById('regNameInput');
+        var confirmPass = (confirmEl ? confirmEl.value : '').trim();
+        var regName = (nameEl ? nameEl.value : '').trim();
+
         if (regName.length < 2) {
-          return showAlert('Informe seu nome (mínimo 2 letras) para que possam encontrar você.', true);
+          return showToast('Digite seu nome para que seus contatos possam encontrar você.', true);
         }
         if (passphrase !== confirmPass) {
-          return showAlert('A confirmação da palavra-chave não confere.', true);
+          return showToast('As palavras-chave digitadas não coincidem.', true);
         }
         state.displayName = regName;
       }
 
       try {
-        const res = await api('/api/auth/verify-otp', 'POST', {
+        var res = await api('/api/auth/verify-otp', 'POST', {
           phoneNumber: state.countryDial + state.phone,
-          code,
-          passphrase,
+          code: code,
+          passphrase: passphrase,
           displayName: state.displayName || undefined,
           avatarCipherRef: state.avatarDataUrl || undefined,
           device: {
@@ -719,21 +829,22 @@
           avatarCipherRef: state.avatarDataUrl
         };
         Keystore.set('nexo_session', JSON.stringify(state.session));
-        state.history = [];
-        state.screen = 'main';
+        state.screen = 'chats';
         render();
         connectRealtimeWs();
         await syncConversations();
       } catch (e) {
-        showAlert(e.message, true);
+        showToast(e.message, true);
       }
     }
 
     async function saveProfileChanges() {
-      const newName = (document.getElementById('editNameInput')?.value || '').trim();
-      if (newName.length < 2) return showAlert('O nome deve ter pelo menos 2 caracteres.', true);
+      var nameEl = document.getElementById('editNameInput');
+      var newName = (nameEl ? nameEl.value : '').trim();
+      if (newName.length < 2) return showToast('Informe um nome válido.', true);
+
       try {
-        const res = await api('/api/profile', 'PUT', {
+        var res = await api('/api/profile', 'PUT', {
           displayName: newName,
           avatarCipherRef: state.avatarDataUrl || undefined
         });
@@ -742,91 +853,103 @@
         state.session.displayName = state.displayName;
         state.session.avatarCipherRef = state.avatarDataUrl;
         Keystore.set('nexo_session', JSON.stringify(state.session));
-        showAlert('Perfil atualizado com sucesso.');
-        back();
+        showToast('Nome e foto salvos com sucesso!');
+        render();
       } catch (e) {
-        showAlert(e.message, true);
+        showToast(e.message, true);
       }
     }
 
-    async function runUserSearch() {
-      const q = (document.getElementById('searchInput')?.value || '').trim();
-      if (q.length < 2) return showAlert('Digite pelo menos 2 letras do nome ou ID.', true);
+    async function loadDefaultUsersDirectory() {
       try {
-        const res = await api('/api/users/search?q=' + encodeURIComponent(q));
-        const box = document.getElementById('searchResultsBox');
-        if (!res.results || res.results.length === 0) {
-          box.innerHTML = '<div class="card" style="text-align:center;"><p class="card-body">Nenhum usuário encontrado com esse nome ou ID.</p></div>';
-        } else {
-          box.innerHTML = res.results.map(u => `
-            <div class="card row">
-              ${renderAvatar(u.avatarCipherRef, u.displayName, true)}
-              <div style="flex:1;min-width:0;">
-                <div class="card-title" style="margin:0;">${u.displayName}</div>
-                <div class="mono" style="font-size:12px;">${u.nexoId}</div>
-              </div>
-              <button class="btn" style="width:110px;margin:0;padding:10px;" onclick="startConvWith('${u.nexoId}')">Conversar</button>
-            </div>
-          `).join('');
+        var res = await api('/api/users/search?q=nx_');
+        state.searchResults = res.results || [];
+        render();
+      } catch (e) {}
+    }
+
+    async function runUserSearch() {
+      var inp = document.getElementById('searchInput');
+      var q = (inp ? inp.value : '').trim();
+      if (q.length < 2) return showToast('Digite pelo menos 2 letras do nome.', true);
+      try {
+        var res = await api('/api/users/search?q=' + encodeURIComponent(q));
+        state.searchResults = res.results || [];
+        if (state.searchResults.length === 0) {
+          showToast('Nenhum usuário encontrado com "' + q + '".', true);
         }
+        render();
       } catch (e) {
-        showAlert(e.message, true);
+        showToast(e.message, true);
       }
     }
 
     async function startConvWith(nexoId) {
       try {
-        const conv = await api('/api/conversations', 'POST', {
+        var conv = await api('/api/conversations', 'POST', {
           peerUserIdOrNexoId: nexoId,
           ephemeralTtlSeconds: state.ephemeralTtl
         });
-        state.conversations = [conv, ...state.conversations.filter(c => c.id !== conv.id)];
+        var filtered = [];
+        for (var i = 0; i < state.conversations.length; i++) {
+          if (state.conversations[i].id !== conv.id) filtered.push(state.conversations[i]);
+        }
+        filtered.unshift(conv);
+        state.conversations = filtered;
         state.activeConv = conv;
         await loadConversationMessages(conv.id);
-        nav('chat');
+        state.screen = 'chatroom';
+        render();
       } catch (e) {
-        showAlert(e.message, true);
+        showToast(e.message, true);
       }
     }
 
     async function loadConversationMessages(cid) {
       try {
-        const res = await api('/api/conversations/' + encodeURIComponent(cid) + '/messages');
-        state.messagesByConv[cid] = (res.messages || []).map(m => {
-          let payload = { text: '' };
-          try { payload = JSON.parse(atob(m.encryptedEnvelope.ciphertext)); } catch (e) {}
-          return {
+        var res = await api('/api/conversations/' + encodeURIComponent(cid) + '/messages');
+        var list = res.messages || [];
+        var mapped = [];
+        for (var i = 0; i < list.length; i++) {
+          var m = list[i];
+          var payload = { text: '' };
+          try { payload = JSON.parse(atob(m.encryptedEnvelope.ciphertext)); } catch (e) { }
+          var dt = m.createdAt ? new Date(m.createdAt) : new Date();
+          var hm = String(dt.getHours()).padStart(2, '0') + ':' + String(dt.getMinutes()).padStart(2, '0');
+          mapped.push({
             id: m.id,
-            out: m.senderId === state.session?.userId,
+            out: m.senderId === (state.session && state.session.userId),
             text: payload.text || '',
             viewOnce: m.viewOnce,
-            label: payload.label || 'Mídia de Visualização Única',
+            label: payload.label || 'Foto',
             consumed: m.deliveryStatus === 'consumed',
             ttl: m.ephemeralTtlSeconds || 0,
-            status: m.deliveryStatus
-          };
-        });
-      } catch (e) {}
+            time: hm
+          });
+        }
+        state.messagesByConv[cid] = mapped;
+      } catch (e) { }
     }
 
-    async function openConv(idx) {
+    async function openConversationIndex(idx) {
       state.activeConv = state.conversations[idx];
       if (state.activeConv) {
         await loadConversationMessages(state.activeConv.id);
-        nav('chat');
+        state.screen = 'chatroom';
+        render();
       }
     }
 
     async function sendTextMsg() {
-      const input = document.getElementById('msgInput');
-      const txt = (input?.value || '').trim();
+      var input = document.getElementById('msgInput');
+      var txt = (input ? input.value : '').trim();
       if (!txt || !state.activeConv) return;
       input.value = '';
-      const cid = state.activeConv.id;
+      var cid = state.activeConv.id;
 
       try {
-        const cipherB64 = btoa(JSON.stringify({ text: txt, ts: Date.now() }));
-        const sent = await api('/api/messages', 'POST', {
+        var cipherB64 = btoa(JSON.stringify({ text: txt, ts: Date.now() }));
+        var sent = await api('/api/messages', 'POST', {
           conversationId: cid,
           contentType: 'text',
           ephemeralTtlSeconds: state.ephemeralTtl,
@@ -838,32 +961,34 @@
             header: {
               dhPublicKey: b64Random(32),
               previousChainLength: 0,
-              messageNumber: (state.messagesByConv[cid]?.length || 0) + 1
+              messageNumber: ((state.messagesByConv[cid] || []).length) + 1
             },
             nonce: b64Random(24),
             ciphertext: cipherB64
           }
         });
+        var now = new Date();
+        var hm = String(now.getHours()).padStart(2, '0') + ':' + String(now.getMinutes()).padStart(2, '0');
         if (!state.messagesByConv[cid]) state.messagesByConv[cid] = [];
         state.messagesByConv[cid].push({
           id: sent.messageId,
           out: true,
           text: txt,
           ttl: state.ephemeralTtl,
-          status: 'enviada'
+          time: hm
         });
         render();
       } catch (e) {
-        showAlert(e.message, true);
+        showToast(e.message, true);
       }
     }
 
     async function sendViewOnce(label) {
       if (!state.activeConv) return;
-      const cid = state.activeConv.id;
+      var cid = state.activeConv.id;
       try {
-        const cipherB64 = btoa(JSON.stringify({ label, viewOnce: true, ts: Date.now() }));
-        const sent = await api('/api/messages', 'POST', {
+        var cipherB64 = btoa(JSON.stringify({ label: label, viewOnce: true, ts: Date.now() }));
+        var sent = await api('/api/messages', 'POST', {
           conversationId: cid,
           contentType: 'photo_once',
           viewOnce: true,
@@ -876,68 +1001,75 @@
             header: {
               dhPublicKey: b64Random(32),
               previousChainLength: 0,
-              messageNumber: (state.messagesByConv[cid]?.length || 0) + 1
+              messageNumber: ((state.messagesByConv[cid] || []).length) + 1
             },
             nonce: b64Random(24),
             ciphertext: cipherB64
           }
         });
+        var now = new Date();
+        var hm = String(now.getHours()).padStart(2, '0') + ':' + String(now.getMinutes()).padStart(2, '0');
         if (!state.messagesByConv[cid]) state.messagesByConv[cid] = [];
         state.messagesByConv[cid].push({
           id: sent.messageId,
           out: true,
           viewOnce: true,
           consumed: false,
-          label,
+          label: label,
           ttl: state.ephemeralTtl,
-          status: '1x enviada'
+          time: hm
         });
         render();
       } catch (e) {
-        showAlert(e.message, true);
+        showToast(e.message, true);
       }
     }
 
     function openViewOnce(cid, idx) {
-      const list = state.messagesByConv[cid] || [];
-      const m = list[idx];
-      if (!m || m.consumed) return showAlert('Esta mídia de visualização única já foi destruída.', true);
+      var list = state.messagesByConv[cid] || [];
+      var m = list[idx];
+      if (!m || m.consumed) return showToast('Esta mídia de visualização única já foi aberta e destruída.', true);
       Keystore.setFlagSecure(true);
-      state.activeMedia = { cid, index: idx, label: m.label };
-      nav('media_viewer');
+      state.activeMedia = { cid: cid, index: idx, label: m.label };
+      state.screen = 'media_viewer';
+      render();
     }
 
     function consumeAndDestroyMedia() {
-      if (state.activeMedia !== null) {
-        const list = state.messagesByConv[state.activeMedia.cid] || [];
-        const m = list[state.activeMedia.index];
-        if (m) {
-          m.consumed = true;
-          m.status = 'destruída';
-        }
+      if (state.activeMedia) {
+        var list = state.messagesByConv[state.activeMedia.cid] || [];
+        var m = list[state.activeMedia.index];
+        if (m) m.consumed = true;
         state.activeMedia = null;
         Keystore.wipeCache();
       }
-      back();
+      state.screen = 'chatroom';
+      render();
     }
 
     function setTtl(sec) {
       state.ephemeralTtl = sec;
       if (state.activeConv) state.activeConv.ephemeralTtlSeconds = sec;
-      back();
+      showToast('Timer de mensagens temporárias atualizado.');
+      state.screen = 'chatroom';
+      render();
     }
 
-    async function clearChatHistory(cid) {
+    async function deleteCurrentConversation() {
+      if (!state.activeConv) return;
+      var cid = state.activeConv.id;
       try {
         await api('/api/conversations/' + encodeURIComponent(cid), 'DELETE');
-        state.messagesByConv[cid] = [];
-        state.conversations = state.conversations.filter(c => c.id !== cid);
-        state.activeConv = null;
-        nav('main');
-      } catch (e) {
-        state.messagesByConv[cid] = [];
-        render();
+      } catch (e) {}
+      delete state.messagesByConv[cid];
+      var nextList = [];
+      for (var i = 0; i < state.conversations.length; i++) {
+        if (state.conversations[i].id !== cid) nextList.push(state.conversations[i]);
       }
+      state.conversations = nextList;
+      state.activeConv = null;
+      state.screen = 'chats';
+      render();
     }
 
     function toggleFlagSecure() {
@@ -947,30 +1079,82 @@
     }
 
     function saveNewPin() {
-      const pin = (document.getElementById('newPinInput')?.value || '').trim();
-      if (!/^\d{4,8}$/.test(pin)) return showAlert('O PIN deve conter de 4 a 8 dígitos numéricos.', true);
+      var el = document.getElementById('newPinInput');
+      var pin = (el ? el.value : '').trim();
+      if (!/^\d{4,8}$/.test(pin)) return showToast('O PIN deve ter de 4 a 8 dígitos numéricos.', true);
       Keystore.set('nexo_pin_hash', btoa('NEXO_PIN:' + pin));
       state.pinHash = Keystore.get('nexo_pin_hash');
-      showAlert('PIN ativado com sucesso.');
+      showToast('PIN de bloqueio ativado.');
       render();
     }
 
     function unlockWithPin() {
-      const pin = (document.getElementById('unlockPin')?.value || '').trim();
+      var el = document.getElementById('unlockPinInput');
+      var pin = (el ? el.value : '').trim();
       if (btoa('NEXO_PIN:' + pin) === state.pinHash) {
         state.isLocked = false;
         render();
       } else {
-        showAlert('PIN incorreto.', true);
+        showToast('PIN incorreto.', true);
       }
     }
 
     function logoutAccount() {
       Keystore.remove('nexo_session');
       state.session = null;
-      state.history = [];
       state.screen = 'phone_entry';
       render();
+    }
+
+    function connectRealtimeWs() {
+      if (!state.session || !state.session.accessToken) return;
+      if (state.ws) { try { state.ws.close(); } catch (e) {} }
+      try {
+        var ws = new WebSocket(WS_URL + '?token=' + encodeURIComponent(state.session.accessToken));
+        state.ws = ws;
+        ws.onmessage = function(ev) {
+          try {
+            var frame = JSON.parse(ev.data);
+            if (frame.event === 'message:new' && frame.data) {
+              var cid = frame.data.conversationId;
+              var payload = { text: 'Mensagem criptografada' };
+              try { payload = JSON.parse(atob(frame.data.encryptedEnvelope.ciphertext)); } catch (e) {}
+              if (!state.messagesByConv[cid]) state.messagesByConv[cid] = [];
+              var exists = false;
+              for (var i = 0; i < state.messagesByConv[cid].length; i++) {
+                if (state.messagesByConv[cid][i].id === frame.data.messageId) exists = true;
+              }
+              if (!exists) {
+                var now = new Date();
+                var hm = String(now.getHours()).padStart(2, '0') + ':' + String(now.getMinutes()).padStart(2, '0');
+                state.messagesByConv[cid].push({
+                  id: frame.data.messageId,
+                  out: frame.data.senderId === state.session.userId,
+                  text: payload.text || '',
+                  viewOnce: frame.data.viewOnce,
+                  label: payload.label || 'Foto',
+                  consumed: frame.data.deliveryStatus === 'consumed',
+                  ttl: frame.data.ephemeralTtlSeconds || 0,
+                  time: hm
+                });
+                render();
+              }
+            }
+          } catch (e) {}
+        };
+      } catch (e) {}
+    }
+
+    async function syncConversations() {
+      if (!state.session || !state.session.accessToken) return;
+      try {
+        var prof = await api('/api/profile', 'GET');
+        var convRes = await api('/api/conversations', 'GET');
+        state.displayName = prof.displayName || state.displayName;
+        state.avatarDataUrl = prof.avatarCipherRef || state.avatarDataUrl;
+        state.conversations = convRes.conversations || [];
+        render();
+      } catch (e) {}
     }
 
     render();
@@ -980,5 +1164,4 @@
     }
   </script>
 </body>
-
 </html>
