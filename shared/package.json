@@ -1,0 +1,22 @@
+{
+  "name": "@nexo/shared",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Shared TypeScript contracts and Signal-compatible X3DH + Double Ratchet + AEAD E2EE protocol library for NEXO",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@noble/ciphers": "^1.1.3",
+    "@noble/curves": "^1.8.1",
+    "@noble/hashes": "^1.7.1"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.2",
+    "typescript": "^5.7.2",
+    "vitest": "^2.1.8"
+  }
+}

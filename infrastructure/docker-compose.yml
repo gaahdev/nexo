@@ -1,0 +1,30 @@
+version: '3.9'
+
+services:
+  mongodb:
+    image: mongo:7.0
+    container_name: nexo_mongodb
+    restart: unless-stopped
+    command: ["mongod", "--quiet", "--logpath", "/dev/null"]
+    ports:
+      - "27017:27017"
+    volumes:
+      - nexo_mongo_data:/data/db
+
+  minio:
+    image: minio/minio:latest
+    container_name: nexo_encrypted_storage
+    restart: unless-stopped
+    command: server /data --console-address ":9001"
+    environment:
+      MINIO_ROOT_USER: ${S3_ACCESS_KEY_ID:-nexo_minio_user}
+      MINIO_ROOT_PASSWORD: ${S3_SECRET_ACCESS_KEY:-nexo_minio_secret_change_me}
+    ports:
+      - "9000:9000"
+      - "9001:9001"
+    volumes:
+      - nexo_minio_blobs:/data
+
+volumes:
+  nexo_mongo_data:
+  nexo_minio_blobs:

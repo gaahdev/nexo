@@ -1,0 +1,22 @@
+{
+  "name": "@nexo/admin",
+  "version": "1.0.0",
+  "private": true,
+  "description": "NEXO Zero-Knowledge Administrative Panel (Operational Health, Abuse Reports & Service Configuration - Zero Access to Private Chats)",
+  "main": "./dist/adminServer.js",
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "start": "node dist/adminServer.js",
+    "dev": "tsx watch src/adminServer.ts"
+  },
+  "dependencies": {
+    "express": "^4.21.2",
+    "helmet": "^8.0.0"
+  },
+  "devDependencies": {
+    "@types/express": "^5.0.0",
+    "@types/node": "^22.10.2",
+    "tsx": "^4.19.2",
+    "typescript": "^5.7.2"
+  }
+}

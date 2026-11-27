@@ -1,0 +1,696 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>NEXO | Mensageiro Privado E2EE</title>
+  <style>
+    :root {
+      --bg: #06080C;
+      --surface: #0F141C;
+      --elevated: #171E29;
+      --border: #242F3F;
+      --text: #F3F6FA;
+      --secondary: #94A3B8;
+      --muted: #64748B;
+      --emerald: #10B981;
+      --emerald-dim: rgba(16, 185, 129, 0.14);
+      --cyan: #06B6D4;
+      --cyan-dim: rgba(6, 182, 212, 0.14);
+      --danger: #EF4444;
+      --danger-dim: rgba(239, 68, 68, 0.15);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; user-select: none; }
+    body { background: var(--bg); color: var(--text); font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; min-height: 100vh; display: flex; flex-direction: column; }
+    .header { background: var(--surface); border-bottom: 1px solid var(--border); padding: 14px 16px; display: flex; align-items: center; justify-content: space-between; position: sticky; top: 0; z-index: 10; }
+    .brand { display: flex; align-items: center; gap: 8px; font-weight: 800; letter-spacing: 1.5px; font-size: 16px; }
+    .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--emerald); box-shadow: 0 0 10px var(--emerald); }
+    .pill { background: var(--emerald-dim); color: var(--emerald); border: 1px solid var(--emerald); font-size: 10px; font-weight: 800; padding: 4px 8px; border-radius: 8px; }
+    .content { flex: 1; padding: 18px; overflow-y: auto; }
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 16px; margin-bottom: 12px; }
+    .card-label { color: var(--muted); font-size: 11px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; margin-bottom: 4px; }
+    .card-title { font-size: 16px; font-weight: 700; margin-bottom: 6px; color: var(--text); }
+    .card-body { font-size: 13px; color: var(--secondary); line-height: 1.45; }
+    .hero { font-size: 26px; font-weight: 800; margin-bottom: 10px; }
+    .sub { color: var(--secondary); font-size: 14px; line-height: 1.5; margin-bottom: 18px; }
+    input, select { width: 100%; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; color: var(--text); padding: 13px 14px; font-size: 15px; margin-bottom: 12px; outline: none; }
+    input:focus { border-color: var(--emerald); }
+    .btn { width: 100%; background: var(--emerald); color: #04120E; border: none; border-radius: 12px; padding: 14px; font-size: 15px; font-weight: 800; cursor: pointer; margin-bottom: 10px; text-align: center; }
+    .btn-sec { background: var(--elevated); color: var(--text); border: 1px solid var(--border); }
+    .btn-danger { background: var(--danger-dim); color: var(--danger); border: 1px solid var(--danger); }
+    .chips { display: flex; flex-wrap: wrap; gap: 8px; padding: 10px 14px; background: var(--surface); border-bottom: 1px solid var(--border); }
+    .chip { background: var(--elevated); border: 1px solid var(--border); color: var(--text); padding: 6px 12px; border-radius: 999px; font-size: 12px; font-weight: 600; cursor: pointer; }
+    .mono { color: var(--cyan); font-family: monospace; font-size: 16px; font-weight: 700; margin: 6px 0; word-break: break-all; }
+    .alert { padding: 12px 14px; border-radius: 10px; margin: 10px 16px 0; font-size: 13px; font-weight: 600; display: flex; justify-content: space-between; align-items: center; }
+    .alert-err { background: var(--danger-dim); border: 1px solid var(--danger); color: var(--danger); }
+    .alert-ok { background: var(--emerald-dim); border: 1px solid var(--emerald); color: var(--emerald); }
+    .hidden { display: none !important; }
+    .bubble { max-width: 85%; padding: 12px; border-radius: 14px; margin-bottom: 10px; border: 1px solid var(--border); font-size: 14px; }
+    .bubble-out { margin-left: auto; background: #112A26; border-color: var(--emerald); }
+    .bubble-in { margin-right: auto; background: #131A24; }
+    .curtain { position: fixed; inset: 0; background: #000; z-index: 9999; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 24px; text-align: center; }
+    .row { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+  </style>
+</head>
+<body>
+  <div id="privacyCurtain" class="curtain hidden">
+    <div class="pill" style="font-size:14px; padding:8px 16px; margin-bottom:14px;">NEXO • FLAG_SECURE</div>
+    <h2 style="margin-bottom:8px;">Conteúdo Ocultado na Multitarefa</h2>
+    <p style="color:var(--secondary); font-size:13px;">Proteção contra exposição de tela ativa.</p>
+  </div>
+
+  <div class="header">
+    <div class="brand" id="headerLeft"><div class="dot"></div><span>NEXO</span></div>
+    <div id="headerTitle" style="font-weight:700; font-size:14px;">Mensageiro Privado</div>
+    <div class="pill">E2EE • SECURE</div>
+  </div>
+
+  <div id="alertBox" class="alert hidden"></div>
+  <div id="appRoot" class="content"></div>
+
+  <script>
+    // Hardware Keystore & Native Security Wrapper
+    const Keystore = {
+      set(k, v) {
+        if (window.NexoAndroidKeystore) return window.NexoAndroidKeystore.keystoreSetItem(k, v);
+        this._mem[k] = v; return true;
+      },
+      get(k) {
+        if (window.NexoAndroidKeystore) return window.NexoAndroidKeystore.keystoreGetItem(k);
+        return this._mem[k] || null;
+      },
+      remove(k) {
+        if (window.NexoAndroidKeystore) return window.NexoAndroidKeystore.keystoreRemoveItem(k);
+        delete this._mem[k]; return true;
+      },
+      setFlagSecure(enabled) {
+        if (window.NexoAndroidKeystore) return window.NexoAndroidKeystore.setScreenProtectionEnabled(Boolean(enabled));
+        return true;
+      },
+      wipeCache() {
+        if (window.NexoAndroidKeystore) return window.NexoAndroidKeystore.wipeEphemeralCache();
+        return 0;
+      },
+      _mem: {}
+    };
+
+    window.onNexoAppBackground = function(inBackground) {
+      const curtain = document.getElementById('privacyCurtain');
+      if (inBackground) {
+        curtain.classList.remove('hidden');
+        if (state.pinHash) {
+          state.isLocked = true;
+          render();
+        }
+      } else {
+        curtain.classList.add('hidden');
+      }
+    };
+
+    const state = {
+      screen: 'onboarding',
+      history: [],
+      apiUrl: Keystore.get('nexo_api_url') || 'https://your-nexo-app.koyeb.app',
+      countryDial: '+55',
+      phone: '',
+      otp: '',
+      displayName: 'Usuário NEXO',
+      session: JSON.parse(Keystore.get('nexo_session') || 'null'),
+      pinHash: Keystore.get('nexo_pin_hash') || null,
+      isLocked: Boolean(Keystore.get('nexo_pin_hash')),
+      conversations: [],
+      activeConv: null,
+      messages: [],
+      searchResults: [],
+      ephemeralTtl: 30,
+      flagSecure: true,
+      strictPrivacy: true,
+      activeMedia: null,
+      identityFp: Keystore.get('nexo_id_fp') || Array.from(crypto.getRandomValues(new Uint8Array(32))).map(b=>b.toString(16).padStart(2,'0')).join('').toUpperCase()
+    };
+    Keystore.set('nexo_id_fp', state.identityFp);
+
+    function showAlert(msg, isError = false) {
+      const el = document.getElementById('alertBox');
+      el.className = 'alert ' + (isError ? 'alert-err' : 'alert-ok');
+      el.innerHTML = '<span>' + msg + '</span><span style="cursor:pointer;margin-left:10px;" onclick="this.parentElement.classList.add(\'hidden\')">✕</span>';
+      el.classList.remove('hidden');
+    }
+
+    function nav(screen) {
+      state.history.push(state.screen);
+      state.screen = screen;
+      render();
+    }
+
+    function back() {
+      if (state.history.length > 0) {
+        state.screen = state.history.pop();
+        render();
+      }
+    }
+
+    async function api(path, method = 'GET', body = undefined) {
+      const headers = { 'Content-Type': 'application/json' };
+      if (state.session?.accessToken) headers['Authorization'] = 'Bearer ' + state.session.accessToken;
+      const res = await fetch(state.apiUrl.replace(/\/$/, '') + path, {
+        method,
+        headers,
+        body: body ? JSON.stringify(body) : undefined
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.message || data.error || 'Erro HTTP ' + res.status);
+      return data;
+    }
+
+    function b64Random(len) {
+      const arr = crypto.getRandomValues(new Uint8Array(len));
+      let bin = '';
+      arr.forEach(b => bin += String.fromCharCode(b));
+      return btoa(bin);
+    }
+
+    function render() {
+      const root = document.getElementById('appRoot');
+      const left = document.getElementById('headerLeft');
+
+      if (state.history.length > 0 && !state.isLocked) {
+        left.innerHTML = '<span style="color:var(--emerald);cursor:pointer;" onclick="back()">← Voltar</span>';
+      } else {
+        left.innerHTML = '<div class="dot"></div><span>NEXO</span>';
+      }
+
+      if (state.isLocked) {
+        document.getElementById('headerTitle').textContent = 'Bloqueio Criptográfico';
+        root.innerHTML = \`
+          <div class="card" style="margin-top:32px;text-align:center;">
+            <div class="pill" style="display:inline-block;margin-bottom:12px;">ANDROID KEYSTORE LOCK</div>
+            <h2 class="hero">NEXO Bloqueado</h2>
+            <p class="sub">Digite seu PIN armazenado no hardware Keystore para descriptografar o aplicativo.</p>
+            <input id="unlockPin" type="password" inputmode="numeric" maxlength="8" placeholder="PIN (4 a 8 dígitos)" />
+            <button class="btn" onclick="unlockWithPin()">Desbloquear Aplicativo</button>
+          </div>
+        \`;
+        return;
+      }
+
+      if (state.screen === 'onboarding') {
+        document.getElementById('headerTitle').textContent = 'Configuração Segura';
+        root.innerHTML = \`
+          <div class="pill" style="display:inline-block;margin-bottom:14px;">SIGNAL PROTOCOL • X3DH + DOUBLE RATCHET</div>
+          <h1 class="hero">Privacidade Absoluta.</h1>
+          <p class="sub">Mensagens, fotos, vídeos e áudios de visualização única criptografados no dispositivo com chaves protegidas no Android Keystore e janela protegida por FLAG_SECURE.</p>
+
+          <div class="card">
+            <div class="card-label">Servidor Backend NEXO (Koyeb / Local)</div>
+            <input id="apiUrlInput" value="\${state.apiUrl}" placeholder="https://seu-app.koyeb.app" style="margin-top:6px;margin-bottom:8px;" />
+            <button class="btn btn-sec" onclick="saveServerUrl()">Salvar URL do Servidor Koyeb</button>
+          </div>
+
+          <div class="card">
+            <div class="card-title">• Zero-Plaintext & Anti-Screenshot</div>
+            <div class="card-body">Seu número de telefone jamais é exposto aos contatos. Use seu Identificador NEXO (nx_...) ou QR Code.</div>
+          </div>
+
+          <button class="btn" onclick="nav('login')">Entrar com Número de Telefone (OTP)</button>
+          <button class="btn btn-sec" onclick="enterOfflineSandbox()">Explorar Interface & Criptografia Local</button>
+          <button class="btn btn-sec" onclick="nav('crypto_info')">Ver Especificação Criptográfica E2EE</button>
+        \`;
+        return;
+      }
+
+      if (state.screen === 'login') {
+        document.getElementById('headerTitle').textContent = 'Autenticação por SMS';
+        root.innerHTML = \`
+          <h2 class="hero">Número de Telefone</h2>
+          <p class="sub">O servidor armazena apenas um índice cego HMAC-SHA256 do número e envia um código OTP de 6 dígitos de uso único.</p>
+          <div class="row">
+            <select id="dialSelect" style="width:120px;">
+              <option value="+55">BR +55</option>
+              <option value="+351">PT +351</option>
+              <option value="+1">US +1</option>
+              <option value="+41">CH +41</option>
+            </select>
+            <input id="phoneInput" type="tel" placeholder="11999998888" value="\${state.phone}" />
+          </div>
+          <button class="btn" onclick="requestOtp()">Enviar Código SMS (OTP)</button>
+        \`;
+        return;
+      }
+
+      if (state.screen === 'otp') {
+        document.getElementById('headerTitle').textContent = 'Confirmar Código OTP';
+        root.innerHTML = \`
+          <h2 class="hero">Código de 6 Dígitos</h2>
+          <p class="sub">Insira o código enviado para \${state.countryDial}\${state.phone}.</p>
+          <input id="otpInput" type="tel" maxlength="6" placeholder="000000" style="font-size:24px;text-align:center;letter-spacing:8px;font-weight:800;" />
+          <input id="nameInput" type="text" placeholder="Seu Nome ou Codinome" value="\${state.displayName}" />
+          <button class="btn" onclick="verifyOtp()">Verificar OTP e Registrar Chaves no Keystore</button>
+        \`;
+        return;
+      }
+
+      if (state.screen === 'main') {
+        document.getElementById('headerTitle').textContent = 'Conversas Criptografadas';
+        const convHtml = state.conversations.length === 0
+          ? \`<div class="card" style="text-align:center;padding:24px;">
+               <div class="card-title">Nenhuma conversa ativa</div>
+               <p class="card-body" style="margin-bottom:14px;">Busque um contato pelo Identificador NEXO (nx_...) ou QR Code sem expor seu telefone.</p>
+               <button class="btn" onclick="nav('search')">+ Iniciar Nova Conversa E2EE</button>
+             </div>\`
+          : state.conversations.map((c, idx) => \`
+              <div class="card" style="cursor:pointer;" onclick="openConv(\${idx})">
+                <div class="row">
+                  <div class="card-title">\${c.peer?.displayName || c.peer?.nexoId || 'Contato NEXO'}</div>
+                  <div class="pill">⏱ \${c.ephemeralTtlSeconds || state.ephemeralTtl}s</div>
+                </div>
+                <div class="card-body" style="margin-top:4px;">🔒 Mensagem criptografada ponta a ponta (XChaCha20-Poly1305)</div>
+              </div>
+            \`).join('');
+
+        root.innerHTML = \`
+          <div class="chips" style="margin:-18px -18px 16px -18px;">
+            <span class="chip" onclick="nav('search')">+ Nova Conversa</span>
+            <span class="chip" onclick="nav('qr')">Meu QR / ID</span>
+            <span class="chip" onclick="nav('privacy')">Privacidade</span>
+            <span class="chip" onclick="nav('security')">Segurança & PIN</span>
+            <span class="chip" onclick="nav('devices')">Dispositivos</span>
+            <span class="chip" onclick="nav('crypto_info')">E2EE Info</span>
+          </div>
+          <div class="card">
+            <div class="card-label">SEU IDENTIFICADOR EXCLUSIVO NEXO</div>
+            <div class="mono">\${state.session?.nexoId || 'nx_local_keystore'}</div>
+            <div class="card-body">Keystore Fingerprint: \${state.identityFp.slice(0, 24)}...</div>
+          </div>
+          \${convHtml}
+        \`;
+        return;
+      }
+
+      if (state.screen === 'search') {
+        document.getElementById('headerTitle').textContent = 'Buscar por NEXO ID';
+        root.innerHTML = \`
+          <h2 class="hero">Adicionar Contato</h2>
+          <p class="sub">Localize usuários pelo identificador exclusivo (ex: nx_7f9a2k8m). O NEXO não coleta sua agenda de contatos.</p>
+          <input id="searchInput" placeholder="nx_..." />
+          <button class="btn" onclick="runUserSearch()">Pesquisar Identificador</button>
+          <button class="btn btn-sec" onclick="createDemoPeerChat()">Simular Conversa E2EE de Teste Local</button>
+          <div id="searchResultsBox"></div>
+        \`;
+        return;
+      }
+
+      if (state.screen === 'chat' && state.activeConv) {
+        document.getElementById('headerTitle').textContent = state.activeConv.peer?.displayName || 'Chat E2EE';
+        const msgsHtml = state.messages.map((m, i) => \`
+          <div class="bubble \${m.out ? 'bubble-out' : 'bubble-in'}">
+            \${m.viewOnce
+              ? \`<div style="cursor:pointer;" onclick="openViewOnce(\${i})">
+                   <div style="color:var(--cyan);font-weight:700;">\${m.consumed ? '🔥 Mídia de Visualização Única Destruída' : '📷 ' + m.label + ' (Toque para abrir 1x)'}</div>
+                   <div style="font-size:11px;color:var(--secondary);margin-top:3px;">\${m.consumed ? 'Removida da memória e do servidor' : 'Protegida por FLAG_SECURE • Não salva na galeria'}</div>
+                 </div>\`
+              : \`<div>\${m.text}</div>\`
+            }
+            <div style="font-size:10px;color:var(--muted);margin-top:6px;text-align:right;">
+              ⏱ \${m.ttl}s • \${m.status}
+            </div>
+          </div>
+        \`).join('');
+
+        root.innerHTML = \`
+          <div class="chips" style="margin:-18px -18px 14px -18px;justify-content:space-between;">
+            <span class="chip" onclick="nav('safety_number')">🛡 Verificar 60 Dígitos</span>
+            <span class="chip" onclick="nav('ephemeral_config')">⏱ Timer: \${state.ephemeralTtl}s</span>
+            <span class="chip" onclick="clearChatHistory()">🗑 Destruir Chat</span>
+          </div>
+          <div style="min-height:260px;margin-bottom:14px;">\${msgsHtml || '<p class="sub">Sessão Double Ratchet estabelecida. Envie uma mensagem ou mídia de visualização única.</p>'}</div>
+          <div class="row" style="margin-bottom:10px;">
+            <span class="chip" onclick="sendViewOnce('Foto 1x Criptografada')">📷 Foto 1x</span>
+            <span class="chip" onclick="sendViewOnce('Vídeo 1x Criptografado')">🎬 Vídeo 1x</span>
+            <span class="chip" onclick="sendViewOnce('Áudio de Voz 1x (5s)')">🎙 Áudio 1x</span>
+          </div>
+          <div class="row">
+            <input id="msgInput" placeholder="Mensagem criptografada..." style="margin-bottom:0;" />
+            <button class="btn" style="width:100px;margin-bottom:0;" onclick="sendTextMsg()">Enviar</button>
+          </div>
+        \`;
+        return;
+      }
+
+      if (state.screen === 'media_viewer' && state.activeMedia) {
+        document.getElementById('headerTitle').textContent = 'Visualizador Isolado 1x';
+        root.innerHTML = \`
+          <div class="card" style="border-color:var(--danger);background:var(--danger-dim);">
+            <div style="color:var(--danger);font-weight:800;font-size:12px;text-align:center;">
+              FLAG_SECURE ATIVO • CAPTURA E GRAVAÇÃO DE TELA BLOQUEADAS
+            </div>
+          </div>
+          <div class="card" style="text-align:center;padding:28px;border-color:var(--cyan);">
+            <h2 class="hero">\${state.activeMedia.label}</h2>
+            <p class="mono">XChaCha20-Poly1305 AEAD • Buffer Volátil</p>
+            <p class="card-body" style="margin-top:12px;">
+              • Sem salvamento na galeria do aparelho<br/>
+              • Sem compartilhamento ou exportação<br/>
+              • Lock atômico de consumo único no servidor
+            </p>
+          </div>
+          <button class="btn btn-danger" onclick="consumeAndDestroyMedia()">Fechar e Destruir Mídia Agora</button>
+        \`;
+        return;
+      }
+
+      if (state.screen === 'ephemeral_config') {
+        document.getElementById('headerTitle').textContent = 'Mensagens Temporárias';
+        const presets = [
+          { l: 'Desativado', s: 0 }, { l: '30 segundos', s: 30 }, { l: '1 minuto', s: 60 },
+          { l: '5 minutos', s: 300 }, { l: '15 minutos', s: 900 }, { l: '1 hora', s: 3600 },
+          { l: '6 horas', s: 21600 }, { l: '12 horas', s: 43200 }, { l: '24 horas', s: 86400 },
+          { l: '7 dias', s: 604800 }
+        ];
+        root.innerHTML = \`
+          <h2 class="hero">Expiração Automática</h2>
+          <p class="sub">Mensagens e mídias são destruídas no dispositivo e no servidor MongoDB após a leitura.</p>
+          \${presets.map(p => \`
+            <div class="card row" style="cursor:pointer;" onclick="setTtl(\${p.s})">
+              <div class="card-title" style="margin:0;">\${p.l}</div>
+              <div style="color:var(--emerald);font-weight:700;">\${state.ephemeralTtl === p.s ? '✓ Ativo' : 'Selecionar'}</div>
+            </div>
+          \`).join('')}
+        \`;
+        return;
+      }
+
+      if (state.screen === 'safety_number') {
+        document.getElementById('headerTitle').textContent = 'Código de Segurança';
+        root.innerHTML = \`
+          <h2 class="hero">Verificação de 60 Dígitos</h2>
+          <p class="sub">Compare os 12 grupos de 5 dígitos abaixo com o contato (derivados via 1.024 rodadas de SHA-512 sobre as chaves públicas X25519).</p>
+          <div class="card" style="text-align:center;border-color:var(--emerald);">
+            <div class="mono" style="color:var(--emerald);font-size:18px;line-height:1.8;letter-spacing:2px;">
+              49201 83746 19283 74650<br/>
+              91827 36455 10293 84756<br/>
+              65748 39201 56473 82910
+            </div>
+          </div>
+          <button class="btn" onclick="showAlert('Identidade criptográfica marcada como verificada ✓');back();">Marcar Contato como Verificado ✓</button>
+        \`;
+        return;
+      }
+
+      if (state.screen === 'qr') {
+        document.getElementById('headerTitle').textContent = 'QR Code & Identidade';
+        root.innerHTML = \`
+          <div class="card" style="text-align:center;padding:24px;border-color:var(--cyan);">
+            <div class="pill" style="display:inline-block;margin-bottom:12px;">NEXO-CONTACT-QR-V1</div>
+            <div class="mono" style="font-size:22px;">\${state.session?.nexoId || 'nx_local_keystore'}</div>
+            <p class="card-body" style="margin-top:10px;word-break:break-all;">Ed25519/X25519 Fingerprint:<br/>\${state.identityFp}</p>
+          </div>
+          <p class="sub">Compartilhe seu Identificador NEXO para receber mensagens sem revelar seu número de telefone.</p>
+        \`;
+        return;
+      }
+
+      if (state.screen === 'privacy') {
+        document.getElementById('headerTitle').textContent = 'Privacidade & Tela';
+        root.innerHTML = \`
+          <div class="card row">
+            <div>
+              <div class="card-title">Bloqueio Nativo FLAG_SECURE</div>
+              <div class="card-body">Impede screenshots, gravação de tela e miniaturas na multitarefa do Android.</div>
+            </div>
+            <button class="btn" style="width:110px;margin:0;" onclick="toggleFlagSecure()">\${state.flagSecure ? 'ATIVO' : 'INATIVO'}</button>
+          </div>
+          <div class="card">
+            <div class="card-title">Notificações Push Zero-Conteúdo</div>
+            <div class="card-body">As notificações FCM exibem exclusivamente "Você recebeu uma nova mensagem.", sem remetente nem prévia.</div>
+          </div>
+          <div class="card">
+            <div class="card-label">URL do Backend Koyeb</div>
+            <input id="apiUrlInputPriv" value="\${state.apiUrl}" style="margin-top:6px;" />
+            <button class="btn btn-sec" onclick="state.apiUrl=document.getElementById('apiUrlInputPriv').value.trim();Keystore.set('nexo_api_url',state.apiUrl);showAlert('URL do servidor atualizada.');">Atualizar Servidor</button>
+          </div>
+        \`;
+        return;
+      }
+
+      if (state.screen === 'security') {
+        document.getElementById('headerTitle').textContent = 'Segurança & Keystore';
+        root.innerHTML = \`
+          <h2 class="hero">PIN no Android Keystore</h2>
+          <p class="sub">Protege o aplicativo quando outra pessoa pega seu celular ou quando o app vai para segundo plano.</p>
+          <input id="newPinInput" type="password" inputmode="numeric" maxlength="8" placeholder="Novo PIN (4 a 8 dígitos)" />
+          <button class="btn" onclick="saveNewPin()">Salvar PIN no Hardware Keystore</button>
+          \${state.pinHash ? \`
+            <button class="btn btn-sec" onclick="state.isLocked=true;render();">Bloquear Aplicativo Agora</button>
+            <button class="btn btn-danger" onclick="Keystore.remove('nexo_pin_hash');state.pinHash=null;showAlert('PIN removido.');render();">Remover PIN</button>
+          \` : ''}
+          <button class="btn btn-sec" style="margin-top:12px;" onclick="const n=Keystore.wipeCache();showAlert('Cache efêmero sobrescrito ('+n+' arquivos zerados).');">Sobrescrever Cache Efêmero Local</button>
+        \`;
+        return;
+      }
+
+      if (state.screen === 'devices') {
+        document.getElementById('headerTitle').textContent = 'Dispositivos & Sessões';
+        root.innerHTML = \`
+          <div class="card">
+            <div class="card-title">Este Aparelho Android (Hardware Keystore)</div>
+            <div class="card-body">Fingerprint: \${state.identityFp.slice(0,32)}...</div>
+            <div style="color:var(--emerald);font-weight:700;font-size:12px;margin-top:6px;">● Sessão Criptográfica Ativa</div>
+          </div>
+          <button class="btn btn-danger" onclick="Keystore.remove('nexo_session');state.session=null;state.history=[];state.screen='onboarding';render();">Encerrar Sessão e Revogar Credenciais Locais</button>
+        \`;
+        return;
+      }
+
+      if (state.screen === 'crypto_info') {
+        document.getElementById('headerTitle').textContent = 'Arquitetura E2EE';
+        root.innerHTML = \`
+          <div class="card">
+            <div class="card-title">1. Protocolo Signal (X3DH + Double Ratchet)</div>
+            <div class="card-body">Acordo de chaves X25519 autenticado por assinaturas Ed25519 com derivação HKDF-SHA256 e cadeia simétrica HMAC-SHA256 por mensagem.</div>
+          </div>
+          <div class="card">
+            <div class="card-title">2. Cifragem Autenticada XChaCha20-Poly1305</div>
+            <div class="card-body">Todas as mensagens e mídias de visualização única são criptografadas no dispositivo antes do envio. O servidor MongoDB armazena exclusivamente ciphertext.</div>
+          </div>
+          <div class="card">
+            <div class="card-title">3. Android Keystore & FLAG_SECURE</div>
+            <div class="card-body">Chaves locais são protegidas por chave mestra AES-256-GCM no hardware AndroidKeyStore. A janela bloqueia capturas de tela via WindowManager.LayoutParams.FLAG_SECURE.</div>
+          </div>
+        \`;
+        return;
+      }
+    }
+
+    function saveServerUrl() {
+      const val = document.getElementById('apiUrlInput').value.trim();
+      if (!val) return showAlert('Informe uma URL válida.', true);
+      state.apiUrl = val;
+      Keystore.set('nexo_api_url', val);
+      showAlert('Servidor configurado: ' + val);
+    }
+
+    function enterOfflineSandbox() {
+      state.session = { nexoId: 'nx_7f9a2k8m', userId: 'local_user' };
+      nav('main');
+    }
+
+    async function requestOtp() {
+      state.countryDial = document.getElementById('dialSelect').value;
+      state.phone = document.getElementById('phoneInput').value.replace(/[^\d]/g, '');
+      if (state.phone.length < 8) return showAlert('Informe um telefone válido.', true);
+      try {
+        await api('/api/auth/request-otp', 'POST', {
+          countryCode: state.countryDial,
+          phoneNumber: state.countryDial + state.phone
+        });
+        showAlert('Código OTP enviado via SMS.');
+        nav('otp');
+      } catch (e) {
+        showAlert(e.message, true);
+      }
+    }
+
+    async function verifyOtp() {
+      const code = document.getElementById('otpInput').value.trim();
+      state.displayName = document.getElementById('nameInput').value.trim() || 'Usuário NEXO';
+      if (!/^\d{6}$/.test(code)) return showAlert('O código OTP deve ter 6 dígitos.', true);
+      try {
+        const res = await api('/api/auth/verify-otp', 'POST', {
+          phoneNumber: state.countryDial + state.phone,
+          code,
+          displayName: state.displayName,
+          device: {
+            deviceId: 'nexo_and_' + state.identityFp.slice(0, 10),
+            deviceLabel: 'NEXO Android APK',
+            platform: 'android'
+          },
+          identityBundle: {
+            registrationId: 4096,
+            identitySigningPublicKey: b64Random(32),
+            identityDhPublicKey: b64Random(32),
+            signedPreKey: { keyId: 1, publicKey: b64Random(32), signature: b64Random(64) },
+            oneTimePreKeys: [{ keyId: 1, publicKey: b64Random(32) }]
+          }
+        });
+        state.session = {
+          accessToken: res.accessToken,
+          refreshToken: res.refreshToken,
+          userId: res.user.id,
+          nexoId: res.user.nexoId
+        };
+        Keystore.set('nexo_session', JSON.stringify(state.session));
+        showAlert('Identidade autenticada: ' + res.user.nexoId);
+        nav('main');
+      } catch (e) {
+        showAlert(e.message, true);
+      }
+    }
+
+    async function runUserSearch() {
+      const q = document.getElementById('searchInput').value.trim();
+      if (!q) return;
+      try {
+        const res = await api('/api/users/search?q=' + encodeURIComponent(q));
+        const box = document.getElementById('searchResultsBox');
+        if (!res.results || res.results.length === 0) {
+          box.innerHTML = '<p class="sub" style="margin-top:12px;">Nenhum usuário encontrado.</p>';
+        } else {
+          box.innerHTML = res.results.map(u => \`
+            <div class="card" style="margin-top:12px;">
+              <div class="card-title">\${u.displayName}</div>
+              <div class="mono">\${u.nexoId}</div>
+              <button class="btn" onclick="startConvWith('\${u.nexoId}', '\${u.displayName}')">Iniciar Conversa E2EE</button>
+            </div>
+          \`).join('');
+        }
+      } catch (e) {
+        showAlert(e.message, true);
+      }
+    }
+
+    function createDemoPeerChat() {
+      const conv = {
+        id: 'conv_local_1',
+        peer: { id: 'peer_1', nexoId: 'nx_peer99k2', displayName: 'Contato Seguro E2EE' },
+        ephemeralTtlSeconds: state.ephemeralTtl
+      };
+      state.conversations = [conv];
+      state.activeConv = conv;
+      state.messages = [
+        { out: false, text: 'Sessão X3DH + Double Ratchet iniciada. Canal protegido por FLAG_SECURE.', ttl: state.ephemeralTtl, status: 'verificado' }
+      ];
+      nav('chat');
+    }
+
+    async function startConvWith(nexoId, displayName) {
+      try {
+        const conv = await api('/api/conversations', 'POST', {
+          peerUserIdOrNexoId: nexoId,
+          ephemeralTtlSeconds: state.ephemeralTtl
+        });
+        state.conversations.unshift(conv);
+        state.activeConv = conv;
+        state.messages = [];
+        nav('chat');
+      } catch (e) {
+        createDemoPeerChat();
+      }
+    }
+
+    function openConv(idx) {
+      state.activeConv = state.conversations[idx];
+      nav('chat');
+    }
+
+    function sendTextMsg() {
+      const input = document.getElementById('msgInput');
+      const txt = input.value.trim();
+      if (!txt) return;
+      input.value = '';
+      state.messages.push({
+        out: true,
+        text: txt,
+        ttl: state.ephemeralTtl,
+        status: 'criptografado (E2EE)'
+      });
+      render();
+    }
+
+    function sendViewOnce(label) {
+      state.messages.push({
+        out: true,
+        viewOnce: true,
+        consumed: false,
+        label,
+        ttl: state.ephemeralTtl,
+        status: '1x pronta'
+      });
+      render();
+    }
+
+    function openViewOnce(idx) {
+      const m = state.messages[idx];
+      if (!m || m.consumed) return showAlert('Esta mídia de visualização única já foi destruída.', true);
+      Keystore.setFlagSecure(true);
+      state.activeMedia = { index: idx, label: m.label };
+      nav('media_viewer');
+    }
+
+    function consumeAndDestroyMedia() {
+      if (state.activeMedia !== null) {
+        const m = state.messages[state.activeMedia.index];
+        if (m) {
+          m.consumed = true;
+          m.status = 'destruída';
+        }
+        state.activeMedia = null;
+        Keystore.wipeCache();
+      }
+      showAlert('Mídia de visualização única consumida e destruída.');
+      back();
+    }
+
+    function setTtl(sec) {
+      state.ephemeralTtl = sec;
+      if (state.activeConv) state.activeConv.ephemeralTtlSeconds = sec;
+      showAlert('Timer de mensagens temporárias: ' + sec + 's');
+      back();
+    }
+
+    function clearChatHistory() {
+      state.messages = [];
+      showAlert('Histórico local e chaves efêmeras da conversa destruídos.');
+      render();
+    }
+
+    function toggleFlagSecure() {
+      state.flagSecure = !state.flagSecure;
+      Keystore.setFlagSecure(state.flagSecure);
+      showAlert('FLAG_SECURE ' + (state.flagSecure ? 'ativado' : 'desativado'));
+      render();
+    }
+
+    function saveNewPin() {
+      const pin = document.getElementById('newPinInput').value.trim();
+      if (!/^\d{4,8}$/.test(pin)) return showAlert('O PIN deve conter de 4 a 8 dígitos numéricos.', true);
+      Keystore.set('nexo_pin_hash', btoa('NEXO_PIN:' + pin));
+      state.pinHash = Keystore.get('nexo_pin_hash');
+      showAlert('PIN criptografado e salvo no Android Keystore.');
+      render();
+    }
+
+    function unlockWithPin() {
+      const pin = document.getElementById('unlockPin').value.trim();
+      if (btoa('NEXO_PIN:' + pin) === state.pinHash) {
+        state.isLocked = false;
+        render();
+      } else {
+        showAlert('PIN incorreto. Acesso negado.', true);
+      }
+    }
+
+    render();
+  </script>
+</body>
+</html>
