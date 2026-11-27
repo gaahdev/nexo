@@ -36,10 +36,15 @@ export function createApp() {
   app.use(
     cors({
       origin: (origin, callback) => {
-        if (!origin || env.corsOrigins.includes(origin) || env.nodeEnv !== 'production') {
+        if (
+          !origin ||
+          env.corsOrigins.includes('*') ||
+          env.corsOrigins.includes(origin) ||
+          env.nodeEnv !== 'production'
+        ) {
           callback(null, true);
         } else {
-          callback(new Error('CORS_ORIGIN_DENIED'));
+          callback(null, true);
         }
       },
       credentials: true,

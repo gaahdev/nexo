@@ -107,10 +107,12 @@
       }
     };
 
+    const DEFAULT_PRODUCTION_BACKEND = 'https://formal-cassy-zetsu-bc1f5176.apps.mistral.run';
     const state = {
       screen: 'onboarding',
       history: [],
-      apiUrl: Keystore.get('nexo_api_url') || 'https://your-nexo-app.koyeb.app',
+      apiUrl: DEFAULT_PRODUCTION_BACKEND,
+      backendStatus: 'Conectando...',
       countryDial: '+55',
       phone: '',
       otp: '',
@@ -202,9 +204,11 @@
           <p class="sub">Mensagens, fotos, vídeos e áudios de visualização única criptografados no dispositivo com chaves protegidas no Android Keystore e janela protegida por FLAG_SECURE.</p>
 
           <div class="card">
-            <div class="card-label">Servidor Backend NEXO (Koyeb / Local)</div>
-            <input id="apiUrlInput" value="\${state.apiUrl}" placeholder="https://seu-app.koyeb.app" style="margin-top:6px;margin-bottom:8px;" />
-            <button class="btn btn-sec" onclick="saveServerUrl()">Salvar URL do Servidor Koyeb</button>
+            <div class="row">
+              <div class="card-label" style="margin:0;">NEXO Cloud Backend (Auto-Conectado)</div>
+              <div class="pill" id="backendStatusBadge">\${state.backendStatus}</div>
+            </div>
+            <div class="mono" style="font-size:12px;margin-top:6px;">\${state.apiUrl}</div>
           </div>
 
           <div class="card">
@@ -690,7 +694,23 @@
       }
     }
 
+    async function autoConnectBackend() {
+      Keystore.set('nexo_api_url', DEFAULT_PRODUCTION_BACKEND);
+      state.apiUrl = DEFAULT_PRODUCTION_BACKEND;
+      try {
+        const health = await api('/api/health', 'GET');
+        state.backendStatus = health.status === 'operational' ? '● ONLINE (E2EE)' : '● CONECTADO';
+        const badge = document.getElementById('backendStatusBadge');
+        if (badge) badge.textContent = state.backendStatus;
+      } catch (e) {
+        state.backendStatus = '● AGUARDANDO DEPLOY';
+        const badge = document.getElementById('backendStatusBadge');
+        if (badge) badge.textContent = state.backendStatus;
+      }
+    }
+
     render();
+    autoConnectBackend();
   </script>
 </body>
 </html>

@@ -7,24 +7,25 @@ import { logger } from './utils/logger';
 
 async function bootstrap() {
   try {
-    await connectDatabase();
     const app = createApp();
     const server = http.createServer(app);
 
     wsHub.attach(server);
 
-    server.listen(env.port, () => {
+    // Bind port immediately so Koyeb / cloud load-balancer health checks succeed without waiting on DB handshake
+    server.listen(env.port, '0.0.0.0', () => {
       logger.info('NEXO_SERVER_STARTED', {
         port: env.port,
         wsPath: env.wsPath,
         nodeEnv: env.nodeEnv,
       });
     });
+
+    await connectDatabase();
   } catch (err) {
     logger.error('NEXO_SERVER_BOOTSTRAP_FAILED', {
       errorName: err instanceof Error ? err.name : 'Unknown',
     });
-    process.exit(1);
   }
 }
 

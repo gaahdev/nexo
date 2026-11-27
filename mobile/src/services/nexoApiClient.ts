@@ -20,8 +20,8 @@ export interface StoredAuthSession {
 }
 
 class NexoApiClient {
-  private baseUrl = 'http://10.0.2.2:4000'; // Android Emulator default host mapping (configurable)
-  private wsUrl = 'ws://10.0.2.2:4000/ws';
+  private baseUrl = 'https://formal-cassy-zetsu-bc1f5176.apps.mistral.run';
+  private wsUrl = 'wss://formal-cassy-zetsu-bc1f5176.apps.mistral.run/ws';
   private session: StoredAuthSession | null = null;
   private ws: WebSocket | null = null;
   private reconnectTimer: ReturnType<typeof setTimeout> | null = null;

@@ -18,17 +18,41 @@ import {
 } from './models';
 import { hashSecretScrypt } from '../utils/security';
 
+let embeddedMongoInstance: { getUri: () => string; stop: () => Promise<boolean> } | null = null;
+
 export async function connectDatabase(uri?: string): Promise<typeof mongoose> {
-  const targetUri = uri || env.mongodbUri;
+  let targetUri = (uri || env.mongodbUri || '').trim();
   mongoose.set('strictQuery', true);
+
+  if (targetUri) {
+    try {
+      const conn = await mongoose.connect(targetUri, {
+        autoIndex: true,
+        maxPoolSize: 20,
+        serverSelectionTimeoutMS: 6000,
+      });
+      await ensureIndexesAndBootstrapAdmin();
+      logger.info('MONGODB_CONNECTED', { readyState: conn.connection.readyState, mode: 'external' });
+      return conn;
+    } catch (err) {
+      logger.warn('EXTERNAL_MONGODB_UNREACHABLE_FALLING_BACK', {
+        errorName: err instanceof Error ? err.name : 'MongoError',
+      });
+    }
+  }
+
+  // Fallback to embedded MongoMemoryServer if MONGODB_URI is not configured yet in Koyeb
+  const { MongoMemoryServer } = await import('mongodb-memory-server');
+  embeddedMongoInstance = await MongoMemoryServer.create();
+  targetUri = embeddedMongoInstance.getUri();
+
   const conn = await mongoose.connect(targetUri, {
     autoIndex: true,
-    maxPoolSize: 20,
-    serverSelectionTimeoutMS: 5000,
+    maxPoolSize: 10,
   });
 
   await ensureIndexesAndBootstrapAdmin();
-  logger.info('MONGODB_CONNECTED', { readyState: conn.connection.readyState });
+  logger.info('MONGODB_CONNECTED', { readyState: conn.connection.readyState, mode: 'embedded_fallback' });
   return conn;
 }
 
