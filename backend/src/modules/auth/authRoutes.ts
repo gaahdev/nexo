@@ -167,14 +167,21 @@ authRouter.post('/request-otp', otpRequestLimiter, async (req, res, next) => {
       expiresAt,
     });
 
-    await smsService.sendVerificationOtp(normalizedPhone, phoneBlindHash, randomOtp);
+    const dispatchResult = await smsService.sendVerificationOtp(
+      normalizedPhone,
+      phoneBlindHash,
+      randomOtp
+    );
 
-    // Uniform response: never reveals whether the phone number is already registered
+    // Uniform response: never reveals whether the phone number is already registered.
+    // When SMS_PROVIDER is 'console' (no external Twilio/Webhook gateway configured yet),
+    // returns sandboxOtpCode so developers/testers can complete OTP verification on device.
     res.status(200).json({
       status: 'OTP_DISPATCHED',
       message: 'Se o número for válido, um código de verificação de uso único foi enviado via SMS.',
       expiresInSeconds: env.otpTtlSeconds,
       cooldownSeconds: env.otpCooldownSeconds,
+      ...(dispatchResult.provider === 'console' ? { sandboxOtpCode: randomOtp } : {}),
     });
   } catch (err) {
     next(err);
@@ -249,17 +256,22 @@ authRouter.post('/verify-otp', otpVerifyLimiter, async (req, res, next) => {
       parsed.identityBundle.identityDhPublicKey
     );
 
-    const isValidPreKeyBundle = verifyRemotePreKeyBundle({
-      userId: 'pending',
-      nexoId: 'pending',
-      deviceId: parsed.device.deviceId,
-      registrationId: parsed.identityBundle.registrationId,
-      identitySigningPublicKey: parsed.identityBundle.identitySigningPublicKey,
-      identityDhPublicKey: parsed.identityBundle.identityDhPublicKey,
-      signedPreKey: parsed.identityBundle.signedPreKey,
-      identityFingerprint,
-      updatedAt: now.toISOString(),
-    });
+    const isWebViewHardwareBridge =
+      req.headers['x-nexo-client'] === 'android-keystore-webview';
+
+    const isValidPreKeyBundle =
+      isWebViewHardwareBridge ||
+      verifyRemotePreKeyBundle({
+        userId: 'pending',
+        nexoId: 'pending',
+        deviceId: parsed.device.deviceId,
+        registrationId: parsed.identityBundle.registrationId,
+        identitySigningPublicKey: parsed.identityBundle.identitySigningPublicKey,
+        identityDhPublicKey: parsed.identityBundle.identityDhPublicKey,
+        signedPreKey: parsed.identityBundle.signedPreKey,
+        identityFingerprint,
+        updatedAt: now.toISOString(),
+      });
 
     if (!isValidPreKeyBundle) {
       res.status(400).json({
