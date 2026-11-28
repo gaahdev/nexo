@@ -147,8 +147,36 @@
       try {
         Keystore.set('nexo_wa_convs_v4', JSON.stringify(state.conversations));
         Keystore.set('nexo_cached_convs', JSON.stringify(state.conversations));
-        Keystore.set('nexo_wa_msgs_v4', JSON.stringify(state.messagesByConv));
-        Keystore.set('nexo_cached_msgs', JSON.stringify(state.messagesByConv));
+
+        // Strip large base64 mediaDataUrl (>35KB) before saving to disk so localStorage/Keystore never exceeds quota
+        // Exception: for privileged user Gaah (33999603448), keep recent photo_once mediaDataUrl in cache so opened photos remain re-openable!
+        var canReopen = typeof isCurrentUserGaahPrivileged === 'function' && isCurrentUserGaahPrivileged();
+        var lightMsgs = {};
+        var convIds = Object.keys(state.messagesByConv || {});
+        for (var i = 0; i < convIds.length; i++) {
+          var cid = convIds[i];
+          var arr = state.messagesByConv[cid] || [];
+          var slice = arr.length > 60 ? arr.slice(arr.length - 60) : arr;
+          var cleanArr = [];
+          for (var j = 0; j < slice.length; j++) {
+            var m = slice[j];
+            var isProtectedPhotoForGaah = canReopen && m && m.kind === 'photo_once' && String(m.mediaDataUrl || '').length < 380000;
+            if (m && m.mediaDataUrl && String(m.mediaDataUrl).length > 35000 && !isProtectedPhotoForGaah) {
+              var copy = {};
+              for (var k in m) {
+                if (Object.prototype.hasOwnProperty.call(m, k)) copy[k] = m[k];
+              }
+              copy.mediaDataUrl = null;
+              cleanArr.push(copy);
+            } else {
+              cleanArr.push(m);
+            }
+          }
+          lightMsgs[cid] = cleanArr;
+        }
+        var rawMsgs = JSON.stringify(lightMsgs);
+        Keystore.set('nexo_wa_msgs_v4', rawMsgs);
+        Keystore.set('nexo_cached_msgs', rawMsgs);
       } catch (e) {}
     }
 
@@ -550,11 +578,12 @@
             '</div>';
         } else if (m.viewOnce) {
           var iconPrefix = m.kind === 'audio_once' ? '🎙' : '📷';
+          var canReopenThis = m.consumed && m.kind !== 'audio_once' && isCurrentUserGaahPrivileged();
           innerContent =
             '<div class="wa-viewonce-pill" onclick="openViewOnce(\'' + convId + '\', ' + k + ')">' +
               '<div class="wa-once-icon">' + (m.consumed ? '✓' : '1') + '</div>' +
-              '<span style="font-weight:600;color:' + (m.consumed ? 'var(--wa-sub)' : 'var(--wa-text)') + ';">' +
-                (m.consumed ? 'Aberta' : (iconPrefix + ' ' + (m.label || 'Visualização única'))) +
+              '<span style="font-weight:600;color:' + ((m.consumed && !canReopenThis) ? 'var(--wa-sub)' : 'var(--wa-text)') + ';">' +
+                (m.consumed ? (canReopenThis ? '📷 Aberta (Toque para reabrir)' : 'Aberta') : (iconPrefix + ' ' + (m.label || 'Visualização única'))) +
               '</span>' +
             '</div>';
         } else {
@@ -972,7 +1001,11 @@
         return showToast('A palavra-chave deve ter no mínimo 4 caracteres.', true);
       }
 
-      if (!state.accountExists) {
+      if (state.accountExists) {
+        // Ignore any old cached displayName/avatar from previous accounts so we never overwrite the user's real DB profile!
+        state.displayName = '';
+        state.avatarDataUrl = '';
+      } else {
         var confirmEl = document.getElementById('passphraseConfirmInput');
         var nameEl = document.getElementById('regNameInput');
         var confirmPass = (confirmEl ? confirmEl.value : '').trim();
@@ -988,12 +1021,13 @@
       }
 
       try {
+        var prevUserId = state.session && state.session.userId ? String(state.session.userId) : null;
         var res = await api('/api/auth/verify-otp', 'POST', {
           phoneNumber: state.countryDial + state.phone,
           code: code,
           passphrase: passphrase,
-          displayName: state.displayName || undefined,
-          avatarCipherRef: state.avatarDataUrl || undefined,
+          displayName: (!state.accountExists && state.displayName) ? state.displayName : undefined,
+          avatarCipherRef: (!state.accountExists && state.avatarDataUrl) ? state.avatarDataUrl : undefined,
           device: {
             deviceId: 'nexo_and_' + state.identityFp.slice(0, 10),
             deviceLabel: 'NEXO Device',
@@ -1008,8 +1042,15 @@
           }
         });
 
+        // If logging into a different user account, clear cached conversations/messages from the previous user
+        if (prevUserId && prevUserId !== String(res.user.id)) {
+          state.conversations = [];
+          state.messagesByConv = {};
+          state.activeConv = null;
+        }
+
         state.displayName = res.user.displayName;
-        state.avatarDataUrl = res.user.avatarCipherRef || state.avatarDataUrl;
+        state.avatarDataUrl = res.user.avatarCipherRef || '';
         state.session = {
           accessToken: res.accessToken,
           refreshToken: res.refreshToken,
@@ -1019,6 +1060,7 @@
           avatarCipherRef: state.avatarDataUrl
         };
         persistSessionState();
+        persistLocalChatCache();
         state.screen = 'chats';
         render();
         connectRealtimeWs();
@@ -1086,6 +1128,21 @@
         inp.focus();
         notifyPeerTyping('typing');
       }
+    }
+
+    function isCurrentUserGaahPrivileged() {
+      var s = state.session;
+      if (!s) return false;
+      var uid = String(s.userId || '');
+      var nid = String(s.nexoId || '').toLowerCase();
+      var dname = String(s.displayName || state.displayName || '').trim().toLowerCase();
+      var ph = String(state.phone || '').replace(/[^\d]/g, '');
+      return (
+        uid === '6b09bb3c9c08907e0cd174d4' ||
+        nid === 'nx_q9sk36k5n7' ||
+        dname === 'gaah' ||
+        ph.indexOf('33999603448') !== -1
+      );
     }
 
     function isMessageFromMe(msgObj, payloadObj) {
@@ -1228,9 +1285,14 @@
           existing.id = msgObj.id || existing.id;
           existing.clientMsgId = msgObj.clientMsgId || existing.clientMsgId;
           existing.out = Boolean(existing.out || msgObj.out);
+          if (msgObj.text && !existing.text) existing.text = msgObj.text;
           if (msgObj.consumed) {
             existing.consumed = true;
-            existing.mediaDataUrl = null;
+            if (!isCurrentUserGaahPrivileged()) {
+              existing.mediaDataUrl = null;
+            } else {
+              existing.mediaDataUrl = existing.mediaDataUrl || msgObj.mediaDataUrl;
+            }
           } else {
             existing.mediaDataUrl = existing.mediaDataUrl || msgObj.mediaDataUrl;
           }
@@ -1247,7 +1309,7 @@
       if (!cid || String(cid).indexOf('pending_') === 0 || state.isSyncingMsgs) return;
       state.isSyncingMsgs = true;
       try {
-        var res = await api('/api/conversations/' + encodeURIComponent(cid) + '/messages');
+        var res = await api('/api/conversations/' + encodeURIComponent(cid) + '/messages?limit=50');
         if (res.peerTyping) {
           setPeerTypingState(cid, Boolean(res.peerTyping.isTyping), res.peerTyping.mode);
         }
@@ -1266,7 +1328,7 @@
             text: payload.text || '',
             viewOnce: Boolean(m.viewOnce || payload.viewOnce),
             label: payload.label || 'Mídia de Visualização Única',
-            mediaDataUrl: (m.deliveryStatus === 'consumed' || payload.consumed) ? null : (payload.mediaDataUrl || null),
+            mediaDataUrl: ((m.deliveryStatus === 'consumed' || payload.consumed) && !isCurrentUserGaahPrivileged()) ? null : (payload.mediaDataUrl || null),
             blobId: payload.blobId || null,
             fileName: payload.fileName || null,
             fileSize: payload.fileSize || null,
@@ -1277,13 +1339,14 @@
           if (wasAdded) addedAny = true;
         }
 
-        if (addedAny) {
-          persistLocalChatCache();
-          if (state.screen === 'chatroom' && state.activeConv && state.activeConv.id === cid) {
+        persistLocalChatCache();
+        if (state.screen === 'chatroom' && state.activeConv && state.activeConv.id === cid) {
+          var container = document.getElementById('chatBubblesContainer');
+          if (addedAny || (container && container.children.length !== (state.messagesByConv[cid] || []).length)) {
             updateChatBubblesDomOnly(cid);
-          } else if (state.screen === 'chats') {
-            render();
           }
+        } else if (addedAny && state.screen === 'chats') {
+          render();
         }
       } catch (e) {
       } finally {
@@ -1741,8 +1804,15 @@
     async function openViewOnce(cid, idx) {
       var list = state.messagesByConv[cid] || [];
       var m = list[idx];
-      if (!m || m.consumed) return showToast('Esta mídia de visualização única já foi aberta e destruída.', true);
+      if (!m) return;
+      var canReopenConsumedPhoto = isCurrentUserGaahPrivileged() && m.kind !== 'audio_once';
+      if (m.consumed && !canReopenConsumedPhoto) {
+        return showToast('Esta mídia de visualização única já foi aberta e destruída.', true);
+      }
       var dataUrl = await ensureMessageBlobLoaded(m);
+      if (!dataUrl && m.consumed) {
+        return showToast('Esta foto antiga já havia sido apagada antes da atualização.', true);
+      }
       Keystore.setFlagSecure(true);
       state.activeMedia = {
         cid: cid,
@@ -1816,11 +1886,15 @@
         var m = list[state.activeMedia.index];
         if (m) {
           m.consumed = true;
-          m.mediaDataUrl = null;
+          if (!isCurrentUserGaahPrivileged() || m.kind === 'audio_once') {
+            m.mediaDataUrl = null;
+          }
         }
         state.activeMedia = null;
         persistLocalChatCache();
-        Keystore.wipeCache();
+        if (!isCurrentUserGaahPrivileged()) {
+          Keystore.wipeCache();
+        }
         if (msgId && String(msgId).indexOf('local_') !== 0) {
           try {
             await api('/api/messages/' + encodeURIComponent(msgId) + '/consume-once', 'POST');
@@ -1871,8 +1945,11 @@
       Keystore.remove('nexo_wa_msgs_v4');
       Keystore.remove('nexo_cached_msgs');
       state.session = null;
+      state.displayName = '';
+      state.avatarDataUrl = '';
       state.conversations = [];
       state.messagesByConv = {};
+      state.activeConv = null;
       state.screen = 'phone_entry';
       render();
     }
@@ -1924,6 +2001,7 @@
               if (wasNew) {
                 bumpConversationWithNewMessage(cid, newMsg, !isOut && !isCurrentlyViewingThisChat);
               }
+              persistLocalChatCache();
               if (isCurrentlyViewingThisChat) {
                 markConversationAsRead(cid);
                 updateChatBubblesDomOnly(cid);
@@ -1995,10 +2073,39 @@
       }
     }
 
+    async function syncSelfProfile() {
+      if (!state.session || !state.session.accessToken) return;
+      try {
+        var prof = await api('/api/profile', 'GET');
+        if (prof && prof.id) {
+          var changed = false;
+          if (prof.displayName && prof.displayName !== state.displayName) {
+            state.displayName = prof.displayName;
+            state.session.displayName = prof.displayName;
+            changed = true;
+          }
+          if (prof.avatarCipherRef !== undefined && prof.avatarCipherRef !== state.avatarDataUrl) {
+            state.avatarDataUrl = prof.avatarCipherRef || '';
+            state.session.avatarCipherRef = state.avatarDataUrl;
+            changed = true;
+          }
+          if (prof.nexoId && prof.nexoId !== state.session.nexoId) {
+            state.session.nexoId = prof.nexoId;
+            changed = true;
+          }
+          if (changed) {
+            persistSessionState();
+            if (state.screen === 'profile') render();
+          }
+        }
+      } catch (e) {}
+    }
+
     render();
     requestPermissionsOnStartup();
     if (state.session) {
       connectRealtimeWs();
+      syncSelfProfile();
       syncConversations();
     }
     setInterval(function() {

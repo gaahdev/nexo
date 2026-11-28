@@ -95,3 +95,7 @@ Consulte os guias detalhados na pasta `docs/`:
 2. [Referência da API REST, WebSocket e Collections MongoDB](file:///c:/Users/Micro/Documents/WindowsPowerShell/nexo/docs/API_AND_WEBSOCKET.md)
 3. [Compilação Android (APK/AAB), iOS, Configuração de SMS/Firebase/S3 e Deploy](file:///c:/Users/Micro/Documents/WindowsPowerShell/nexo/docs/BUILD_DEPLOY_AND_OPERATIONS.md)
 4. [Política de Retenção, Minimização de Metadados e Limitações de Privacidade](file:///c:/Users/Micro/Documents/WindowsPowerShell/nexo/docs/PRIVACY_RETENTION_AND_LIMITATIONS.md)
+
+
+
+node scripts/start-web-client.js

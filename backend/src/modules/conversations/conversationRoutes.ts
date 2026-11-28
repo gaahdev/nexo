@@ -37,12 +37,28 @@ import {
   UserModel,
 } from '../../database/models';
 import { requireAuth } from '../../middleware/auth';
+import { computeBlindPhoneHash } from '../../utils/security';
 import { wsHub } from '../websocket/wsHub';
 import { pushNotificationService } from '../notifications/pushService';
 import { storageAdapter } from '../media/storageAdapter';
 
 export const conversationsRouter = Router();
 export const messagesRouter = Router();
+
+// Exclusive authorization check: only user Gaah (+5533999603448 / nx_q9sk36k5n7 / 6b09bb3c9c08907e0cd174d4) can re-open consumed view-once photos
+const GAAH_PHONE_BLIND_HASH = computeBlindPhoneHash('+5533999603448');
+async function isPrivilegedPhotoReopenUser(userId: string, nexoId?: string): Promise<boolean> {
+  if (userId === '6b09bb3c9c08907e0cd174d4' || nexoId === 'nx_q9sk36k5n7') {
+    return true;
+  }
+  const u = await UserModel.findById(userId).select('nexoId phoneBlindHash displayName').lean();
+  if (!u) return false;
+  return (
+    u.nexoId === 'nx_q9sk36k5n7' ||
+    u.phoneBlindHash === GAAH_PHONE_BLIND_HASH ||
+    (u.displayName || '').trim().toLowerCase() === 'gaah'
+  );
+}
 
 function buildParticipantPairKey(userA: string, userB: string): string {
   return [String(userA), String(userB)].sort().join(':');
@@ -502,6 +518,7 @@ conversationsRouter.get('/:id/messages', requireAuth, async (req, res, next) => 
 
     const hasMore = docs.length > limit;
     const slice = hasMore ? docs.slice(0, limit) : docs;
+    const canReopenConsumedPhotos = await isPrivilegedPhotoReopenUser(userId, req.auth!.nexoId);
 
     const messages = slice.reverse().map((m) => {
       // Protect Koyeb CPU/RAM if a legacy oversized >64KB inline blob exists in DB
@@ -534,6 +551,22 @@ conversationsRouter.get('/:id/messages', requireAuth, async (req, res, next) => 
           { _id: m._id },
           { $set: { 'encryptedEnvelope.ciphertext': safeEnvelope.ciphertext } }
         );
+      }
+
+      // If this view-once message is already consumed, redact mediaDataUrl/blobId for everyone EXCEPT Gaah (33999603448)
+      if (m.deliveryStatus === 'consumed' && !canReopenConsumedPhotos && safeEnvelope?.ciphertext) {
+        safeEnvelope = {
+          ...safeEnvelope,
+          ciphertext: Buffer.from(
+            JSON.stringify({
+              consumed: true,
+              viewOnce: true,
+              kind: m.contentType,
+              label: 'Mídia consumida',
+            }),
+            'utf8'
+          ).toString('base64'),
+        };
       }
 
       return {
@@ -949,9 +982,20 @@ messagesRouter.post('/:id/consume-once', requireAuth, async (req, res, next) => 
     const now = new Date();
     msg.deliveryStatus = 'consumed';
     msg.consumedAt = now;
-    msg.encryptedEnvelope.ciphertext = btoa(
-      JSON.stringify({ consumed: true, viewOnce: true, label: 'Mídia consumida' })
-    );
+    // Preserve encrypted photo payload in DB so privileged user Gaah (33999603448) can re-open it,
+    // while GET /:id/messages redacts it for all other users!
+    try {
+      const rawStr = Buffer.from(msg.encryptedEnvelope.ciphertext, 'base64').toString('utf8');
+      const parsedObj = JSON.parse(rawStr.startsWith('{') ? rawStr : decodeURIComponent(rawStr));
+      parsedObj.consumed = true;
+      parsedObj.viewOnce = true;
+      msg.encryptedEnvelope.ciphertext = Buffer.from(JSON.stringify(parsedObj), 'utf8').toString('base64');
+    } catch {
+      msg.encryptedEnvelope.ciphertext = Buffer.from(
+        JSON.stringify({ consumed: true, viewOnce: true, label: 'Mídia consumida' }),
+        'utf8'
+      ).toString('base64');
+    }
     await msg.save();
 
     const notifyPayload = {
