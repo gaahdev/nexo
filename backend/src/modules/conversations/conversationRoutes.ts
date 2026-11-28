@@ -143,12 +143,12 @@ conversationsRouter.get('/', requireAuth, async (req, res, next) => {
           id: String(conv._id),
           peer: peer
             ? {
-                id: String(peer._id),
-                nexoId: peer.nexoId,
-                displayName: peer.displayName,
-                avatarCipherRef: peer.avatarCipherRef,
-                identityFingerprint: peerIdentity?.identityFingerprint || null,
-              }
+              id: String(peer._id),
+              nexoId: peer.nexoId,
+              displayName: peer.displayName,
+              avatarCipherRef: peer.avatarCipherRef,
+              identityFingerprint: peerIdentity?.identityFingerprint || null,
+            }
             : null,
           peerTyping,
           ephemeralTtlSeconds: conv.ephemeralTtlSeconds,
@@ -284,11 +284,11 @@ conversationsRouter.get('/:id', requireAuth, async (req, res, next) => {
       id: String(conv._id),
       peer: peer
         ? {
-            id: String(peer._id),
-            nexoId: peer.nexoId,
-            displayName: peer.displayName,
-            identityFingerprint: peerIdentity?.identityFingerprint || null,
-          }
+          id: String(peer._id),
+          nexoId: peer.nexoId,
+          displayName: peer.displayName,
+          identityFingerprint: peerIdentity?.identityFingerprint || null,
+        }
         : null,
       ephemeralTtlSeconds: conv.ephemeralTtlSeconds,
       expirationTrigger: conv.expirationTrigger,

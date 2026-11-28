@@ -14,11 +14,30 @@ const HTML_PATH = path.resolve(
   __dirname,
   '../mobile/android/app/src/main/assets/index.html'
 );
+const JS_PATH = path.resolve(
+  __dirname,
+  '../mobile/android/app/src/main/assets/nexo-app.js'
+);
 
 const server = http.createServer((req, res) => {
   if (req.url === '/health') {
     res.writeHead(200, { 'Content-Type': 'application/json' });
     res.end(JSON.stringify({ status: 'ok', service: 'NEXO Local Web Client', port: PORT }));
+    return;
+  }
+
+  if (req.url && req.url.startsWith('/nexo-app.js')) {
+    try {
+      const js = fs.readFileSync(JS_PATH, 'utf8');
+      res.writeHead(200, {
+        'Content-Type': 'application/javascript; charset=utf-8',
+        'Cache-Control': 'no-store',
+      });
+      res.end(js);
+    } catch (err) {
+      res.writeHead(500, { 'Content-Type': 'text/plain; charset=utf-8' });
+      res.end('// Error reading nexo-app.js: ' + err.message);
+    }
     return;
   }
 
